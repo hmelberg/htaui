@@ -1,6 +1,22 @@
 allow_embedding: false
-package_name: Material Design 3
-name: Material Design 3
-startup_form: Form1
+package_name: DecisionSupport
+name: DecisionSupport
+startup_form: front
+renamed: true
 runtime_options: {version: 1, server_version: python2-sandbox}
-services: []
+metadata: {}
+services:
+- source: /runtime/services/anvil/users.yml
+  client_config: {allow_signup: true, enable_automatically: true, use_email: true,
+    confirm_email: true, use_google: true, use_facebook: true, allow_remember_me: true,
+    remember_me_days: 30}
+  server_config: {user_table: 21373}
+- source: /runtime/services/tables.yml
+  client_config: {}
+  server_config: {auto_create_missing_columns: false}
+- source: /runtime/services/google.yml
+  client_config: {}
+  server_config: {}
+- source: /runtime/services/facebook.yml
+  client_config: {}
+  server_config: {}
