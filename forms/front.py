@@ -6,6 +6,7 @@ import anvil.tables as tables
 import anvil.tables.query as q
 from anvil.tables import app_tables
 import anvil.users
+from gui import gui
 
 class front(frontTemplate):
   def __init__(self, **properties):
@@ -19,9 +20,12 @@ class front(frontTemplate):
     anvil.users.login_with_form()
     
 
-  def login2_click(self, **event_args):
+  def create_click(self, **event_args):
     """This method is called when the button is clicked"""
-    anvil.users.login_with_form()
+    open_form(gui())
+
+
+
 
 
 

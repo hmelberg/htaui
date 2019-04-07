@@ -1,0 +1,362 @@
+from anvil import *
+import anvil.facebook.auth
+import anvil.google.auth, anvil.google.drive
+from anvil.google.drive import app_files
+import anvil.tables as tables
+import anvil.tables.query as q
+from anvil.tables import app_tables
+import anvil.users
+
+
+from collections import defaultdict
+import math
+from datetime import datetime, timedelta
+
+class gui(guiTemplate):
+  def __init__(self, **properties):
+    self.init_components(**properties)
+    
+    self.down_x=None
+    self.down_y=None
+    self.down_node=None
+    self.down_time=None
+    
+    self.down_x_previous=None
+    self.down_y_previous=None
+    self.down_node_previous=None
+    self.down_time_previous=None
+    
+    
+    self.up_x=None
+    self.up_y=None
+    self.up_node=None
+    self.up_time=None
+    
+    self.nodexy={}
+    self.edge=[]
+    
+    self.node_data = defaultdict(dict)
+    self.edge_data = defaultdict(dict)
+
+    
+    self.graph_data_internal = dict()
+    self.node_data_internal = defaultdict(dict)
+    self.edge_data_internal = defaultdict(dict)
+
+  def what_is_under(self,x,y):
+    answer='air'
+    if self.nodexy:
+      distance= [((x - node[0])**2)+((y-node[1])**2) for node in self.nodexy.values()]
+      
+      if min(distance)<25*25:
+          closest =  distance.index(min(distance))
+          answer=self.nodexy.keys()[closest]
+    return answer
+  
+  def mouse_over_edge(self,x,y):
+    answer='no'
+    for edge in self.edge:
+      x1, y1 = self.nodexy[edge[0]]
+      x2, y2 = self.nodexy[edge[1]]    
+      distance = DistancePointLine(x ,y, x1, y1, x2, y2)
+      #maybe better to check all and find minimum before breaking out (on todolist)
+      if distance<10:
+        answer=edge
+        break
+    return answer
+  
+  def graph_mouse_down(self, x, y, button, **event_args):
+    self.down_time_previous=self.down_time
+    self.down_time=datetime.utcnow()
+    
+    self.down_node_previous = self.down_node
+    hit = self.what_is_under(x, y)
+    self.down_node=hit
+    
+    self.down_x_previous=self.down_x
+    self.down_y_previous=self.down_y
+
+    self.down_x=x
+    self.down_y=y
+    
+    
+  
+  def graph_mouse_up(self, x, y, button, **event_args):
+    """This method is called when a mouse button is released on this component"""
+    self.up_time = datetime.utcnow()
+    down_up_delta_time = (self.up_time - self.down_time).microseconds
+    if self.down_time_previous:
+      down_previous_up_delta_time = (self.up_time - self.down_time_previous).microseconds
+
+    up_node=self.what_is_under(x,y)
+    self.up_node=up_node
+    
+    up_edge=self.mouse_over_edge(x,y)
+    
+    up_x=x
+    up_y=y
+   
+    self.up_x=x
+    self.up_y=y
+    
+    moved=(self.down_x-up_x)**2+(self.down_y-up_y)**2
+    
+    if up_edge != 'no':
+      print('hit edge',up_edge)
+    
+    # create new node
+    # if both click and release in air w/o moving (close in time and space), then create a new node
+    if (self.down_node=='air') and (up_node=="air") and (moved<40) and (down_up_delta_time<200000):
+      node_id = (x,y)
+      self.nodexy[node_id]=(self.up_x,self.up_y)  
+      self.redraw_graph()
+      items=[(str(node), str(node)) for node in self.nodexy.keys()]
+      
+      self.node_dropdown.items=items
+    # double click
+    
+    #print(self.up_time - self.down_time_previous)
+    #elif (self.down_node!='air') and (self.up_node!='air') and (self.down_node==self.node) and (down_previous_up_delta_time<500000):
+    #  print('double click')
+      
+    #long click on node
+    #print(self.up_time - self.down_time_previous)
+    elif (self.down_node!='air') and (self.up_node!='air') and (self.down_node==self.up_node) and (down_up_delta_time>200000):
+      print('long click')
+     # print(self.up_time - self.down_time_previous)
+      #and (self.up_node==self.down_node_previous)
+    
+    # select node - then select what to do with it
+    elif (self.down_node!='air') and (self.up_node!='air') and (self.down_node==self.up_node) and (down_up_delta_time<500000):
+      result = alert(
+      large=False, 
+      buttons=[
+          ('Update attribute', 'update'),
+          ('Add attribute', 'add'),
+          ('Delete node', 'del'),
+          ('Cancel', 'cancel'),
+        
+      ])
+      
+      if result=='update':
+      
+        # make form with all node attributes
+        # as well as option to revise, add, delete node attributes
+        attrs_name={}
+        attrs_content={}
+        attrform = GridPanel()
+        i=0
+        for attr, content in self.node_data[self.down_node].items():
+          attrs_name[attr] = Label(text=attr)
+          attrs_content[attr] = TextBox(text=str(content))
+          row = chr(65+i)
+          i=i+1
+          attrform.add_component(attrs_name[attr], row=row, col_xs=0, width_xs=2)
+          attrform.add_component(attrs_content[attr], row=row, col_xs=3, width_xs=8)
+        
+        result = alert(
+        content=attrform,
+        large=False, 
+        buttons=[
+            ('Update', 'update', 'success'),
+            ('Cancel', 'cancel', 'default')
+        ])
+        
+        
+        
+      elif result=='add':
+        add_form = GridPanel()
+        add_name = TextBox(placeholder="Name of attribute")
+        add_content = TextBox(placeholder='Content of attribute')
+        #add_global = CheckBox(text="Only for this object", default=False")
+        
+        add_form.add_component(add_name, row="A", col_xs=0, width_xs=10)
+        add_form.add_component(add_content, row="B", col_xs=0, width_xs=10)
+        #add_content.add_component(add_content, row="B", col_xs=0, width_xs=8)
+  
+        result = alert(
+        content=add_form,
+        large=False, 
+        buttons=[
+            ('Add', 'add', 'success'),
+            ('Cancel', 'cancel', 'default'),
+        ])
+        if result=='add':
+          self.node_data[self.down_node][add_name.text]=add_content.text
+          
+    
+    
+    # panning
+    elif (self.down_node=='air') and (up_node =="air") and (moved>50):
+      delta_x=up_x-self.down_x
+      delta_y=up_y-self.down_y
+      print('mov',moved, delta_x, delta_y)
+      for node in self.nodexy:
+        new_x = self.nodexy[node][0]+delta_x
+        new_y = self.nodexy[node][1]+delta_y
+        self.nodexy[node]=(new_x,new_y) 
+      self.redraw_graph()
+    
+    # draw edge (click on node and release on node)
+    elif (self.down_node!='air') and (self.up_node !='air') and (self.down_node != up_node):
+      #self.draw_line(self.down_x, self.down_y, up_x, up_y)
+      self.edge.append((self.down_node, self.up_node))
+      #self.down_node='air'
+      self.redraw_graph()
+     
+    # if let go in free space, move node (and its edges ... or maybe just not allow node moving?)
+    elif (self.down_node !='air') and (up_node=='air'):
+      self.nodexy[self.down_node] = (up_x, up_y)
+      self.redraw_graph()
+    
+
+  def draw_circle(self, x,y,r=20):
+    c = self.graph
+    c.begin_path()
+    #c.scale(2, 2)
+    c.arc(x, y, r, 0, 2 * 3.1418)
+    c.close_path()
+    c.stroke_style = "#BB7722"
+    c.line_width = 5
+    c.fill_style = "#8888FF"
+    c.fill()
+    c.stroke()
+    
+  
+  def draw_line(self, x1, y1, x2, y2, direction=1):
+    
+    angle = math.atan2(y2-y1,x2-x1)
+    headlen=10
+    
+    c = self.graph
+    c.begin_path()
+    c.move_to(x1,y1)
+    c.line_to(x2,y2)
+    c.move_to(x2,y2)
+    c.line_to(x2-headlen*math.cos(angle-math.pi/6),y2-headlen*math.sin(angle-math.pi/6))
+    c.move_to(x2,y2)
+    c.line_to(x2-headlen*math.cos(angle+math.pi/6),y2-headlen*math.sin(angle+math.pi/6))
+    c.close_path()
+
+    c.stroke_style = "#BB7722"
+    c.line_width = 2
+    c.fill_style = "#8888FF"
+
+    c.fill()
+    c.stroke()
+    
+  
+  def draw_edge(self, start_node, end_node):
+    x1, y1 = self.nodexy[start_node]
+    x2, y2 = self.nodexy[end_node]
+    self.draw_line(x1,y1, x2, y2)
+    
+
+  def redraw_graph(self):
+    c = self.graph
+    c.begin_path()
+    c.clear_rect(0,0,c.get_width(),c.get_height())
+    c.close_path()
+
+    for node in self.nodexy.values():
+      self.draw_circle(x=node[0], y=node[1])
+    for edge in self.edge:
+      print('edge', edge)
+      self.draw_edge(start_node=edge[0], end_node=edge[1])
+  
+        
+  def delete_circle(self, x,y,r=20):
+    c = self.graph
+    c.begin_path()
+    c.arc(x, y, r, 0, 2 * 3.1418)
+    c.close_path()
+    c.stroke_style = "#FFFFFF"
+    c.line_width = 5
+    c.fill_style = "#FFFFFF"
+    c.fill()
+    c.stroke()
+
+  def graph_mouse_move(self, x, y, **event_args):
+    """This method is called when the mouse cursor moves over this component"""
+    hit = self.what_is_under(x, y)
+    if hit!='air':
+      self.tooltip=hit
+    else:
+      self.tooltip=None
+      
+
+  def update_attributes_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    for attr, content in attrs_content.items():
+          self.node_data[node][attr]=content
+
+  def node_dropdown_change(self, **event_args):
+    """This method is called when an item is selected"""
+    # make form with all node attributes
+    # as well as option to revise, add, delete node attributes
+    attrs_name={}
+    attrs_content={}
+    
+    i=0
+    for attr, content in self.node_data[self.down_node].items():
+      attrs_name[attr] = Label(text=attr)
+      attrs_content[attr] = TextBox(text=str(content))
+      row = chr(65+i)
+      i=i+1
+      attrform.add_component(attrs_name[attr], row=row, col_xs=0, width_xs=2)
+      attrform.add_component(attrs_content[attr], row=row, col_xs=3, width_xs=8)
+        
+    pass
+
+
+
+
+
+
+
+
+
+
+
+
+  
+
+# Based on https://maprantala.com/2010/05/16/measuring-distance-from-a-point-to-a-line-segment/
+def lineMagnitude (x1, y1, x2, y2):
+    lineMagnitude = math.sqrt(math.pow((x2 - x1), 2)+ math.pow((y2 - y1), 2))
+    return lineMagnitude
+
+#Calc minimum distance from a point and a line segment (i.e. consecutive vertices in a polyline).
+def DistancePointLine (px, py, x1, y1, x2, y2):
+    #http://local.wasp.uwa.edu.au/~pbourke/geometry/pointline/source.vba
+    LineMag = lineMagnitude(x1, y1, x2, y2)
+
+    if LineMag < 0.00000001:
+        DistancePointLine = 9999
+        return DistancePointLine
+
+    u1 = (((px - x1) * (x2 - x1)) + ((py - y1) * (y2 - y1)))
+    u = u1 / (LineMag * LineMag)
+
+    if (u < 0.00001) or (u > 1):
+        #// closest point does not fall within the line segment,
+        # take the shorter distance
+        #// to an endpoint
+        ix = lineMagnitude(px, py, x1, y1)
+        iy = lineMagnitude(px, py, x2, y2)
+        if ix > iy:
+            DistancePointLine = iy
+        else:
+            DistancePointLine = ix
+    else:
+        # Intersecting point is on the line, use the formula
+        ix = x1 + u * (x2 - x1)
+        iy = y1 + u * (y2 - y1)
+        DistancePointLine = lineMagnitude(px, py, ix, iy)
+
+    return DistancePointLine
+
+#def create_attr_form(attrs):
+#  for 
+
+
