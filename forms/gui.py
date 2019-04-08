@@ -281,10 +281,13 @@ class gui(guiTemplate):
     self.make_attrs_gui()
 
   def add_attribute_click(self, **event_args):
-    """This method is called when the button is clicked"""
-    self.node_data[self.down_node][self.node_attribute_name.text]=self.node_attribute_value.text
+    if self.down_object=='edge':
+      self.edge_data[self.down_edge][self.node_attribute_name.text]=self.node_attribute_value.text
+    elif self.down_object=='node':
+      self.node_data[self.down_node][self.node_attribute_name.text]=self.node_attribute_value.text
+    self.node_attribute_value.text=None       
     self.make_attrs_gui()
-    self.node_attribute_value.text=None
+
     
   def delete_node_click(self, **event_args):
     del self.nodexy[self.down_node]
