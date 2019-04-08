@@ -247,12 +247,12 @@ class gui(guiTemplate):
 
   def update_attributes_click(self, **event_args):
     """This method is called when the button is clicked"""
-    if self.object=='node':
-      for attr, content in self.attrs_content.items():
-            self.node_data[self.down_node][attr]=content.text
-    elif self.object=='edge':
+    if self.object=='edge':
       for attr, content in self.attrs_content.items():
             self.edge_data[self.down_edge][attr]=content.text
+    else:
+      for attr, content in self.attrs_content.items():
+            self.node_data[self.down_node][attr]=content.text
 
         
   def make_attrs_gui(self):
