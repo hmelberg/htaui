@@ -19,17 +19,19 @@ class gui(guiTemplate):
     self.down_x=None
     self.down_y=None
     self.down_node=None
+    self.down_edge = None
     self.down_time=None
     
     self.down_x_previous=None
     self.down_y_previous=None
-    self.down_node_previous=None
+    self.down_node_previous=None 
     self.down_time_previous=None
     
     
     self.up_x=None
     self.up_y=None
     self.up_node=None
+    seld_up_edge=None
     self.up_time=None
     
     self.nodexy={}
@@ -42,8 +44,9 @@ class gui(guiTemplate):
     self.graph_data_internal = dict()
     self.node_data_internal = defaultdict(dict)
     self.edge_data_internal = defaultdict(dict)
-
-  def what_is_under(self,x,y):
+    self.attrs_content={}
+    
+  def node_under_mouse(self,x,y):
     answer='air'
     if self.nodexy:
       distance= [((x - node[0])**2)+((y-node[1])**2) for node in self.nodexy.values()]
@@ -53,7 +56,7 @@ class gui(guiTemplate):
           answer=self.nodexy.keys()[closest]
     return answer
   
-  def mouse_over_edge(self,x,y):
+  def edge_under_mouse(self,x,y):
     answer='no'
     for edge in self.edge:
       x1, y1 = self.nodexy[edge[0]]
@@ -70,28 +73,35 @@ class gui(guiTemplate):
     self.down_time=datetime.utcnow()
     
     self.down_node_previous = self.down_node
-    hit = self.what_is_under(x, y)
+    hit = self.node_under_mouse(x, y)
     self.down_node=hit
     
+    # nodes take precedence over edges if hit both
+    if self.down_node:
+      self.selected_object='node'
+    else:
+      self.down_edge=self.edge_under_mouse(x,y)
+      
     self.down_x_previous=self.down_x
     self.down_y_previous=self.down_y
 
     self.down_x=x
     self.down_y=y
-    
-    
+      
   
   def graph_mouse_up(self, x, y, button, **event_args):
-    """This method is called when a mouse button is released on this component"""
     self.up_time = datetime.utcnow()
     down_up_delta_time = (self.up_time - self.down_time).microseconds
+    
     if self.down_time_previous:
       down_previous_up_delta_time = (self.up_time - self.down_time_previous).microseconds
-
-    up_node=self.what_is_under(x,y)
+    
+    up_node=self.node_under_mouse(x,y)
     self.up_node=up_node
     
-    up_edge=self.mouse_over_edge(x,y)
+   
+    up_edge=self.edge_under_mouse(x,y)
+    self.up_edge=up_edge
     
     up_x=x
     up_y=y
@@ -101,18 +111,21 @@ class gui(guiTemplate):
     
     moved=(self.down_x-up_x)**2+(self.down_y-up_y)**2
     
-    if up_edge != 'no':
+    if self.down_edge != 'no':
       print('hit edge',up_edge)
     
     # create new node
     # if both click and release in air w/o moving (close in time and space), then create a new node
     if (self.down_node=='air') and (up_node=="air") and (moved<40) and (down_up_delta_time<200000):
-      node_id = (x,y)
+      node_id = str((x,y))
       self.nodexy[node_id]=(self.up_x,self.up_y)  
       self.redraw_graph()
-      items=[(str(node), str(node)) for node in self.nodexy.keys()]
       
+      items=[(str(node), str(node)) for node in self.nodexy.keys()] # maybe possible to just append?
       self.node_dropdown.items=items
+      
+      self.node_dropdown.selected_value = node_id
+      
     # double click
     
     #print(self.up_time - self.down_time_previous)
@@ -128,63 +141,9 @@ class gui(guiTemplate):
     
     # select node - then select what to do with it
     elif (self.down_node!='air') and (self.up_node!='air') and (self.down_node==self.up_node) and (down_up_delta_time<500000):
-      result = alert(
-      large=False, 
-      buttons=[
-          ('Update attribute', 'update'),
-          ('Add attribute', 'add'),
-          ('Delete node', 'del'),
-          ('Cancel', 'cancel'),
-        
-      ])
-      
-      if result=='update':
-      
-        # make form with all node attributes
-        # as well as option to revise, add, delete node attributes
-        attrs_name={}
-        attrs_content={}
-        attrform = GridPanel()
-        i=0
-        for attr, content in self.node_data[self.down_node].items():
-          attrs_name[attr] = Label(text=attr)
-          attrs_content[attr] = TextBox(text=str(content))
-          row = chr(65+i)
-          i=i+1
-          attrform.add_component(attrs_name[attr], row=row, col_xs=0, width_xs=2)
-          attrform.add_component(attrs_content[attr], row=row, col_xs=3, width_xs=8)
-        
-        result = alert(
-        content=attrform,
-        large=False, 
-        buttons=[
-            ('Update', 'update', 'success'),
-            ('Cancel', 'cancel', 'default')
-        ])
-        
-        
-        
-      elif result=='add':
-        add_form = GridPanel()
-        add_name = TextBox(placeholder="Name of attribute")
-        add_content = TextBox(placeholder='Content of attribute')
-        #add_global = CheckBox(text="Only for this object", default=False")
-        
-        add_form.add_component(add_name, row="A", col_xs=0, width_xs=10)
-        add_form.add_component(add_content, row="B", col_xs=0, width_xs=10)
-        #add_content.add_component(add_content, row="B", col_xs=0, width_xs=8)
-  
-        result = alert(
-        content=add_form,
-        large=False, 
-        buttons=[
-            ('Add', 'add', 'success'),
-            ('Cancel', 'cancel', 'default'),
-        ])
-        if result=='add':
-          self.node_data[self.down_node][add_name.text]=add_content.text
-          
-    
+      self.node_dropdown.selected_value = self.down_node
+      self.make_attrs_gui()
+      print('selected')
     
     # panning
     elif (self.down_node=='air') and (up_node =="air") and (moved>50):
@@ -201,7 +160,7 @@ class gui(guiTemplate):
     elif (self.down_node!='air') and (self.up_node !='air') and (self.down_node != up_node):
       #self.draw_line(self.down_x, self.down_y, up_x, up_y)
       self.edge.append((self.down_node, self.up_node))
-      #self.down_node='air'
+      self.edge_dropdown.items=[(str(edge), edge) for edge in self.edge] 
       self.redraw_graph()
      
     # if let go in free space, move node (and its edges ... or maybe just not allow node moving?)
@@ -264,21 +223,10 @@ class gui(guiTemplate):
       print('edge', edge)
       self.draw_edge(start_node=edge[0], end_node=edge[1])
   
-        
-  def delete_circle(self, x,y,r=20):
-    c = self.graph
-    c.begin_path()
-    c.arc(x, y, r, 0, 2 * 3.1418)
-    c.close_path()
-    c.stroke_style = "#FFFFFF"
-    c.line_width = 5
-    c.fill_style = "#FFFFFF"
-    c.fill()
-    c.stroke()
 
   def graph_mouse_move(self, x, y, **event_args):
     """This method is called when the mouse cursor moves over this component"""
-    hit = self.what_is_under(x, y)
+    hit = self.node_under_mouse(x, y)
     if hit!='air':
       self.tooltip=hit
     else:
@@ -287,31 +235,75 @@ class gui(guiTemplate):
 
   def update_attributes_click(self, **event_args):
     """This method is called when the button is clicked"""
-    for attr, content in attrs_content.items():
-          self.node_data[node][attr]=content
+    for attr, content in self.attrs_content.items():
+          self.node_data[self.down_node][attr]=content.text
 
-  def node_dropdown_change(self, **event_args):
-    """This method is called when an item is selected"""
-    # make form with all node attributes
-    # as well as option to revise, add, delete node attributes
+  def make_attrs_gui(self):
     attrs_name={}
     attrs_content={}
-    
+    node=self.node_dropdown.selected_value
+    self.attr_grid.clear()
     i=0
     for attr, content in self.node_data[self.down_node].items():
       attrs_name[attr] = Label(text=attr)
       attrs_content[attr] = TextBox(text=str(content))
       row = chr(65+i)
       i=i+1
-      attrform.add_component(attrs_name[attr], row=row, col_xs=0, width_xs=2)
-      attrform.add_component(attrs_content[attr], row=row, col_xs=3, width_xs=8)
+      self.attr_grid.add_component(attrs_name[attr], row=row, col_xs=0, width_xs=2)
+      self.attr_grid.add_component(attrs_content[attr], row=row, col_xs=3, width_xs=8)
+    self.attrs_content=attrs_content
         
-    pass
+  def node_dropdown_change(self, **event_args):
+    """This method is called when an item is selected"""
+    # make form with all node attributes
+    # as well as option to revise, add, delete node attributes
+    self.down_node=self.node_dropdown.selected_value
+    self.make_attrs_gui()
 
 
+#       elif result=='add':
+#         add_form = GridPanel()
+#         add_name = TextBox(placeholder="Name of attribute")
+#         add_content = TextBox(placeholder='Content of attribute')
+#         #add_global = CheckBox(text="Only for this object", default=False")
+        
+#         add_form.add_component(add_name, row="A", col_xs=0, width_xs=10)
+#         add_form.add_component(add_content, row="B", col_xs=0, width_xs=10)
+#         #add_content.add_component(add_content, row="B", col_xs=0, width_xs=8)
+  
+#         result = alert(
+#         content=add_form,
+#         large=False, 
+#         buttons=[
+#             ('Add', 'add', 'success'),
+#             ('Cancel', 'cancel', 'default'),
+#         ])
+#         if result=='add':
+#           self.node_data[self.down_node][add_name.text]=add_content.text
 
+  def add_attribute_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    self.node_data[self.down_node][self.node_attribute_name.text]=self.node_attribute_value.text
+    self.make_attrs_gui()
+    self.node_attribute_value.text=None
+    
+  def delete_node_click(self, **event_args):
+    del self.nodexy[self.down_node]
+    self.redraw_graph()
+    """This method is called when the button is clicked"""
+  
+  def delete_edge_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    del self.edge[self.down_edge]
+    self.redraw_graph()
 
-
+  def node_attribute_value_pressed_enter(self, **event_args):
+    """This method is called when the user presses Enter in this text box"""
+    self.node_data[self.down_node][self.node_attribute_name.text]=self.node_attribute_value.text
+    self.make_attrs_gui()
+    self.node_attribute_value.text=None
+    
+#self.node_dropdown.items = [str(node) for node in self.nodexy.keys()]
 
 
 
