@@ -20,6 +20,10 @@ components:
       layout_properties: {grid_position: 'DEDIKF,WMDOCP'}
       event_bindings: {mouse_move: graph_mouse_move, mouse_down: graph_mouse_down,
         mouse_up: graph_mouse_up}
+    - type: Canvas
+      properties: {height: 305}
+      name: graph2
+      layout_properties: {grid_position: 'MOTLKO,DLGUFG'}
   - type: ColumnPanel
     properties: {col_widths: '{}'}
     name: column_panel_2
@@ -142,3 +146,11 @@ components:
     name: expected_value
     layout_properties: {grid_position: 'KIWIUG,EJEOYB'}
     event_bindings: {}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: Zoom, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
+    name: zoom
+    layout_properties: {grid_position: 'AEZGRA,WAYPWF'}
+    event_bindings: {click: zoom_click}

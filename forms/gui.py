@@ -315,8 +315,14 @@ class gui(guiTemplate):
     self.make_attrs_gui()
     
 
-  
+  def zoom_click(self, **event_args):
+    c = self.graph2
+    c.begin_path()
+    img=self.graph
+    c.draw_image(img, img.width / 4, img.height / 4, img.width / 2, img.height / 2, 0, 0, img.get_width, img.get_height);
+    c.close_path()
 
+  
 # Based on https://maprantala.com/2010/05/16/measuring-distance-from-a-point-to-a-line-segment/
 def lineMagnitude (x1, y1, x2, y2):
     lineMagnitude = math.sqrt(math.pow((x2 - x1), 2)+ math.pow((y2 - y1), 2))
