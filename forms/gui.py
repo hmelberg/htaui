@@ -21,6 +21,7 @@ class gui(guiTemplate):
     self.down_node=None
     self.down_edge = None
     self.down_time=None
+    self.down_object=None
     
     self.down_x_previous=None
     self.down_y_previous=None
@@ -33,6 +34,8 @@ class gui(guiTemplate):
     self.up_node=None
     seld_up_edge=None
     self.up_time=None
+    self.up_object=None
+
     
     self.nodexy={}
     self.edge=[]
@@ -77,10 +80,14 @@ class gui(guiTemplate):
     self.down_node=hit
     
     # nodes take precedence over edges if hit both
-    if self.down_node:
+    if self.down_node!='air':
       self.selected_object='node'
     else:
       self.down_edge=self.edge_under_mouse(x,y)
+      if self.down_edge!='no':
+        self.object='edge'
+      else:
+        self.object='air'
       
     self.down_x_previous=self.down_x
     self.down_y_previous=self.down_y
@@ -111,17 +118,21 @@ class gui(guiTemplate):
     
     moved=(self.down_x-up_x)**2+(self.down_y-up_y)**2
     
-    if self.down_edge != 'no':
-      print('hit edge',up_edge)
-    
+    # clicked on edge
+    if self.down_object=='edge':
+      self.node_dropdown.selected_value=None
+      self.make_attrs_gui()
+      self.edge_dropdown.selected_value=self.down_edge
+      print('hit edge')
+      
     # create new node
     # if both click and release in air w/o moving (close in time and space), then create a new node
-    if (self.down_node=='air') and (up_node=="air") and (moved<40) and (down_up_delta_time<200000):
+    elif (self.down_node=='air') and (up_node=="air") and (moved<40) and (down_up_delta_time<200000):
       node_id = str((x,y))
       self.nodexy[node_id]=(self.up_x,self.up_y)  
       self.redraw_graph()
       
-      items=[(str(node), str(node)) for node in self.nodexy.keys()] # maybe possible to just append?
+      items=[(str(node), node) for node in self.nodexy.keys()] # maybe possible to just append?
       self.node_dropdown.items=items
       
       self.node_dropdown.selected_value = node_id
@@ -141,6 +152,7 @@ class gui(guiTemplate):
     
     # select node - then select what to do with it
     elif (self.down_node!='air') and (self.up_node!='air') and (self.down_node==self.up_node) and (down_up_delta_time<500000):
+      
       self.node_dropdown.selected_value = self.down_node
       self.make_attrs_gui()
       print('selected')
@@ -235,16 +247,27 @@ class gui(guiTemplate):
 
   def update_attributes_click(self, **event_args):
     """This method is called when the button is clicked"""
-    for attr, content in self.attrs_content.items():
-          self.node_data[self.down_node][attr]=content.text
+    if self.object=='node':
+      for attr, content in self.attrs_content.items():
+            self.node_data[self.down_node][attr]=content.text
+    elif self.object=='edge':
+      for attr, content in self.attrs_content.items():
+            self.edge_data[self.down_edge][attr]=content.text
 
+        
   def make_attrs_gui(self):
     attrs_name={}
     attrs_content={}
     node=self.node_dropdown.selected_value
     self.attr_grid.clear()
     i=0
-    for attr, content in self.node_data[self.down_node].items():
+
+    if self.object=='edge':
+      attrdict = self.edge_data[self.down_edge]
+    else:
+      attrdict = self.node_data[self.down_node]
+    
+    for attr, content in attrdict.items():
       attrs_name[attr] = Label(text=attr)
       attrs_content[attr] = TextBox(text=str(content))
       row = chr(65+i)
@@ -302,14 +325,14 @@ class gui(guiTemplate):
     self.node_data[self.down_node][self.node_attribute_name.text]=self.node_attribute_value.text
     self.make_attrs_gui()
     self.node_attribute_value.text=None
+   
+
+  def edge_dropdown_change(self, **event_args):
+    """This method is called when an item is selected"""
+    self.node_dropdown.selected_value=None
+    self.object='edge'
+    self.make_attrs_gui()
     
-#self.node_dropdown.items = [str(node) for node in self.nodexy.keys()]
-
-
-
-
-
-
 
   
 
