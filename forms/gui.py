@@ -76,18 +76,20 @@ class gui(guiTemplate):
     self.down_time=datetime.utcnow()
     
     self.down_node_previous = self.down_node
-    hit = self.node_under_mouse(x, y)
-    self.down_node=hit
+    # hit = self.node_under_mouse(x, y)
+    
+    self.down_node=self.node_under_mouse(x, y)
     
     # nodes take precedence over edges if hit both
     if self.down_node!='air':
-      self.selected_object='node'
+      self.down_object='node'
     else:
       self.down_edge=self.edge_under_mouse(x,y)
-      if self.down_edge!='no':
-        self.object='edge'
+      if self.down_edge=='no':
+        self.down_object='air'
       else:
-        self.object='air'
+        self.down_object='edge'
+
       
     self.down_x_previous=self.down_x
     self.down_y_previous=self.down_y
@@ -237,17 +239,15 @@ class gui(guiTemplate):
   
 
   def graph_mouse_move(self, x, y, **event_args):
-    """This method is called when the mouse cursor moves over this component"""
-    hit = self.node_under_mouse(x, y)
-    if hit!='air':
-      self.tooltip=hit
-    else:
+    node = self.node_under_mouse(x, y)
+    if node=='air':
       self.tooltip=None
-      
+    else:
+      self.tooltip=node
+
 
   def update_attributes_click(self, **event_args):
-    """This method is called when the button is clicked"""
-    if self.object=='edge':
+    if self.down_object=='edge':
       for attr, content in self.attrs_content.items():
             self.edge_data[self.down_edge][attr]=content.text
     else:
@@ -262,7 +262,7 @@ class gui(guiTemplate):
     self.attr_grid.clear()
     i=0
 
-    if self.object=='edge':
+    if self.down_object=='edge':
       attrdict = self.edge_data[self.down_edge]
     else:
       attrdict = self.node_data[self.down_node]
@@ -277,32 +277,8 @@ class gui(guiTemplate):
     self.attrs_content=attrs_content
         
   def node_dropdown_change(self, **event_args):
-    """This method is called when an item is selected"""
-    # make form with all node attributes
-    # as well as option to revise, add, delete node attributes
     self.down_node=self.node_dropdown.selected_value
     self.make_attrs_gui()
-
-
-#       elif result=='add':
-#         add_form = GridPanel()
-#         add_name = TextBox(placeholder="Name of attribute")
-#         add_content = TextBox(placeholder='Content of attribute')
-#         #add_global = CheckBox(text="Only for this object", default=False")
-        
-#         add_form.add_component(add_name, row="A", col_xs=0, width_xs=10)
-#         add_form.add_component(add_content, row="B", col_xs=0, width_xs=10)
-#         #add_content.add_component(add_content, row="B", col_xs=0, width_xs=8)
-  
-#         result = alert(
-#         content=add_form,
-#         large=False, 
-#         buttons=[
-#             ('Add', 'add', 'success'),
-#             ('Cancel', 'cancel', 'default'),
-#         ])
-#         if result=='add':
-#           self.node_data[self.down_node][add_name.text]=add_content.text
 
   def add_attribute_click(self, **event_args):
     """This method is called when the button is clicked"""
@@ -371,7 +347,5 @@ def DistancePointLine (px, py, x1, y1, x2, y2):
 
     return DistancePointLine
 
-#def create_attr_form(attrs):
-#  for 
 
 
