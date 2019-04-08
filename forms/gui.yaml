@@ -28,7 +28,7 @@ components:
     components: []
   - type: Label
     properties: {role: null, align: left, tooltip: '', border: '', foreground: '',
-      visible: true, text: Select node, font_size: null, font: '', spacing_above: small,
+      visible: true, text: Node, font_size: null, font: '', spacing_above: small,
       icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
       underline: false, icon: ''}
     name: label_2
@@ -50,7 +50,7 @@ components:
     event_bindings: {click: delete_node_click}
   - type: Label
     properties: {role: null, align: left, tooltip: '', border: '', foreground: '',
-      visible: true, text: Select edge, font_size: null, font: '', spacing_above: small,
+      visible: true, text: Edge, font_size: null, font: '', spacing_above: small,
       icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
       underline: false, icon: ''}
     name: label_1
@@ -69,14 +69,13 @@ components:
     name: delete_edge
     layout_properties: {grid_position: 'LJCRIC,EBCHXR RIRQZD,OLOFUS'}
     event_bindings: {click: delete_edge_click}
-  - type: Button
-    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
-      foreground: '', visible: true, text: Add attribute, font_size: null, font: '',
-      spacing_above: small, icon_align: left, spacing_below: small, italic: false,
-      background: '', bold: false, underline: false, icon: ''}
-    name: add_node_attribute
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR FLQWGI,VUFRCX'}
-    event_bindings: {click: add_attribute_click}
+  - type: Label
+    properties: {role: null, align: left, tooltip: '', border: '', foreground: '',
+      visible: true, text: Attributes, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
+    name: label_3
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR ZARZXS,BHKLEA'}
   - type: TextBox
     properties: {role: null, align: left, hide_text: false, tooltip: '', placeholder: Name,
       border: '', enabled: true, foreground: '', visible: true, text: '', font_size: null,
@@ -95,19 +94,27 @@ components:
     event_bindings: {pressed_enter: node_attribute_value_pressed_enter}
   - type: Button
     properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
-      foreground: '', visible: true, text: Update attributes, font_size: null, font: '',
-      spacing_above: small, icon_align: left, spacing_below: small, italic: false,
-      background: '', bold: false, underline: false, icon: ''}
-    name: update_attributes
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR BXZFCZ,YULTJL', row: IDSCWS,
-      width_xs: 12, col_xs: 0}
-    event_bindings: {click: update_attributes_click}
+      foreground: '', visible: true, text: Add, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
+    name: add_node_attribute
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR NBRARF,DZHKPN'}
+    event_bindings: {click: add_attribute_click}
   - type: GridPanel
     properties: {}
     name: attr_grid
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR DXBPNC,IZSFWO'}
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR RECBLZ,ZRHVRJ'}
     components: []
     event_bindings: {}
+  - type: Button
+    properties: {role: null, align: right, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: Update, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
+    name: update_attributes
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR RECBLZ,QAIFDH', row: YICEGE,
+      width_xs: 10, col_xs: 2}
+    event_bindings: {click: update_attributes_click}
   event_bindings: {}
 - type: FlowPanel
   properties: {}

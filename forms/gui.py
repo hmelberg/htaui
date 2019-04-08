@@ -300,8 +300,10 @@ class gui(guiTemplate):
     self.redraw_graph()
 
   def node_attribute_value_pressed_enter(self, **event_args):
-    """This method is called when the user presses Enter in this text box"""
-    self.node_data[self.down_node][self.node_attribute_name.text]=self.node_attribute_value.text
+    if self.down_object=='node':
+      self.node_data[self.down_node][self.node_attribute_name.text]=self.node_attribute_value.text
+    elif self.down_object=='edge':
+      self.edge_data[self.down_edge][self.node_attribute_name.text]=self.node_attribute_value.text
     self.make_attrs_gui()
     self.node_attribute_value.text=None
    
