@@ -49,6 +49,8 @@ class gui(guiTemplate):
     self.edge_data_internal = defaultdict(dict)
     self.attrs_content={}
     
+    self.zoom=1
+    
   def node_under_mouse(self,x,y):
     answer='air'
     if self.nodexy:
@@ -314,13 +316,17 @@ class gui(guiTemplate):
     self.object='edge'
     self.make_attrs_gui()
     
+  def zoom_in_click(self, **event_args):
+    self.zoom=self.zoom+0.1
+    c = self.graph
+    c.scale(self.zoom, self.zoom)
+    self.redraw_graph()
 
-  def zoom_click(self, **event_args):
-    c = self.graph2
-    c.begin_path()
-    img=self.graph
-    c.draw_image(img, img.width / 4, img.height / 4, img.width / 2, img.height / 2, 0, 0, img.get_width, img.get_height);
-    c.close_path()
+  def zoom_out_click(self, **event_args):
+    self.zoom=self.zoom-0.1
+    c = self.graph
+    c.scale(self.zoom, self.zoom)
+    self.redraw_graph()
 
   
 # Based on https://maprantala.com/2010/05/16/measuring-distance-from-a-point-to-a-line-segment/

@@ -148,9 +148,17 @@ components:
     event_bindings: {}
   - type: Button
     properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
-      foreground: '', visible: true, text: Zoom, font_size: null, font: '', spacing_above: small,
+      foreground: '', visible: true, text: Zoom in, font_size: null, font: '', spacing_above: small,
       icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
       underline: false, icon: ''}
-    name: zoom
+    name: zoom_in
     layout_properties: {grid_position: 'AEZGRA,WAYPWF'}
-    event_bindings: {click: zoom_click}
+    event_bindings: {click: zoom_in_click}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: Zoom Out, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
+    name: zoom_out
+    layout_properties: {grid_position: 'DQEAFZ,CBZVPX'}
+    event_bindings: {click: zoom_out_click}
