@@ -36,6 +36,8 @@ class gui(guiTemplate):
     self.up_time=None
     self.up_object=None
 
+    self.node = defaultdict(dict)
+    self.edge2 = defaultdict(dict)
     
     self.nodexy={}
     self.edge=[]
@@ -50,7 +52,12 @@ class gui(guiTemplate):
     self.attrs_content={}
     
     self.zoom=1
+    self.radius=20
     
+    self.nodes=[]
+    self.edges=[]
+  
+  
   def node_under_mouse(self,x,y):
     answer='air'
     if self.nodexy:
@@ -120,6 +127,8 @@ class gui(guiTemplate):
     self.up_x=x
     self.up_y=y
     
+    
+    
     moved=(self.down_x-up_x)**2+(self.down_y-up_y)**2
     
     # clicked on edge
@@ -150,14 +159,23 @@ class gui(guiTemplate):
     # create new node
     # if both click and release in air w/o moving (close in time and space), then create a new node
     elif (self.down_node=='air') and (up_node=="air") and (moved<40) and (down_up_delta_time<200000):
-      node_id = str((x,y))
+      i=len(self.nodexy)+1
+      while node_id not in self.nodexy:
+        node_id = 'node_' + str(i)
+        i=i+1
       self.nodexy[node_id]=(self.up_x,self.up_y)  
+      self.node[node_id]['x']=self.up_x
+      self.node[node_id]['y']=self.up_y
+      self.node[node_id]['name']=node_id      
       self.redraw_graph()
+      self.nodes.append[node_id]
       
-      items=[(str(node), node) for node in self.nodexy.keys()] # maybe possible to just append?
+      items=[(self.node[node]['name'], node) for node in self.nodexy.keys()] # maybe possible to just append?
       self.node_dropdown.items=items
       
       self.node_dropdown.selected_value = node_id
+      
+      
       
     # double click
     
@@ -177,6 +195,7 @@ class gui(guiTemplate):
       
       self.node_dropdown.selected_value = self.down_node
       self.make_attrs_gui()
+      self.node_name.placeholder=self.down_node
       x, y = self.nodexy[self.down_node]
       self.draw_circle(x, y, fill_color ='#FFFF00' )
       print('selected', x, y,self.down_node)
@@ -319,8 +338,8 @@ class gui(guiTemplate):
   def node_dropdown_change(self, **event_args):
     # maybe change color of currently selected note
     self.down_node=self.node_dropdown.selected_value
-    self.node_name=self.down_node
-    self.draw_node(self.down_node)
+    self.node_name.placeholder=self.down_node
+    self.draw_node(self.down_node, fill_color="#FF0000")
     self.make_attrs_gui()
 
   def add_attribute_click(self, **event_args):
