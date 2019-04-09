@@ -127,7 +127,7 @@ class gui(guiTemplate):
       self.node_dropdown.selected_value=None
       self.make_attrs_gui()
       self.edge_dropdown.selected_value=self.down_edge
-      self.draw_line()
+      self.draw_edge(*self_down_edge, fill_color ='#FFFF00')
       #print('hit edge')
     
     # zoom
@@ -208,7 +208,18 @@ class gui(guiTemplate):
   def draw_circle(self, x,y,r=20, fill_color="#8888FF"):
     c = self.graph
     c.begin_path()
-    #c.scale(2, 2)
+    c.arc(x, y, r, 0, 2 * 3.1418)
+    c.close_path()
+    c.stroke_style = "#BB7722"
+    c.line_width = 5
+    c.fill_style = fill_color
+    c.fill()
+    c.stroke()
+    
+  def draw_node(self, node, r=20, fill_color="#8888FF"):
+    x, y = self.nodexy[node]
+    c = self.graph
+    c.begin_path()
     c.arc(x, y, r, 0, 2 * 3.1418)
     c.close_path()
     c.stroke_style = "#BB7722"
@@ -245,7 +256,12 @@ class gui(guiTemplate):
     x1, y1 = self.nodexy[start_node]
     x2, y2 = self.nodexy[end_node]
     self.draw_line(x1,y1, x2, y2)
-    
+  
+  def draw_edge(self, edge):
+    start_node, end_node = self.edge[edge]
+    x1, y1 = self.nodexy[start_node]
+    x2, y2 = self.nodexy[end_node]
+    self.draw_line(x1,y1, x2, y2) 
 
   def redraw_graph(self):
     c = self.graph
@@ -301,7 +317,10 @@ class gui(guiTemplate):
     self.attrs_content=attrs_content
         
   def node_dropdown_change(self, **event_args):
+    # maybe change color of currently selected note
     self.down_node=self.node_dropdown.selected_value
+    self.node_name=self.down_node
+    self.draw_node(self.down_node)
     self.make_attrs_gui()
 
   def add_attribute_click(self, **event_args):
@@ -316,10 +335,8 @@ class gui(guiTemplate):
   def delete_node_click(self, **event_args):
     del self.nodexy[self.down_node]
     self.redraw_graph()
-    """This method is called when the button is clicked"""
   
   def delete_edge_click(self, **event_args):
-    """This method is called when the button is clicked"""
     del self.edge[self.down_edge]
     self.redraw_graph()
 
@@ -355,7 +372,7 @@ class gui(guiTemplate):
     renames node
     """
     old_name = self.node_dropdown.selected_value
-    self_nodexy[self.node_name.text] = self_nodexy[old_name]
+    self.nodexy[self.node_name.text] = self.nodexy[old_name]
     # must update edge references too
 
 
