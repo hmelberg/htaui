@@ -127,7 +127,8 @@ class gui(guiTemplate):
       self.node_dropdown.selected_value=None
       self.make_attrs_gui()
       self.edge_dropdown.selected_value=self.down_edge
-      print('hit edge')
+      self.draw_line()
+      #print('hit edge')
     
     # zoom
     # click on air and drag mouse up or down = zoom (in and out)
@@ -176,18 +177,20 @@ class gui(guiTemplate):
       
       self.node_dropdown.selected_value = self.down_node
       self.make_attrs_gui()
-      print('selected')
+      x, y = self.nodexy[self.down_node]
+      self.draw_circle(x, y, fill_color ='#FFFF00' )
+      print('selected', x, y,self.down_node)
     
-    # panning
-#     elif (self.down_node=='air') and (up_node =="air") and (moved>50):
-#       delta_x=up_x-self.down_x
-#       delta_y=up_y-self.down_y
-#       print('mov',moved, delta_x, delta_y)
-#       for node in self.nodexy:
-#         new_x = self.nodexy[node][0]+delta_x
-#         new_y = self.nodexy[node][1]+delta_y
-#         self.nodexy[node]=(new_x,new_y) 
-#       self.redraw_graph()
+    #panning
+    elif (self.down_node=='air') and (up_node =="air") and (moved>50):
+      delta_x=up_x-self.down_x
+      delta_y=up_y-self.down_y
+      print('mov',moved, delta_x, delta_y)
+      for node in self.nodexy:
+        new_x = self.nodexy[node][0]+delta_x
+        new_y = self.nodexy[node][1]+delta_y
+        self.nodexy[node]=(new_x,new_y) 
+      self.redraw_graph()
     
     # draw edge (click on node and release on node)
     elif (self.down_node!='air') and (self.up_node !='air') and (self.down_node != up_node):
@@ -202,7 +205,7 @@ class gui(guiTemplate):
       self.redraw_graph()
     
 
-  def draw_circle(self, x,y,r=20):
+  def draw_circle(self, x,y,r=20, fill_color="#8888FF"):
     c = self.graph
     c.begin_path()
     #c.scale(2, 2)
@@ -210,12 +213,12 @@ class gui(guiTemplate):
     c.close_path()
     c.stroke_style = "#BB7722"
     c.line_width = 5
-    c.fill_style = "#8888FF"
+    c.fill_style = fill_color
     c.fill()
     c.stroke()
     
   
-  def draw_line(self, x1, y1, x2, y2, direction=1):
+  def draw_line(self, x1, y1, x2, y2, direction=1, fill_color="#BB7722"):
     
     angle = math.atan2(y2-y1,x2-x1)
     headlen=10
@@ -232,7 +235,7 @@ class gui(guiTemplate):
 
     c.stroke_style = "#BB7722"
     c.line_width = 2
-    c.fill_style = "#8888FF"
+    c.fill_style = fill_color
 
     c.fill()
     c.stroke()
@@ -344,6 +347,24 @@ class gui(guiTemplate):
       z=0.1  
       self.nodexy = {name : ((1+z)*xy[0] -(z*self.down_x), (1+z)*xy[1] -(z*self.down_y)) for name, xy in self.nodexy.items()}
       self.redraw_graph()
+
+
+
+  def node_name_pressed_enter(self, **event_args):
+    """
+    renames node
+    """
+    old_name = self.node_dropdown.selected_value
+    self_nodexy[self.node_name.text] = self_nodexy[old_name]
+    # must update edge references too
+
+
+
+
+
+
+
+
 
   
 # Based on https://maprantala.com/2010/05/16/measuring-distance-from-a-point-to-a-line-segment/
