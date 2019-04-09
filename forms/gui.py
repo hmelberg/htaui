@@ -135,12 +135,13 @@ class gui(guiTemplate):
     elif (self.down_node=='air') and (self.up_node=='air') and moved>50:
       print('long click')
       
-      zoom_pct=(self.down_y-self.up_y)/100
+      zoom_pct=(self.down_y-self.up_y)
       # go up = zoom in = make things closer (relative to the point you clicked)
       if zoom_pct>0:
-        z=-0.1
+        z=-0.1*abs(zoom_pct)/10
       else:
-        z=0.1
+        z=0.1*abs(zoom_pct)/10
+      print('z',z, zoom_pct)
               
       self.nodexy = {name : ((1+z)*xy[0] -(z*self.down_x), (1+z)*xy[1] -(z*self.down_y)) for name, xy in self.nodexy.items()}
       self.redraw_graph()
@@ -335,21 +336,14 @@ class gui(guiTemplate):
     self.make_attrs_gui()
     
   def zoom_in_click(self, **event_args):
-    self.zoom=self.zoom+0.1
-    c = self.graph
-    c.scale(1.1, 1.1)
-    
-    self.nodexy = {name : (xy[0] * 0.9, xy[1]*0.9) for name, xy in self.nodexy.items()}
-
-    self.redraw_graph()
+      z=-0.1  
+      self.nodexy = {name : ((1+z)*xy[0] -(z*self.down_x), (1+z)*xy[1] -(z*self.down_y)) for name, xy in self.nodexy.items()}
+      self.redraw_graph()
 
   def zoom_out_click(self, **event_args):
-    self.zoom=self.zoom-0.1
-    c = self.graph
-    c.scale(0.9, 0.9)
-    #c.translate(self.zoom, self.zoom)
-    self.nodexy = {name : (xy[0] * 1.1 , xy[1]*1.1) for name, xy in self.nodexy.items()}
-    self.redraw_graph()
+      z=0.1  
+      self.nodexy = {name : ((1+z)*xy[0] -(z*self.down_x), (1+z)*xy[1] -(z*self.down_y)) for name, xy in self.nodexy.items()}
+      self.redraw_graph()
 
   
 # Based on https://maprantala.com/2010/05/16/measuring-distance-from-a-point-to-a-line-segment/
