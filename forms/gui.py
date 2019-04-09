@@ -12,6 +12,20 @@ from collections import defaultdict
 import math
 from datetime import datetime, timedelta
 
+class Node:
+  self.nid = {}
+  self.name = {}
+  self.internal = {}
+  self.attributes
+  
+ class Edge:
+  self.nid
+  self.name
+  self.internal
+  self.attributes 
+
+  node[node_id][cc]
+
 class gui(guiTemplate):
   def __init__(self, **properties):
     self.init_components(**properties)
@@ -150,11 +164,16 @@ class gui(guiTemplate):
     # create new node
     # if both click and release in air w/o moving (close in time and space), then create a new node
     elif (self.down_node=='air') and (up_node=="air") and (moved<40) and (down_up_delta_time<200000):
-      node_id = str((x,y))
+      node_id = 'node_'+str(len(self.nodexy)+1)
+      i=0
+      while node_id in self.nodexy:
+        node_id = 'node_'+str(len(self_nodexy)+i)
+        i=i+1
+        
       self.nodexy[node_id]=(self.up_x,self.up_y)  
       self.redraw_graph()
       
-      items=[(str(node), node) for node in self.nodexy.keys()] # maybe possible to just append?
+      items=[node for node in self.nodexy.keys()] # maybe possible to just append?
       self.node_dropdown.items=items
       
       self.node_dropdown.selected_value = node_id
@@ -174,8 +193,9 @@ class gui(guiTemplate):
     
     # select node - then select what to do with it
     elif (self.down_node!='air') and (self.up_node!='air') and (self.down_node==self.up_node) and (down_up_delta_time<500000):
-      
       self.node_dropdown.selected_value = self.down_node
+      self.node_name.text=self.down_node
+
       self.make_attrs_gui()
       x, y = self.nodexy[self.down_node]
       self.draw_circle(x, y, fill_color ='#FFFF00' )
@@ -319,7 +339,7 @@ class gui(guiTemplate):
   def node_dropdown_change(self, **event_args):
     # maybe change color of currently selected note
     self.down_node=self.node_dropdown.selected_value
-    self.node_name=self.down_node
+    self.node_name.text=self.down_node
     self.draw_node(self.down_node)
     self.make_attrs_gui()
 
@@ -365,8 +385,6 @@ class gui(guiTemplate):
       self.nodexy = {name : ((1+z)*xy[0] -(z*self.down_x), (1+z)*xy[1] -(z*self.down_y)) for name, xy in self.nodexy.items()}
       self.redraw_graph()
 
-
-
   def node_name_pressed_enter(self, **event_args):
     """
     renames node
@@ -374,12 +392,6 @@ class gui(guiTemplate):
     old_name = self.node_dropdown.selected_value
     self.nodexy[self.node_name.text] = self.nodexy[old_name]
     # must update edge references too
-
-
-
-
-
-
 
 
 
