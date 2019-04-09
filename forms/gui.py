@@ -12,20 +12,6 @@ from collections import defaultdict
 import math
 from datetime import datetime, timedelta
 
-class Node:
-  self.nid = {}
-  self.name = {}
-  self.internal = {}
-  self.attributes
-  
- class Edge:
-  self.nid
-  self.name
-  self.internal
-  self.attributes 
-
-  node[node_id][cc]
-
 class gui(guiTemplate):
   def __init__(self, **properties):
     self.init_components(**properties)
@@ -51,7 +37,7 @@ class gui(guiTemplate):
     self.up_object=None
 
     
-    self.nodexy={}
+    self.node={}
     self.edge=[]
     
     self.node_data = defaultdict(dict)
