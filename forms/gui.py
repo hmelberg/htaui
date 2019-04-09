@@ -319,7 +319,7 @@ class gui(guiTemplate):
   def node_dropdown_change(self, **event_args):
     # maybe change color of currently selected note
     self.down_node=self.node_dropdown.selected_value
-    self.node_name=self.down_node
+    self.node_name.text=self.down_node
     self.draw_node(self.down_node)
     self.make_attrs_gui()
 
