@@ -40,7 +40,7 @@ class gui(guiTemplate):
     self.edge2 = defaultdict(dict)
     
     self.nodexy={}
-    self.edge=[]
+    self.edgeold=[]
     
     self.node_data = defaultdict(dict)
     self.edge_data = defaultdict(dict)
@@ -70,7 +70,7 @@ class gui(guiTemplate):
   
   def edge_under_mouse(self,x,y):
     answer='no'
-    for edge in self.edge:
+    for edge in self.edgeold:
       x1, y1 = self.nodexy[edge[0]]
       x2, y2 = self.nodexy[edge[1]]    
       distance = DistancePointLine(x ,y, x1, y1, x2, y2)
@@ -136,32 +136,33 @@ class gui(guiTemplate):
       self.node_dropdown.selected_value=None
       self.make_attrs_gui()
       self.edge_dropdown.selected_value=self.down_edge
-      self.draw_edge(*self_down_edge, fill_color ='#FFFF00')
+      self.redraw_graph()
+      self.draw_edge(self.down_edge, fill_color ='#FF0000')
       #print('hit edge')
     
     # zoom
     # click on air and drag mouse up or down = zoom (in and out)
     # interfere with pan?
-    elif (self.down_node=='air') and (self.up_node=='air') and moved>50:
-      print('long click')
+#     elif (self.down_node=='air') and (self.up_node=='air') and moved>50:
+#       print('long click')
       
-      zoom_pct=(self.down_y-self.up_y)
-      # go up = zoom in = make things closer (relative to the point you clicked)
-      if zoom_pct>0:
-        z=-0.1*abs(zoom_pct)/10
-      else:
-        z=0.1*abs(zoom_pct)/10
-      print('z',z, zoom_pct)
+#       zoom_pct=(self.down_y-self.up_y)
+#       # go up = zoom in = make things closer (relative to the point you clicked)
+#       if zoom_pct>0:
+#         z=-0.1*abs(zoom_pct)/10
+#       else:
+#         z=0.1*abs(zoom_pct)/10
+#       print('z',z, zoom_pct)
               
-      self.nodexy = {name : ((1+z)*xy[0] -(z*self.down_x), (1+z)*xy[1] -(z*self.down_y)) for name, xy in self.nodexy.items()}
-      self.redraw_graph()
+#       self.nodexy = {name : ((1+z)*xy[0] -(z*self.down_x), (1+z)*xy[1] -(z*self.down_y)) for name, xy in self.nodexy.items()}
+#       self.redraw_graph()
     
     # create new node
     # if both click and release in air w/o moving (close in time and space), then create a new node
     elif (self.down_node=='air') and (up_node=="air") and (moved<40) and (down_up_delta_time<200000):
       i=len(self.nodexy)+1
       node_id = 'node_' + str(i)
-      while node_id not in self.nodexy:
+      while node_id in self.nodexy:
         node_id = 'node_' + str(i)
         i=i+1
       self.nodexy[node_id]=(self.up_x,self.up_y)  
@@ -172,11 +173,14 @@ class gui(guiTemplate):
       
       self.nodes.append(node_id)
       
-      items=[(self.node[node]['name'], node) for node in self.nodexy.keys()] # maybe possible to just append?
+      print( self.nodexy.keys(), self.node[node_id])
+      items=[ (self.node[node_id]['name'], node_id) for node_id in self.nodexy.keys()] # maybe possible to just append?
       self.node_dropdown.items=items
       self.node_name.placeholder=self.node[node_id]['name']
       self.node_dropdown.selected_value = node_id
-      self.draw_node(node_id, fillcolor='FFF000')
+      self.draw_circle(self.node[node_id]['x'], self.node[node_id]['y'], r=self.radius, fill_color='#FFF000')
+      self.down_node=node_id
+      
       
       
     # double click
@@ -197,8 +201,9 @@ class gui(guiTemplate):
       
       self.node_dropdown.selected_value = self.down_node
       self.make_attrs_gui()
-      self.node_name.placeholder=self.down_node
+      self.node_name.placeholder=self.node[self.down_node]['name']
       x, y = self.nodexy[self.down_node]
+      self.redraw_graph()
       self.draw_circle(x, y, fill_color ='#FFFF00' )
       print('selected', x, y,self.down_node)
     
@@ -216,8 +221,8 @@ class gui(guiTemplate):
     # draw edge (click on node and release on node)
     elif (self.down_node!='air') and (self.up_node !='air') and (self.down_node != up_node):
       #self.draw_line(self.down_x, self.down_y, up_x, up_y)
-      self.edge.append((self.down_node, self.up_node))
-      self.edge_dropdown.items=[(str(edge), edge) for edge in self.edge] 
+      self.edgeold.append((self.down_node, self.up_node))
+      self.edge_dropdown.items=[(str(edge), edge) for edge in self.edgeold] 
       self.redraw_graph()
      
     # if let go in free space, move node (and its edges ... or maybe just not allow node moving?)
@@ -265,7 +270,7 @@ class gui(guiTemplate):
     c.line_to(x2-headlen*math.cos(angle+math.pi/6),y2-headlen*math.sin(angle+math.pi/6))
     c.close_path()
 
-    c.stroke_style = "#BB7722"
+    c.stroke_style = fill_color
     c.line_width = 2
     c.fill_style = fill_color
 
@@ -273,16 +278,16 @@ class gui(guiTemplate):
     c.stroke()
     
   
-  def draw_edge(self, start_node, end_node):
+  def draw_edge_from_to(self, start_node, end_node):
     x1, y1 = self.nodexy[start_node]
     x2, y2 = self.nodexy[end_node]
     self.draw_line(x1,y1, x2, y2)
   
-  def draw_edge(self, edge):
-    start_node, end_node = self.edge[edge]
+  def draw_edge(self, edge, fill_color="#8888FF"):
+    start_node, end_node = edge
     x1, y1 = self.nodexy[start_node]
     x2, y2 = self.nodexy[end_node]
-    self.draw_line(x1,y1, x2, y2) 
+    self.draw_line(x1,y1, x2, y2, fill_color=fill_color) 
 
   def redraw_graph(self):
     c = self.graph
@@ -292,19 +297,19 @@ class gui(guiTemplate):
 
     for node in self.nodexy.values():
       self.draw_circle(x=node[0], y=node[1])
-    for edge in self.edge:
+    for edge in self.edgeold:
       print('edge', edge)
-      self.draw_edge(start_node=edge[0], end_node=edge[1])
+      self.draw_edge(edge)
   
 
   def graph_mouse_move(self, x, y, **event_args):
     node = self.node_under_mouse(x, y)
     if node=='air':
       self.tooltip=None
-      self.tooltip=str(x) + ',' + str(y)
+      #self.tooltip=str(x) + ',' + str(y)
     else:
-      self.tooltip=node
-      self.tooltip=str(x) + ',' + str(y)
+      self.tooltip=self.node[node]['name']
+      #self.tooltip=str(x) + ',' + str(y)
 
 
   def update_attributes_click(self, **event_args):
@@ -341,6 +346,7 @@ class gui(guiTemplate):
     # maybe change color of currently selected note
     self.down_node=self.node_dropdown.selected_value
     self.node_name.placeholder=self.down_node
+    self.redraw_graph()
     self.draw_node(self.down_node, fill_color="#FF0000")
     self.make_attrs_gui()
 
@@ -392,8 +398,18 @@ class gui(guiTemplate):
     """
     renames node
     """
-    old_name = self.node_dropdown.selected_value
-    self.nodexy[self.node_name.text] = self.nodexy[old_name]
+    nid = self.node_dropdown.selected_value
+    print(nid)
+    new_name = self.node_name.text
+    self.node[self.down_node]['name'] = self.node_name.text
+    self.node_name.text=''
+    self.node_name.placeholder=new_name
+    items=[ (self.node[node_id]['name'], node_id) for node_id in self.nodexy.keys()] # maybe possible to just append?
+    self.node_dropdown.items=items
+    self.node_dropdown.selected_value=nid
+
+    
+    
     # must update edge references too
 
 
