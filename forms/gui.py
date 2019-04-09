@@ -132,7 +132,7 @@ class gui(guiTemplate):
     # zoom
     # click on air and drag mouse up or down = zoom (in and out)
     # interfere with pan?
-    elif (self.down_node=='air') and (self.up_node=='air') and (down_up_delta_time>200000):
+    elif (self.down_node=='air') and (self.up_node=='air') and moved>50:
       print('long click')
       
       zoom_pct=(self.down_y-self.up_y)/100
@@ -142,7 +142,7 @@ class gui(guiTemplate):
       else:
         z=0.1
               
-      self.nodexy = {name : ((1+z)*xy[0] -(z*self.down_x), (1-z)*xy[1] +(z*self.down_y)) for name, xy in self.nodexy.items()}
+      self.nodexy = {name : ((1+z)*xy[0] -(z*self.down_x), (1+z)*xy[1] -(z*self.down_y)) for name, xy in self.nodexy.items()}
       self.redraw_graph()
     
     # create new node
@@ -178,15 +178,15 @@ class gui(guiTemplate):
       print('selected')
     
     # panning
-    elif (self.down_node=='air') and (up_node =="air") and (moved>50):
-      delta_x=up_x-self.down_x
-      delta_y=up_y-self.down_y
-      print('mov',moved, delta_x, delta_y)
-      for node in self.nodexy:
-        new_x = self.nodexy[node][0]+delta_x
-        new_y = self.nodexy[node][1]+delta_y
-        self.nodexy[node]=(new_x,new_y) 
-      self.redraw_graph()
+#     elif (self.down_node=='air') and (up_node =="air") and (moved>50):
+#       delta_x=up_x-self.down_x
+#       delta_y=up_y-self.down_y
+#       print('mov',moved, delta_x, delta_y)
+#       for node in self.nodexy:
+#         new_x = self.nodexy[node][0]+delta_x
+#         new_y = self.nodexy[node][1]+delta_y
+#         self.nodexy[node]=(new_x,new_y) 
+#       self.redraw_graph()
     
     # draw edge (click on node and release on node)
     elif (self.down_node!='air') and (self.up_node !='air') and (self.down_node != up_node):
