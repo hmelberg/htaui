@@ -135,8 +135,7 @@ class gui(guiTemplate):
     elif (self.down_node!='air') and (self.up_node!='air') and (self.down_node==self.up_node) and (down_up_delta_time>200000):
       print('long click')
       zoom_pct=(self.down_y-self.up_y)/100
-      0.9x1 +x0* 0.1
-      self.nodexy = {name : (xy[0] + 0.1 , xy[1]*1.1) for name, xy in self.nodexy.items()}
+      self.nodexy = {name : (1.1*xy[0] - 0.05 * x, 1.1* xy[1] - 0.05*y) for name, xy in self.nodexy.items()}
       self.redraw_graph()
     
     # create new node
