@@ -160,6 +160,7 @@ class gui(guiTemplate):
     # if both click and release in air w/o moving (close in time and space), then create a new node
     elif (self.down_node=='air') and (up_node=="air") and (moved<40) and (down_up_delta_time<200000):
       i=len(self.nodexy)+1
+      node_id = 'node_' + str(i)
       while node_id not in self.nodexy:
         node_id = 'node_' + str(i)
         i=i+1
@@ -168,13 +169,14 @@ class gui(guiTemplate):
       self.node[node_id]['y']=self.up_y
       self.node[node_id]['name']=node_id      
       self.redraw_graph()
-      self.nodes.append[node_id]
+      
+      self.nodes.append(node_id)
       
       items=[(self.node[node]['name'], node) for node in self.nodexy.keys()] # maybe possible to just append?
       self.node_dropdown.items=items
-      
+      self.node_name.placeholder=self.node[node_id]['name']
       self.node_dropdown.selected_value = node_id
-      
+      self.draw_node(node_id, fillcolor='FFF000')
       
       
     # double click
