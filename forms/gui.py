@@ -132,7 +132,12 @@ class gui(guiTemplate):
     # zoom
     # click on air and drag mouse up or down = zoom (in and out)
     # interfere with pan
-    
+    elif (self.down_node!='air') and (self.up_node!='air') and (self.down_node==self.up_node) and (down_up_delta_time>200000):
+      print('long click')
+      zoom_pct=(self.down_y-self.up_y)/100
+      0.9x1 +x0* 0.1
+      self.nodexy = {name : (xy[0] + 0.1 , xy[1]*1.1) for name, xy in self.nodexy.items()}
+      self.redraw_graph()
     
     # create new node
     # if both click and release in air w/o moving (close in time and space), then create a new node
@@ -154,8 +159,8 @@ class gui(guiTemplate):
       
     #long click on node
     #print(self.up_time - self.down_time_previous)
-    elif (self.down_node!='air') and (self.up_node!='air') and (self.down_node==self.up_node) and (down_up_delta_time>200000):
-      print('long click')
+    #elif (self.down_node!='air') and (self.up_node!='air') and (self.down_node==self.up_node) and (down_up_delta_time>200000):
+    #  print('long click')
      # print(self.up_time - self.down_time_previous)
       #and (self.up_node==self.down_node_previous)
     
