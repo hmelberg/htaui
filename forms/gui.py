@@ -167,7 +167,7 @@ class gui(guiTemplate):
       self.nodexy[node_id]=(self.up_x,self.up_y)  
       self.node[node_id]['x']=self.up_x
       self.node[node_id]['y']=self.up_y
-      self.node[node_id]['name']=node_id      
+      self.node[node_id]['name']=node_id 
       self.redraw_graph()
       
       self.nodes.append(node_id)
