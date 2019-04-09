@@ -128,7 +128,12 @@ class gui(guiTemplate):
       self.make_attrs_gui()
       self.edge_dropdown.selected_value=self.down_edge
       print('hit edge')
-      
+    
+    # zoom
+    # click on air and drag mouse up or down = zoom (in and out)
+    # interfere with pan
+    
+    
     # create new node
     # if both click and release in air w/o moving (close in time and space), then create a new node
     elif (self.down_node=='air') and (up_node=="air") and (moved<40) and (down_up_delta_time<200000):
@@ -244,8 +249,10 @@ class gui(guiTemplate):
     node = self.node_under_mouse(x, y)
     if node=='air':
       self.tooltip=None
+      self.tooltip=str(x) + ',' + str(y)
     else:
       self.tooltip=node
+      self.tooltip=str(x) + ',' + str(y)
 
 
   def update_attributes_click(self, **event_args):
@@ -319,13 +326,18 @@ class gui(guiTemplate):
   def zoom_in_click(self, **event_args):
     self.zoom=self.zoom+0.1
     c = self.graph
-    c.scale(self.zoom, self.zoom)
+    c.scale(1.1, 1.1)
+    
+    self.nodexy = {name : (xy[0] * 0.9, xy[1]*0.9) for name, xy in self.nodexy.items()}
+
     self.redraw_graph()
 
   def zoom_out_click(self, **event_args):
     self.zoom=self.zoom-0.1
     c = self.graph
-    c.scale(self.zoom, self.zoom)
+    c.scale(0.9, 0.9)
+    #c.translate(self.zoom, self.zoom)
+    self.nodexy = {name : (xy[0] * 1.1 , xy[1]*1.1) for name, xy in self.nodexy.items()}
     self.redraw_graph()
 
   
