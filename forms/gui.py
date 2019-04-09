@@ -131,11 +131,18 @@ class gui(guiTemplate):
     
     # zoom
     # click on air and drag mouse up or down = zoom (in and out)
-    # interfere with pan
-    elif (self.down_node!='air') and (self.up_node!='air') and (self.down_node==self.up_node) and (down_up_delta_time>200000):
+    # interfere with pan?
+    elif (self.down_node=='air') and (self.up_node=='air') and (down_up_delta_time>200000):
       print('long click')
+      
       zoom_pct=(self.down_y-self.up_y)/100
-      self.nodexy = {name : (1.1*xy[0] - 0.05 * x, 1.1* xy[1] - 0.05*y) for name, xy in self.nodexy.items()}
+      # go up = zoom in = make things closer (relative to the point you clicked)
+      if zoom_pct>0:
+        z=-0.1
+      else:
+        z=0.1
+              
+      self.nodexy = {name : ((1+z)*xy[0] -(z*self.down_x), (1-z)*xy[1] +(z*self.down_y)) for name, xy in self.nodexy.items()}
       self.redraw_graph()
     
     # create new node
