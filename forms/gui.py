@@ -37,7 +37,7 @@ class gui(guiTemplate):
     self.up_object=None
 
     self.node = defaultdict(dict)
-    self.edge2 = defaultdict(dict)
+    self.edge = defaultdict(dict)
     
     self.nodexy={}
     self.edgeold=[]
@@ -57,7 +57,9 @@ class gui(guiTemplate):
     self.nodes=[]
     self.edges=[]
   
-    self.current_mouse_situation='up'
+    self.mouse_left_button='up'
+    self.mouse_x=None
+    self.mouse_y=None
   
   def node_under_mouse(self,x,y):
     answer='air'
@@ -71,9 +73,9 @@ class gui(guiTemplate):
   
   def edge_under_mouse(self,x,y):
     answer='no'
-    for edge in self.edgeold:
-      x1, y1 = self.nodexy[edge[0]]
-      x2, y2 = self.nodexy[edge[1]]    
+    for edge in self.edges:
+      x1, y1 = self.node[self.edge[edge]['start_node']]['pos']
+      x2, y2 = self.node[self.edge[edge]['end_node']]
       distance = DistancePointLine(x ,y, x1, y1, x2, y2)
       #maybe better to check all and find minimum before breaking out (on todolist)
       if distance<10:
@@ -82,6 +84,7 @@ class gui(guiTemplate):
     return answer
   
   def graph_mouse_down(self, x, y, button, **event_args):
+    self.mouse_left_button='down'
     self.down_time_previous=self.down_time
     self.down_time=datetime.utcnow()
     
@@ -109,6 +112,7 @@ class gui(guiTemplate):
       
   
   def graph_mouse_up(self, x, y, button, **event_args):
+    self.mouse_left_button='up'
     self.up_time = datetime.utcnow()
     down_up_delta_time = (self.up_time - self.down_time).microseconds
     
@@ -221,9 +225,12 @@ class gui(guiTemplate):
     
     # draw edge (click on node and release on node)
     elif (self.down_node!='air') and (self.up_node !='air') and (self.down_node != up_node):
-      #self.draw_line(self.down_x, self.down_y, up_x, up_y)
-      self.edgeold.append((self.down_node, self.up_node))
-      self.edge_dropdown.items=[(str(edge), edge) for edge in self.edgeold] 
+      edge_id=(self.down_node, self.up_node)
+      self.edges.append(edge_id)
+      self.edge[edge_id]['name'] = str(edge_id)
+      self.edge[edge_id]['start_node'] = self.down_node
+      self.edge[edge_id]['end_node'] = self.up_node
+      self.edge_dropdown.items=[(self.edge[edge]['name'],edge) for edge in self.edge.keys()] 
       self.redraw_graph()
      
     # if let go in free space, move node (and its edges ... or maybe just not allow node moving?)
@@ -298,7 +305,7 @@ class gui(guiTemplate):
 
     for node in self.nodexy.values():
       self.draw_circle(x=node[0], y=node[1])
-    for edge in self.edgeold:
+    for edge in self.edges:
       print('edge', edge)
       self.draw_edge(edge)
   
@@ -362,6 +369,7 @@ class gui(guiTemplate):
     
   def delete_node_click(self, **event_args):
     del self.nodexy[self.down_node]
+    self.edges = [edge for edge in self.edges if self.down_node not in edge]
     self.redraw_graph()
   
   def delete_edge_click(self, **event_args):
