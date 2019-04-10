@@ -174,7 +174,8 @@ class gui(guiTemplate):
     # select node - then select what to do with it
     elif (self.down_node!='air') and (moved>10) and (self.down_node==self.up_node):
       print('self reference', x, y,self.down_node)
-    
+      self.draw_self_reference(self.down_node)
+      
     #panning
     elif (self.down_node=='air') and (up_node =="air") and (moved>50):
       delta_x=up_x-self.down_x
@@ -248,7 +249,43 @@ class gui(guiTemplate):
 
     c.fill()
     c.stroke()
-    
+  
+  
+  def draw_self_reference(self, node, r = 5, color="#BB7722"):
+    x, y = self.xy(node)
+    x=x+self.radius-(self.radius/3)
+    y=y-self.radius+(self.radius/3)
+    r=self.radius
+          
+    c = self.graph
+    c.begin_path()
+    c.arc(x, y, r/3, 1 *3.1418 , 0.5 * 3.1418)
+    #c.close_path()
+    c.stroke_style = color
+    c.line_width = 2
+    #c.fill_style = fill_color
+    #c.fill()
+    c.stroke()
+      
+      
+#       angle = math.atan2(y2-y1,x2-x1)
+#       headlen=10
+#       c = self.graph
+#       c.begin_path()
+#       c.move_to(x1,y1)
+#       c.line_to(x2,y2)
+#       c.move_to(x2,y2)
+#       c.line_to(x2-headlen*math.cos(angle-math.pi/6),y2-headlen*math.sin(angle-math.pi/6))
+#       c.move_to(x2,y2)
+#       c.line_to(x2-headlen*math.cos(angle+math.pi/6),y2-headlen*math.sin(angle+math.pi/6))
+#       c.close_path()
+  
+#       c.stroke_style = fill_color
+#       c.line_width = 2
+#       c.fill_style = fill_color
+  
+#       c.fill()
+#       c.stroke()
   
   def draw_edge_from_to(self, start_node, end_node):
     x1, y1 = self.xy(start_node)
