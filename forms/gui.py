@@ -57,6 +57,7 @@ class gui(guiTemplate):
     self.nodes=[]
     self.edges=[]
   
+    self.current_mouse_situation='up'
   
   def node_under_mouse(self,x,y):
     answer='air'
