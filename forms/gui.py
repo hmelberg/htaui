@@ -40,18 +40,13 @@ class gui(guiTemplate):
     
     self.node_data = defaultdict(dict)
     self.edge_data = defaultdict(dict)
-   
-    self.graph_data_internal = dict()
-    self.node_data_internal = defaultdict(dict)
-    self.edge_data_internal = defaultdict(dict)
-    
+      
     self.attrs_content={}
     
     self.zoom=1
     self.radius=25
    
-    self.mouse_left_button='up'
-    
+    self.mouse_left_button='up' 
     self.mouse_x=None
     self.mouse_y=None
   
@@ -147,7 +142,7 @@ class gui(guiTemplate):
        
     # create new node
     # if both click and release in air w/o moving (close in time and space), then create a new node
-    elif (self.down_node=='air') and (up_node=="air") and (moved<40) and (down_up_delta_time<200000):
+    elif (self.down_node=='air') and (up_node=="air") and (moved<4) and (down_up_delta_time<200000):
       i=len(self.node)+1
       node_id = 'node_' + str(i)
       while node_id in self.node.keys():
@@ -167,7 +162,7 @@ class gui(guiTemplate):
       self.down_node=node_id
     
     # select node - then select what to do with it
-    elif (self.down_node!='air') and (self.up_node!='air') and (self.down_node==self.up_node) and (down_up_delta_time<500000):
+    elif (self.down_node!='air') and (self.up_node!='air') and (moved<4) and (self.down_node==self.up_node) and (down_up_delta_time<500000):
       self.node_dropdown.selected_value = self.down_node
       self.make_attrs_gui()
       self.node_name.placeholder=self.node[self.down_node]['name']
@@ -175,6 +170,10 @@ class gui(guiTemplate):
       self.redraw_graph()
       self.draw_circle(x, y, fill_color ='#FFFF00' )
       print('selected', x, y,self.down_node)
+    
+    # select node - then select what to do with it
+    elif (self.down_node!='air') and (moved>10) and (self.down_node==self.up_node):
+      print('self reference', x, y,self.down_node)
     
     #panning
     elif (self.down_node=='air') and (up_node =="air") and (moved>50):
