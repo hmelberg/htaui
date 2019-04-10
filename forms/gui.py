@@ -48,7 +48,7 @@ class gui(guiTemplate):
     self.attrs_content={}
     
     self.zoom=1
-    self.radius=20
+    self.radius=25
    
     self.mouse_left_button='up'
     
@@ -182,8 +182,8 @@ class gui(guiTemplate):
       delta_y=up_y-self.down_y
       print('mov',moved, delta_x, delta_y)
       for node in self.node.keys():
-        new_x = self.node[node]['x']+delta_x
-        new_y = self.node[node]['y']+delta_y 
+        self.node[node]['x'] = self.node[node]['x']+delta_x
+        self.node[node]['y'] = self.node[node]['y']+delta_y 
       self.redraw_graph()
     
     # draw edge (click on node and release on node)
@@ -200,7 +200,7 @@ class gui(guiTemplate):
     # if let go in free space, move node (and its edges ... or maybe just not allow node moving?)
     elif (self.down_node !='air') and (up_node=='air'):
       self.node[self.down_node]['x'] = up_x
-      self.node[self.down_node]['x'] = up_y
+      self.node[self.down_node]['y'] = up_y
       self.redraw_graph()
     
 
