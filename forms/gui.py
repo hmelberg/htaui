@@ -61,6 +61,9 @@ class gui(guiTemplate):
     self.mouse_x=None
     self.mouse_y=None
   
+  def xy(self, node):
+    return (self.node[node]['x'], self.node[node]['y'])  
+    
   def node_under_mouse(self,x,y):
     answer='air'
     if self.nodexy:
@@ -74,8 +77,8 @@ class gui(guiTemplate):
   def edge_under_mouse(self,x,y):
     answer='no'
     for edge in self.edges:
-      x1, y1 = self.node[self.edge[edge]['start_node']]['pos']
-      x2, y2 = self.node[self.edge[edge]['end_node']]
+      x1, y1 = self.node[self.edge[0]]
+      x2, y2 = self.node[self.edge[1]]
       distance = DistancePointLine(x ,y, x1, y1, x2, y2)
       #maybe better to check all and find minimum before breaking out (on todolist)
       if distance<10:
