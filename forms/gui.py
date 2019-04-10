@@ -28,7 +28,6 @@ class gui(guiTemplate):
     self.down_node_previous=None 
     self.down_time_previous=None
     
-    
     self.up_x=None
     self.up_y=None
     self.up_node=None
@@ -39,16 +38,13 @@ class gui(guiTemplate):
     self.node = defaultdict(dict)
     self.edge = defaultdict(dict)
     
-    self.nodexy={}
- 
-    
     self.node_data = defaultdict(dict)
     self.edge_data = defaultdict(dict)
-
-    
+   
     self.graph_data_internal = dict()
     self.node_data_internal = defaultdict(dict)
     self.edge_data_internal = defaultdict(dict)
+    
     self.attrs_content={}
     
     self.zoom=1
@@ -84,9 +80,7 @@ class gui(guiTemplate):
   def edge_under_mouse(self,x,y):
     answer='no'
     for edge in self.edge.keys():
-      print(edge)
       x1, y1 = self.xy(edge[0])
-      print(x1,x2)
       x2, y2 = self.xy(edge[1])
       distance = DistancePointLine(x ,y, x1, y1, x2, y2)
       #maybe better to check all and find minimum before breaking out (on todolist)
@@ -101,8 +95,7 @@ class gui(guiTemplate):
     self.down_time=datetime.utcnow()
     
     self.down_node_previous = self.down_node
-    # hit = self.node_under_mouse(x, y)
-    
+   
     self.down_node=self.node_under_mouse(x, y)
     
     # nodes take precedence over edges if hit both
@@ -151,31 +144,13 @@ class gui(guiTemplate):
       self.edge_dropdown.selected_value=self.down_edge
       self.redraw_graph()
       self.draw_edge(self.down_edge, fill_color ='#FF0000')
-      #print('hit edge')
-    
-    # zoom
-    # click on air and drag mouse up or down = zoom (in and out)
-    # interfere with pan?
-#     elif (self.down_node=='air') and (self.up_node=='air') and moved>50:
-#       print('long click')
-      
-#       zoom_pct=(self.down_y-self.up_y)
-#       # go up = zoom in = make things closer (relative to the point you clicked)
-#       if zoom_pct>0:
-#         z=-0.1*abs(zoom_pct)/10
-#       else:
-#         z=0.1*abs(zoom_pct)/10
-#       print('z',z, zoom_pct)
-              
-#       self.nodexy = {name : ((1+z)*xy[0] -(z*self.down_x), (1+z)*xy[1] -(z*self.down_y)) for name, xy in self.nodexy.items()}
-#       self.redraw_graph()
-    
+       
     # create new node
     # if both click and release in air w/o moving (close in time and space), then create a new node
     elif (self.down_node=='air') and (up_node=="air") and (moved<40) and (down_up_delta_time<200000):
       i=len(self.node)+1
       node_id = 'node_' + str(i)
-      while node_id in self.node:
+      while node_id in self.node.keys():
         node_id = 'node_' + str(i)
         i=i+1
       self.node[node_id]={}  
@@ -190,23 +165,9 @@ class gui(guiTemplate):
       self.node_dropdown.selected_value = node_id
       self.draw_circle(self.node[node_id]['x'], self.node[node_id]['y'], r=self.radius, fill_color='#FFF000')
       self.down_node=node_id
-            
-    # double click
-    
-    #print(self.up_time - self.down_time_previous)
-    #elif (self.down_node!='air') and (self.up_node!='air') and (self.down_node==self.node) and (down_previous_up_delta_time<500000):
-    #  print('double click')
-      
-    #long click on node
-    #print(self.up_time - self.down_time_previous)
-    #elif (self.down_node!='air') and (self.up_node!='air') and (self.down_node==self.up_node) and (down_up_delta_time>200000):
-    #  print('long click')
-     # print(self.up_time - self.down_time_previous)
-      #and (self.up_node==self.down_node_previous)
     
     # select node - then select what to do with it
     elif (self.down_node!='air') and (self.up_node!='air') and (self.down_node==self.up_node) and (down_up_delta_time<500000):
-      
       self.node_dropdown.selected_value = self.down_node
       self.make_attrs_gui()
       self.node_name.placeholder=self.node[self.down_node]['name']
@@ -229,12 +190,7 @@ class gui(guiTemplate):
     elif (self.down_node!='air') and (self.up_node !='air') and (self.down_node != up_node):
       edge_id=(self.down_node, self.up_node)
       self.edge[edge_id]={}
-      i=len(self.edge)+1
-      edge_name = 'edge ' + str(i)
-      while edge_id in self.edge:
-        edge_name = 'edge ' + str(i)
-        i=i+1
-            
+      edge_name = 'prob_'+ self.down_node +'->' +self.up_node
       self.edge[edge_id]['name'] = edge_name
       self.edge[edge_id]['start_node'] = self.down_node
       self.edge[edge_id]['end_node'] = self.up_node
