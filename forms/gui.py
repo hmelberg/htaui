@@ -12,7 +12,18 @@ from collections import defaultdict
 import math
 from datetime import datetime, timedelta
 
+
+# colors
+color_node = "#838b8b"
+color_edge = "#bebebe" # "#c1cdcd"
+color_selected = "#00BFFF"
+color_unfocus = '#FFFFFF' # white
+color_focus = '#00BFFF' # blue 
+
+
 class gui(guiTemplate):
+
+  
   def __init__(self, **properties):
     self.init_components(**properties)
     
@@ -44,8 +55,9 @@ class gui(guiTemplate):
     self.attrs_content={}
     
     self.zoom=1
-    self.radius=25
+    self.radius=20
    
+
     self.mouse_left_button='up' 
     self.mouse_x=None
     self.mouse_y=None
@@ -148,11 +160,12 @@ class gui(guiTemplate):
     
     # clicked on edge
     if self.down_object=='edge':
-      self.node_dropdown.selected_value=None
+      self.node_dropdown.border=color_unfocus
+      
       self.make_attrs_gui()
       self.edge_dropdown.selected_value=self.down_edge
       self.redraw_graph()
-      self.draw_edge(self.down_edge, fill_color ='#FF0000')
+      self.draw_edge(self.down_edge, fill_color=color_selected)
        
     # create new node
     # if both click and release in air w/o moving (close in time and space), then create a new node
@@ -170,19 +183,19 @@ class gui(guiTemplate):
       
       items=[ (self.node[node_id]['name'], node_id) for node_id in self.node.keys()] # maybe possible to just append?
       self.node_dropdown.items=items
-      self.node_name.placeholder=self.node[node_id]['name']
+      self.object_name.placeholder=self.node[node_id]['name']
       self.node_dropdown.selected_value = node_id
-      self.draw_circle(self.node[node_id]['x'], self.node[node_id]['y'], r=self.radius, fill_color='#FFF000')
+      self.draw_circle(self.node[node_id]['x'], self.node[node_id]['y'], r=self.radius, fill_color=color_selected)
       self.down_node=node_id
     
     # select node - then select what to do with it
     elif (self.down_node!='air') and (self.up_node!='air') and (moved<4) and (self.down_node==self.up_node) and (down_up_delta_time<500000):
       self.node_dropdown.selected_value = self.down_node
       self.make_attrs_gui()
-      self.node_name.placeholder=self.node[self.down_node]['name']
+      self.object_name.placeholder=self.node[self.down_node]['name']
       x, y = self.xy(self.down_node)
       self.redraw_graph()
-      self.draw_circle(x, y, fill_color ='#FFFF00' )
+      self.draw_circle(x, y, fill_color =color_selected )
       print('selected', x, y,self.down_node)
     
     # create self reference
@@ -192,7 +205,8 @@ class gui(guiTemplate):
       self.draw_self_reference(self.down_node)
       edge_id=(self.down_node, self.down_node)
       self.edge[edge_id]={}
-      edge_name = 'prob_'+ self.down_node +'->' + self.down_node
+      node_name = self.node[self.down_node]['name']
+      edge_name = 'prob '+ node_name + ' to ' + node_name
       self.edge[edge_id]['name'] = edge_name
       self.edge[edge_id]['start_node'] = self.down_node
       self.edge[edge_id]['end_node'] = self.down_node
@@ -203,7 +217,6 @@ class gui(guiTemplate):
     elif (self.down_node=='air') and (up_node =="air") and (moved>50):
       delta_x=up_x-self.down_x
       delta_y=up_y-self.down_y
-      print('mov',moved, delta_x, delta_y)
       for node in self.node.keys():
         self.node[node]['x'] = self.node[node]['x']+delta_x
         self.node[node]['y'] = self.node[node]['y']+delta_y 
@@ -213,7 +226,9 @@ class gui(guiTemplate):
     elif (self.down_node!='air') and (self.up_node !='air') and (self.down_node != up_node):
       edge_id=(self.down_node, self.up_node)
       self.edge[edge_id]={}
-      edge_name = 'prob_'+ self.down_node +'->' +self.up_node
+      down_node_name = self.node[self.down_node]['name']
+      up_node_name = self.node[self.up_node]['name']
+      edge_name = 'prob '+ down_node_name + ' to ' + up_node_name
       self.edge[edge_id]['name'] = edge_name
       self.edge[edge_id]['start_node'] = self.down_node
       self.edge[edge_id]['end_node'] = self.up_node
@@ -226,32 +241,31 @@ class gui(guiTemplate):
       self.node[self.down_node]['y'] = up_y
       self.redraw_graph()
     
-
-  def draw_circle(self, x,y,r=20, fill_color="#8888FF"):
+  def draw_circle(self, x,y,r=20, fill_color = color_node):
     c = self.graph
     c.begin_path()
     c.arc(x, y, r, 0, 2 * 3.1418)
     c.close_path()
-    c.stroke_style = "#BB7722"
+    c.stroke_style = fill_color
     c.line_width = 5
     c.fill_style = fill_color
     c.fill()
     c.stroke()
     
-  def draw_node(self, node, r=20, fill_color="#8888FF"):
+  def draw_node(self, node, r=20, fill_color=color_node):
     x, y = self.xy(node)
     c = self.graph
     c.begin_path()
     c.arc(x, y, r, 0, 2 * 3.1418)
     c.close_path()
-    c.stroke_style = "#BB7722"
+    c.stroke_style = color_node
     c.line_width = 5
     c.fill_style = fill_color
     c.fill()
     c.stroke()
     
   
-  def draw_line(self, x1, y1, x2, y2, direction=1, fill_color="#BB7722"):
+  def draw_line(self, x1, y1, x2, y2, direction=1, fill_color=color_edge):
     
     angle = math.atan2(y2-y1,x2-x1)
     headlen=10
@@ -274,7 +288,7 @@ class gui(guiTemplate):
     c.stroke()
   
   
-  def draw_self_reference(self, node, r = 5, color="#BB7722"):
+  def draw_self_reference(self, node, r = 5, color=color_edge):
     x, y = self.xy(node)
     x=x+self.radius-(self.radius/3)
     y=y-self.radius+(self.radius/3)
@@ -307,7 +321,7 @@ class gui(guiTemplate):
     x2, y2 = self.xy(end_node)
     self.draw_line(x1,y1, x2, y2)
   
-  def draw_edge(self, edge, fill_color="#8888FF"):
+  def draw_edge(self, edge, fill_color=color_edge):
     start_node, end_node = edge
     x1, y1 = self.xy(start_node)
     x2, y2 = self.xy(end_node)
@@ -369,12 +383,12 @@ class gui(guiTemplate):
     self.attrs_content=attrs_content
         
   def node_dropdown_change(self, **event_args):
-    self.node_dropdown.background = "#FF0000"
-    self.edge_dropdown.background = "#FFF000"
+    self.node_dropdown.foreground = color_focus
+    self.edge_dropdown.foreground = color_unfocus
     self.down_node=self.node_dropdown.selected_value
-    self.node_name.placeholder=self.down_node
+    self.object_name.placeholder=self.down_node
     self.redraw_graph()
-    self.draw_node(self.down_node, fill_color="#FF0000")
+    self.draw_node(self.down_node, fill_color=color_selected)
     self.make_attrs_gui()
 
   def add_attribute_click(self, **event_args):
@@ -408,12 +422,12 @@ class gui(guiTemplate):
   def edge_dropdown_change(self, **event_args):
     """This method is called when an item is selected"""
     #self.node_dropdown.selected_value=None
-    self.node_dropdown.background = "#FFF000"
-    self.edge_dropdown.background = "#FF0000"
+    self.node_dropdown.foreground = color_unfocus
+    self.edge_dropdown.foreground = color_focus
     self.object='edge'
     self.make_attrs_gui()
     self.redraw_graph()
-    self.draw_edge(self.edge_dropdown.selected_value, fill_color ='#FF0000')
+    self.draw_edge(self.edge_dropdown.selected_value, fill_color = color_selected)
     self.make_attrs_gui()
     # also set self.down_edge = ?
     # also pan (move) canvas to object if it is outside current view
@@ -432,23 +446,32 @@ class gui(guiTemplate):
         self.node[node]['y'] = (1+z)*self.node[node]['y'] -(z*self.down_y)
       self.redraw_graph()
 
-  def node_name_pressed_enter(self, **event_args):
+  def object_name_pressed_enter(self, **event_args):
     """
-    renames node
+    renames selected object
     """
-    nid = self.node_dropdown.selected_value
-    print(nid)
-    new_name = self.node_name.text
-    self.node[self.down_node]['name'] = self.node_name.text
-    self.node_name.text=''
-    self.node_name.placeholder=new_name
-    items=[ (self.node[node_id]['name'], node_id) for node_id in self.node.keys()] # maybe possible to just append?
-    self.node_dropdown.items=items
-    self.node_dropdown.selected_value=nid
-
-    
-    
-    # must update edge references too
+    if self.object=='edge':
+      nid = self.edge_dropdown.selected_value
+      print(nid)
+      new_name = self.object_name.text
+      self.edge[self.down_edge]['name'] = self.object_name.text
+      self.object_name.text=''
+      self.object_name.placeholder=new_name
+      items=[ (self.edge[edge_id]['name'], edge_id) for edge_id in self.edge.keys()] # maybe possible to just append?
+      self.edge_dropdown.items=items
+      self.edge_dropdown.selected_value=nid
+      pass
+    else:
+      #self.object=='node':
+      nid = self.node_dropdown.selected_value
+      print(nid)
+      new_name = self.object_name.text
+      self.node[self.down_node]['name'] = self.object_name.text
+      self.object_name.text=''
+      self.object_name.placeholder=new_name
+      items=[ (self.node[node_id]['name'], node_id) for node_id in self.node.keys()] # maybe possible to just append?
+      self.node_dropdown.items=items
+      self.node_dropdown.selected_value=nid
 
   
 # Based on https://maprantala.com/2010/05/16/measuring-distance-from-a-point-to-a-line-segment/
