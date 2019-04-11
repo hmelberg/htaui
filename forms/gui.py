@@ -369,6 +369,8 @@ class gui(guiTemplate):
     self.attrs_content=attrs_content
         
   def node_dropdown_change(self, **event_args):
+    self.node_dropdown.background = "#FF0000"
+    self.edge_dropdown.background = "#FFF000"
     self.down_node=self.node_dropdown.selected_value
     self.node_name.placeholder=self.down_node
     self.redraw_graph()
@@ -405,10 +407,16 @@ class gui(guiTemplate):
 
   def edge_dropdown_change(self, **event_args):
     """This method is called when an item is selected"""
-    self.node_dropdown.selected_value=None
+    #self.node_dropdown.selected_value=None
+    self.node_dropdown.background = "#FFF000"
+    self.edge_dropdown.background = "#FF0000"
     self.object='edge'
     self.make_attrs_gui()
-    
+    self.redraw_graph()
+    self.draw_edge(self.edge_dropdown.selected_value, fill_color ='#FF0000')
+    self.make_attrs_gui()
+    # also set self.down_edge = ?
+    # also pan (move) canvas to object if it is outside current view
   def zoom_in_click(self, **event_args):
       z=-0.1  
       for node in self.node.keys():
