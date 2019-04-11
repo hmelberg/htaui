@@ -365,6 +365,7 @@ class gui(guiTemplate):
       i=i+1
       self.attr_grid.add_component(attrs_name[attr], row=row, col_xs=0, width_xs=2)
       self.attr_grid.add_component(attrs_content[attr], row=row, col_xs=3, width_xs=8)
+      attrs_content[attr].set_event_handler("pressed_enter", self.update_attributes_click)
     self.attrs_content=attrs_content
         
   def node_dropdown_change(self, **event_args):
