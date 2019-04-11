@@ -171,7 +171,8 @@ class gui(guiTemplate):
       self.draw_circle(x, y, fill_color ='#FFFF00' )
       print('selected', x, y,self.down_node)
     
-    # select node - then select what to do with it
+    # create self reference
+    # click on node, move 
     elif (self.down_node!='air') and (moved>10) and (self.down_node==self.up_node):
       print('self reference', x, y,self.down_node)
       self.draw_self_reference(self.down_node)
@@ -260,7 +261,18 @@ class gui(guiTemplate):
     c = self.graph
     c.begin_path()
     c.arc(x, y, r/3, 1 *3.1418 , 0.5 * 3.1418)
-    #c.close_path()
+    
+    # try to draw arrow
+    # one end of self-reference circle
+#     x=x-self.radius-(self.radius/3)
+#     #y=y+self.radius-(self.radius/3)
+    
+#     angle=1*3.1418
+#     headlen=5
+#     c.line_to(x-headlen*math.cos(angle-math.pi/6),y-headlen*math.sin(angle-math.pi/6))
+#     c.move_to(x,y)
+#     c.line_to(x-headlen*math.cos(angle+math.pi/6),y-headlen*math.sin(angle+math.pi/6))
+#     #c.close_path()
     c.stroke_style = color
     c.line_width = 2
     #c.fill_style = fill_color
