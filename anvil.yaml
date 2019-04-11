@@ -3,7 +3,7 @@ package_name: DecisionSupport
 name: DecisionSupport
 startup_form: front
 renamed: true
-runtime_options: {version: 1, server_version: python2-sandbox}
+runtime_options: {version: 1, server_version: python3-full}
 metadata: {}
 services:
 - source: /runtime/services/anvil/users.yml
