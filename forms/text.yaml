@@ -1,0 +1,29 @@
+container:
+  type: HtmlTemplate
+  properties: {html: '@theme:standard-page.html'}
+  event_bindings: {}
+components:
+- type: ColumnPanel
+  properties: {col_widths: '{}'}
+  name: content_panel
+  layout_properties: {slot: default}
+  components:
+  - type: ColumnPanel
+    properties: {col_widths: '{}'}
+    name: column_panel_1
+    layout_properties: {grid_position: 'LBOVBI,CBJPMY'}
+    event_bindings: {}
+    components:
+    - type: TextArea
+      properties: {}
+      name: modelstr
+      layout_properties: {grid_position: 'FUHLZD,AJDFBB'}
+      event_bindings: {}
+- type: FlowPanel
+  properties: {}
+  name: navbar_links
+  layout_properties: {slot: nav-right}
+- type: Button
+  properties: {text: button_1}
+  name: button_1
+  layout_properties: {slot: left-nav}

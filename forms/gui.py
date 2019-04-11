@@ -488,6 +488,90 @@ class gui(guiTemplate):
       self.node_dropdown.items=items
       self.node_dropdown.selected_value=nid
 
+      
+  def path_name(self, node_id):
+    parent={}
+    for node in self.edge.keys():
+      if node[0]!=node[1]:
+        parent[node[1]]= node[0] 
+    
+    #mother_id = parent[node_id]
+    #mother = self.node[mother_id]['name']
+      
+    path=self.node[node_id]['name']
+    #path_id = mother_id
+    
+    # yes! recursion!
+    while node_id in parent:
+      node_id = parent[node_id]
+      node_name = self.node[node_id]['name']
+      path = node_name +'.'+path
+      #path_id = mother_id +'.'+path_id
+      #mother_id = parent[mother_id]
+      #mother = self.node[mother_id]['name']
+      
+    return path
+      
+  def string2graph_click(self, indent=4, **event_args):
+    """This method is called when the button is clicked"""
+    
+    # may use set
+#     nodes_with_children = [node[0] for node in self.edge.keys() if node[0]!= node[1]]
+    
+#     nodes_wo_children = [node for node in self.node.keys() if (node not in nodes_with_children)]
+    
+#     nodes_with_parents = [node[1] for node in self.edge.keys()]
+#     nodes_wo_parents = [node for node in self.node.keys() if node not in nodes_with_parents]
+#     root_nodes = [node for node in self.node.keys() if node not in parent.keys()]
+    # dict comprension not work in skulpt(?), so for-next loop instead
+    
+   
+#     name={}
+   
+#     for node_id in self.node.keys():
+#       name[node_id] = self.node[node]['name']
+    
+    # maybe do not ned to copy here
+    node_data=self.node_data
+    nodes = self.node.keys()
+    
+    rows=[]
+    space=' '
+    
+    if 'default' in node_data:
+        rows.append('default')
+        for attr, data in node_data['default'].items():
+            if attr:
+                text = indent*level*space+attr+ '=' + str(data)
+                rows.append(text)
+    
+    for node_id in self.node.keys():
+        node = self.path_name(node_id)
+        level=node.count('.')
+        if '.' in node:
+            last_name_id = node.rsplit('.',1)[1]
+        else:
+            last_name_id=node
+            
+        rows.append(indent*level*space+last_name)
+        
+        if node_data[node_id]:
+            for attr, data in node_data[node_id].items():
+                if attr:
+                    text=indent*(node.count('.')+1)*space+attr+'='+data
+                    rows.append(text)
+    model = "\n".join(rows)
+    
+    self.text.text=model
+    self.text.visible=True
+    
+    
+    return model
+
+
+
+
+
   
 # Based on https://maprantala.com/2010/05/16/measuring-distance-from-a-point-to-a-line-segment/
 def lineMagnitude (x1, y1, x2, y2):
