@@ -75,13 +75,27 @@ class gui(guiTemplate):
   def edge_under_mouse(self,x,y):
     answer='no'
     for edge in self.edge.keys():
-      x1, y1 = self.xy(edge[0])
-      x2, y2 = self.xy(edge[1])
-      distance = DistancePointLine(x ,y, x1, y1, x2, y2)
-      #maybe better to check all and find minimum before breaking out (on todolist)
-      if distance<10:
-        answer=edge
-        break
+      # edge from one node to another
+      if edge[0] != edge[1]:
+        x1, y1 = self.xy(edge[0])
+        x2, y2 = self.xy(edge[1])
+        distance = DistancePointLine(x ,y, x1, y1, x2, y2)
+        #maybe better to check all and find minimum before breaking out (on todolist)
+        if distance<10:
+          answer=edge
+          break
+      # edge from a node to itself
+      elif edge[0]==edge[1]:
+        edge_x, edge_y = self.xy(edge[0])
+        edge_x=edge_x+self.radius-(self.radius/3)
+        edge_y=edge_y-self.radius+(self.radius/3)
+        r=self.radius/3
+        distance=(x - edge_x)**2 + (y-edge_y)**2
+        distance=math.sqrt(distance)
+        if distance<self.radius/3:
+          answer=edge
+          print('clicked on self-edge')
+          break
     return answer
   
   def graph_mouse_down(self, x, y, button, **event_args):
@@ -176,6 +190,14 @@ class gui(guiTemplate):
     elif (self.down_node!='air') and (moved>10) and (self.down_node==self.up_node):
       print('self reference', x, y,self.down_node)
       self.draw_self_reference(self.down_node)
+      edge_id=(self.down_node, self.down_node)
+      self.edge[edge_id]={}
+      edge_name = 'prob_'+ self.down_node +'->' + self.down_node
+      self.edge[edge_id]['name'] = edge_name
+      self.edge[edge_id]['start_node'] = self.down_node
+      self.edge[edge_id]['end_node'] = self.down_node
+      self.edge_dropdown.items=[(self.edge[edge]['name'],edge) for edge in self.edge.keys()] 
+      self.redraw_graph()
       
     #panning
     elif (self.down_node=='air') and (up_node =="air") and (moved>50):
@@ -187,7 +209,7 @@ class gui(guiTemplate):
         self.node[node]['y'] = self.node[node]['y']+delta_y 
       self.redraw_graph()
     
-    # draw edge (click on node and release on node)
+    # create edge (click on node and release on node)
     elif (self.down_node!='air') and (self.up_node !='air') and (self.down_node != up_node):
       edge_id=(self.down_node, self.up_node)
       self.edge[edge_id]={}
@@ -256,11 +278,11 @@ class gui(guiTemplate):
     x, y = self.xy(node)
     x=x+self.radius-(self.radius/3)
     y=y-self.radius+(self.radius/3)
-    r=self.radius
+    r=self.radius/3
           
     c = self.graph
     c.begin_path()
-    c.arc(x, y, r/3, 1 *3.1418 , 0.5 * 3.1418)
+    c.arc(x, y, r, 1 *3.1418 , 0.5 * 3.1418)
     
     # try to draw arrow
     # one end of self-reference circle
@@ -279,25 +301,6 @@ class gui(guiTemplate):
     #c.fill()
     c.stroke()
       
-      
-#       angle = math.atan2(y2-y1,x2-x1)
-#       headlen=10
-#       c = self.graph
-#       c.begin_path()
-#       c.move_to(x1,y1)
-#       c.line_to(x2,y2)
-#       c.move_to(x2,y2)
-#       c.line_to(x2-headlen*math.cos(angle-math.pi/6),y2-headlen*math.sin(angle-math.pi/6))
-#       c.move_to(x2,y2)
-#       c.line_to(x2-headlen*math.cos(angle+math.pi/6),y2-headlen*math.sin(angle+math.pi/6))
-#       c.close_path()
-  
-#       c.stroke_style = fill_color
-#       c.line_width = 2
-#       c.fill_style = fill_color
-  
-#       c.fill()
-#       c.stroke()
   
   def draw_edge_from_to(self, start_node, end_node):
     x1, y1 = self.xy(start_node)
@@ -308,8 +311,11 @@ class gui(guiTemplate):
     start_node, end_node = edge
     x1, y1 = self.xy(start_node)
     x2, y2 = self.xy(end_node)
-    self.draw_line(x1,y1, x2, y2, fill_color=fill_color) 
-
+    if start_node==end_node:
+      self.draw_self_reference(start_node, color=fill_color) 
+    else:
+      self.draw_line(x1,y1, x2, y2, fill_color=fill_color) 
+  
   def redraw_graph(self):
     c = self.graph
     c.begin_path()
