@@ -385,7 +385,8 @@ class gui(guiTemplate):
     
   def delete_node_click(self, **event_args):
     del self.node[self.down_node]
-    #self.edges = [edge for edge in self.edges if self.down_node not in edge]
+    # remove all edges that point to or from the deleted node
+    self.edge = {edge_id:attrs for edge_id, attrs in self.edge.items() if self.down_node not in edge_id}
     self.redraw_graph()
   
   def delete_edge_click(self, **event_args):
