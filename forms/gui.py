@@ -17,7 +17,7 @@ from datetime import datetime, timedelta
 color_node = "#838b8b"
 color_edge = "#bebebe" # "#c1cdcd"
 color_selected = "#00BFFF"
-color_unfocus = '#FFFFFF' # white
+color_unfocus = '#000000' # black text
 color_focus = '#00BFFF' # blue 
 
 
@@ -383,6 +383,7 @@ class gui(guiTemplate):
     self.attrs_content=attrs_content
         
   def node_dropdown_change(self, **event_args):
+    self.object='node'
     self.node_dropdown.foreground = color_focus
     self.edge_dropdown.foreground = color_unfocus
     self.down_node=self.node_dropdown.selected_value
@@ -422,13 +423,15 @@ class gui(guiTemplate):
   def edge_dropdown_change(self, **event_args):
     """This method is called when an item is selected"""
     #self.node_dropdown.selected_value=None
+    self.object='edge'
     self.node_dropdown.foreground = color_unfocus
     self.edge_dropdown.foreground = color_focus
-    self.object='edge'
+    new_edge=self.edge_dropdown.selected_value
     self.make_attrs_gui()
     self.redraw_graph()
-    self.draw_edge(self.edge_dropdown.selected_value, fill_color = color_selected)
+    self.draw_edge(new_edge, fill_color = color_selected)
     self.make_attrs_gui()
+    self.object_name.placeholder = self.edge[new_edge]['name']
     # also set self.down_edge = ?
     # also pan (move) canvas to object if it is outside current view
   def zoom_in_click(self, **event_args):
@@ -454,19 +457,19 @@ class gui(guiTemplate):
       nid = self.edge_dropdown.selected_value
       print(nid)
       new_name = self.object_name.text
-      self.edge[self.down_edge]['name'] = self.object_name.text
+      self.edge[nid]['name'] = self.object_name.text
       self.object_name.text=''
       self.object_name.placeholder=new_name
       items=[ (self.edge[edge_id]['name'], edge_id) for edge_id in self.edge.keys()] # maybe possible to just append?
       self.edge_dropdown.items=items
       self.edge_dropdown.selected_value=nid
-      pass
+      
     else:
-      #self.object=='node':
+      self.object=='node'
       nid = self.node_dropdown.selected_value
       print(nid)
       new_name = self.object_name.text
-      self.node[self.down_node]['name'] = self.object_name.text
+      self.node[nid]['name'] = self.object_name.text
       self.object_name.text=''
       self.object_name.placeholder=new_name
       items=[ (self.node[node_id]['name'], node_id) for node_id in self.node.keys()] # maybe possible to just append?
