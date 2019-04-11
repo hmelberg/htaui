@@ -198,6 +198,11 @@ class gui(guiTemplate):
       self.draw_circle(x, y, fill_color =color_selected )
       print('selected', x, y,self.down_node)
     
+    # long click on same node is delete (ask for confirmation?)
+    elif (self.down_node!='air') and (self.up_node==self.down_node) and (moved<6) and (down_up_delta_time>500000):
+      print('delete')
+      self.delete_node_click()
+      
     # create self reference
     # click on node, move 
     elif (self.down_node!='air') and (moved>10) and (self.down_node==self.up_node):
