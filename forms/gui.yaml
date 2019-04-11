@@ -16,37 +16,22 @@ components:
     layout_properties: {grid_position: 'LJCRIC,UDUFJE'}
     event_bindings: {mouse_move: graph_mouse_move, mouse_down: graph_mouse_down, mouse_up: graph_mouse_up}
   - type: TextBox
-    properties: {role: null, align: left, hide_text: false, tooltip: '', placeholder: Node,
-      border: '', enabled: true, foreground: '', visible: true, text: '', font_size: null,
-      font: '', spacing_above: small, type: text, spacing_below: small, italic: false,
-      background: '', bold: false, underline: false}
+    properties: {role: null, align: left, hide_text: false, tooltip: Enter new name to rename selected object,
+      placeholder: Node, border: '', enabled: true, foreground: '', visible: true,
+      text: '', font_size: null, font: '', spacing_above: small, type: text, spacing_below: small,
+      italic: false, background: '', bold: false, underline: false}
     name: object_name
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR YTMUSQ,EDNGPM'}
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR YTMUSQ,PFZSAK'}
     data_bindings: []
     event_bindings: {pressed_enter: object_name_pressed_enter}
   - type: Button
-    properties: {role: null, align: left, tooltip: '', border: '', enabled: true,
+    properties: {role: null, align: left, tooltip: Select a node, border: '', enabled: true,
       foreground: '', visible: true, text: Node, font_size: null, font: '', spacing_above: small,
       icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
       underline: false, icon: ''}
     name: button_3
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR HPKHCU,EMPCNR'}
-  - type: Button
-    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
-      foreground: '', visible: true, text: Rename, font_size: null, font: '', spacing_above: small,
-      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
-      underline: false, icon: ''}
-    name: rename_node
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR HPKHCU,VDMCUI'}
-    event_bindings: {click: rename_node_click}
-  - type: Button
-    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
-      foreground: '', visible: true, text: Delete, font_size: null, font: '', spacing_above: small,
-      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
-      underline: false, icon: ''}
-    name: button_4
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR HPKHCU,XWOHQC'}
-    event_bindings: {click: delete_node_click}
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR NUMRJQ,UMHKPW'}
+    event_bindings: {}
   - type: DropDown
     properties: {}
     name: node_dropdown
@@ -54,20 +39,13 @@ components:
     data_bindings: []
     event_bindings: {change: node_dropdown_change}
   - type: Button
-    properties: {role: null, align: left, tooltip: '', border: '', enabled: true,
+    properties: {role: null, align: left, tooltip: Select an edge, border: '', enabled: true,
       foreground: '', visible: true, text: Edge, font_size: null, font: '', spacing_above: small,
       icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
       underline: false, icon: ''}
     name: button_2
     layout_properties: {grid_position: 'LJCRIC,EBCHXR NVUFWT,XZRKVV'}
-  - type: Button
-    properties: {role: null, align: left, tooltip: '', border: '', enabled: true,
-      foreground: '', visible: true, text: Delete, font_size: null, font: '', spacing_above: small,
-      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
-      underline: false, icon: ''}
-    name: delete_edge
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR NVUFWT,VYZGDI'}
-    event_bindings: {click: delete_edge_click}
+    event_bindings: {}
   - type: DropDown
     properties:
       role: null
@@ -87,33 +65,16 @@ components:
       bold: false
       underline: false
     name: edge_dropdown
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR RIRQZD,YPJEHU'}
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR NVUFWT,GHQKEO'}
     event_bindings: {change: edge_dropdown_change}
   - type: Button
     properties: {role: null, align: left, tooltip: '', border: '', enabled: true,
-      foreground: '', visible: true, text: ATTRIBUTES, font_size: null, font: '',
-      spacing_above: small, icon_align: left, spacing_below: small, italic: false,
-      background: '', bold: false, underline: false, icon: ''}
+      foreground: '', visible: true, text: Attribute, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
     name: button_1
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR RULKIY,YDXBHV'}
-    event_bindings: {click: button_1_click}
-  - type: Button
-    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
-      foreground: '', visible: true, text: Add, font_size: null, font: '', spacing_above: small,
-      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
-      underline: false, icon: ''}
-    name: add_node_attribute
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR RULKIY,OBHHGM'}
-    event_bindings: {click: add_attribute_click}
-  - type: Button
-    properties: {role: null, align: left, tooltip: '', border: '', enabled: true,
-      foreground: '', visible: true, text: Update, font_size: null, font: '', spacing_above: small,
-      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
-      underline: false, icon: ''}
-    name: update_attributes
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR RULKIY,EQBDJY', row: YICEGE,
-      width_xs: 10, col_xs: 2}
-    event_bindings: {click: update_attributes_click}
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR BTXZSM,DEOFRV'}
+    event_bindings: {}
   - type: TextBox
     properties: {role: null, align: left, hide_text: false, tooltip: '', placeholder: Name,
       border: '', enabled: true, foreground: '', visible: true, text: '', font_size: null,
@@ -128,7 +89,7 @@ components:
       font: '', spacing_above: small, type: text, spacing_below: small, italic: false,
       background: '', bold: false, underline: false}
     name: node_attribute_value
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR NBRARF,XKPECU'}
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR NBRARF,PRVXLB'}
     event_bindings: {pressed_enter: node_attribute_value_pressed_enter}
   - type: GridPanel
     properties: {}
@@ -180,6 +141,39 @@ components:
     name: zoom_out
     layout_properties: {grid_position: 'DQEAFZ,CBZVPX'}
     event_bindings: {click: zoom_out_click}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: layout, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
+    name: layout
+    layout_properties: {grid_position: 'ZYEFLE,ANCYOO'}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: save, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
+    name: save
+    layout_properties: {grid_position: 'QQHBCJ,GKDGOK'}
+    event_bindings: {}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: 'Text Description
+
+        ', font_size: null, font: '', spacing_above: small, icon_align: left, spacing_below: small,
+      italic: false, background: '', bold: false, underline: false, icon: ''}
+    name: graph2string
+    layout_properties: {grid_position: 'SZWAFC,WBOKFJ'}
+    event_bindings: {}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: 'Attributes
+
+        ', font_size: null, font: '', spacing_above: small, icon_align: left, spacing_below: small,
+      italic: false, background: '', bold: false, underline: false, icon: ''}
+    name: all_attr_values
+    layout_properties: {grid_position: 'QGGOUW,JCTZSV'}
+    event_bindings: {}
 - type: Button
   properties: {role: null, align: right, tooltip: '', border: '', enabled: true, foreground: '',
     visible: true, text: Delete, font_size: null, font: '', spacing_above: small,

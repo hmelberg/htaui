@@ -99,12 +99,12 @@ class gui(guiTemplate):
       # edge from a node to itself
       elif edge[0]==edge[1]:
         edge_x, edge_y = self.xy(edge[0])
-        edge_x=edge_x+self.radius-(self.radius/3)
-        edge_y=edge_y-self.radius+(self.radius/3)
-        r=self.radius/3
+        edge_x=edge_x+self.radius-(self.radius/4)
+        edge_y=edge_y-self.radius+(self.radius/4)
+        r=self.radius/2
         distance=(x - edge_x)**2 + (y-edge_y)**2
         distance=math.sqrt(distance)
-        if distance<self.radius/3:
+        if distance<self.radius/2:
           answer=edge
           print('clicked on self-edge')
           break
@@ -159,7 +159,7 @@ class gui(guiTemplate):
     moved=(self.down_x-up_x)**2+(self.down_y-up_y)**2
     
     # clicked on edge
-    if self.down_object=='edge':
+    if self.down_object=='edge' and (down_up_delta_time<500000):
       self.node_dropdown.border=color_unfocus
       
       self.make_attrs_gui()
@@ -202,6 +202,11 @@ class gui(guiTemplate):
     elif (self.down_node!='air') and (self.up_node==self.down_node) and (moved<6) and (down_up_delta_time>500000):
       print('delete')
       self.delete_node_click()
+      
+    # long click on same edge is delete (ask for confirmation?)
+    elif (self.down_edge!='air') and (moved<6) and (down_up_delta_time>500000):
+      print('delete')
+      self.delete_edge_click()
       
     # create self reference
     # click on node, move 
@@ -295,9 +300,9 @@ class gui(guiTemplate):
   
   def draw_self_reference(self, node, r = 5, color=color_edge):
     x, y = self.xy(node)
-    x=x+self.radius-(self.radius/3)
-    y=y-self.radius+(self.radius/3)
-    r=self.radius/3
+    x=x+self.radius-(self.radius/4)
+    y=y-self.radius+(self.radius/4)
+    r=self.radius/2
           
     c = self.graph
     c.begin_path()
@@ -340,11 +345,13 @@ class gui(guiTemplate):
     c.begin_path()
     c.clear_rect(0,0,c.get_width(),c.get_height())
     c.close_path()
-
-    for node in self.node.keys():
-      self.draw_node(node)
+    
     for edge in self.edge.keys():
       self.draw_edge(edge)
+    
+    for node in self.node.keys():
+      self.draw_node(node)
+
   
   def graph_mouse_move(self, x, y, **event_args):
     node = self.node_under_mouse(x, y)
@@ -388,7 +395,7 @@ class gui(guiTemplate):
     self.attrs_content=attrs_content
         
   def node_dropdown_change(self, **event_args):
-    self.object='node'
+    self.down_object='node'
     self.node_dropdown.foreground = color_focus
     self.edge_dropdown.foreground = color_unfocus
     self.down_node=self.node_dropdown.selected_value
@@ -428,7 +435,7 @@ class gui(guiTemplate):
   def edge_dropdown_change(self, **event_args):
     """This method is called when an item is selected"""
     #self.node_dropdown.selected_value=None
-    self.object='edge'
+    self.down_object='edge'
     self.node_dropdown.foreground = color_unfocus
     self.edge_dropdown.foreground = color_focus
     new_edge=self.edge_dropdown.selected_value
@@ -458,7 +465,7 @@ class gui(guiTemplate):
     """
     renames selected object
     """
-    if self.object=='edge':
+    if self.down_object=='edge':
       nid = self.edge_dropdown.selected_value
       print(nid)
       new_name = self.object_name.text
@@ -470,7 +477,7 @@ class gui(guiTemplate):
       self.edge_dropdown.selected_value=nid
       
     else:
-      self.object=='node'
+      self.down_object=='node'
       nid = self.node_dropdown.selected_value
       print(nid)
       new_name = self.object_name.text
