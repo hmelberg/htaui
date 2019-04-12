@@ -529,7 +529,14 @@ class TreeGui(TreeGuiTemplate):
       self.node_dropdown.items=items
       self.node_dropdown.selected_value=nid
 
-      
+  def find_xy(self):
+    parent={}
+    for node in self.edge.keys():
+      if node[0]!=node[1]:
+        parent[node[1]]= node[0]
+    end_nodes = [node for node in self.nodes in node not in parent.values()]
+    
+  
   def path_name(self, node_id):
     parent={}
     for node in self.edge.keys():
@@ -721,6 +728,8 @@ def DistancePointLine (px, py, x1, y1, x2, y2):
 
     return DistancePointLine
 
+  
+  
 
 def __str2model(model, tabs=None):
     
