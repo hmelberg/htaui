@@ -38,6 +38,8 @@ class TreeGui(TreeGuiTemplate):
     self.down_node_previous=None 
     self.down_time_previous=None
     
+    self.down_down_delta_time = None
+    
     self.up_x=None
     self.up_y=None
     self.up_node=None
@@ -56,11 +58,26 @@ class TreeGui(TreeGuiTemplate):
     self.zoom=1
     self.radius=20
    
-
+    self.edge_length = 30
+    self.horizontal_space = 10
+    
+    
     self.mouse_left_button='up' 
     self.mouse_x=None
     self.mouse_y=None
   
+    self.node['root']={}
+    self.node['root']['name'] = 'root'
+    self.node['root']['type'] = 'decision'
+    self.node['root']['x'] = 50
+    self.node['root']['y'] = 200
+    self.node['root']['level'] = 0
+    self.draw.node('root')
+  
+  @property
+  def nodes(self):
+    return list(self.node.keys())
+    
   def xy(self, node):
     return (self.node[node]['x'], self.node[node]['y'])
   
@@ -113,6 +130,8 @@ class TreeGui(TreeGuiTemplate):
     self.mouse_left_button='down'
     self.down_time_previous=self.down_time
     self.down_time=datetime.utcnow()
+    self.down_down_delta_time= (self.down_time - self.down_time_previous).microseconds
+
     
     self.down_node_previous = self.down_node
    
@@ -168,7 +187,7 @@ class TreeGui(TreeGuiTemplate):
        
     # create new node
     # if both click and release in air w/o moving (close in time and space), then create a new node
-    elif (self.down_node=='air') and (up_node=="air") and (moved<4) and (down_up_delta_time<200000):
+    elif (self.down_node==self.down_pervious_node) and (self.down_down_delta_time<200000):
       i=len(self.node)+1
       node_id = 'node_' + str(i)
       while node_id in self.node.keys():
