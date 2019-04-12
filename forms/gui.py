@@ -575,37 +575,42 @@ class gui(guiTemplate):
     print(nodes_from_str)
     print(data_from_str)
 
-    edge={}
-    node={}
-    node_data={}
+    edge=defaultdict(dict)
+    node=defaultdict(dict)
+    node_data=defaultdict(dict)
     
     for node_id in nodes_from_str:
       if '.' in node_id:
         name=node_id.split('.')[-1]
       else:
-        name=node
+        name=node_id
       node[node_id]={}
       node[node_id]['name'] = name
       node[node_id]['x']= random.randint(30, 300)
       node[node_id]['y']= random.randint(30, 300)
+      print('node', node_id, name)
     
+      
       names = node_id.split('.')
+      #print(names)
+      #print(names[0:-1])
       
       if len(names)>1:
-        for n, name in enumerate(names[0:-2]):
-          start_node_id = ".".join(names[0:n])
-          end_node_id = ".".join(names[0:n+1])
+        for n, name in enumerate(names[0:-1]):
+          start_node_id = ".".join(names[0:n+1])
+          end_node_id = ".".join(names[0:n+2])
           edge_id = (start_node_id, end_node_id)
-          print(start_node_id, end_node_id, names[n])
+          edge_name= start_node_id.split('.')[-1] + ' to ' + end_node_id.split('.')[-1]
+          #print('edge', edge_name, start_node_id, end_node_id)
           edge[edge_id]={}
-          edge[edge_id]['name']=names[n]
+          edge[edge_id]['name']=edge_name
     
       if node_id in data_from_str:
         node_data[node_id] = {}
         for attr, value in data_from_str[node_id].items():
           node_data[node_id][attr] = value
     
-    print(node)
+    print(node.items())
     print(edge)
     print(node_data)
 
