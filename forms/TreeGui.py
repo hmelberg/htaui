@@ -30,7 +30,7 @@ class TreeGui(TreeGuiTemplate):
     self.down_y=None
     self.down_node=None
     self.down_edge = None
-    self.down_time=None
+    self.down_time=datetime.utcnow()
     self.down_object=None
     
     self.down_x_previous=None
@@ -69,10 +69,9 @@ class TreeGui(TreeGuiTemplate):
     self.node['root']={}
     self.node['root']['name'] = 'root'
     self.node['root']['type'] = 'decision'
-    self.node['root']['x'] = 50
+    self.node['root']['x'] = 100
     self.node['root']['y'] = 200
     self.node['root']['level'] = 0
-    self.draw.node('root')
   
   @property
   def nodes(self):
@@ -185,19 +184,42 @@ class TreeGui(TreeGuiTemplate):
       self.redraw_graph()
       self.draw_edge(self.down_edge, fill_color=color_selected)
        
-    # create new node
-    # if both click and release in air w/o moving (close in time and space), then create a new node
-    elif (self.down_node==self.down_pervious_node) and (self.down_down_delta_time<200000):
+    # create new node and edge
+    # double click on same node
+    elif (self.down_node==self.down_node_previous) and (self.down_node!='air') and (self.down_down_delta_time<200000):
+
+
+      #self.node[node_id]['y']=self.y(self.down_node)-30
+      current_y=self.y(self.down_node)
+      current_x=self.y(self.down_node)
+
+      
+      for node in self.nodes:
+        if (self.node[node]['y']>current_y) and (self.node[node['x']>current_x]):
+          self.node[node]['y'] = self.node[node]['y'] +20
+        #elif self.node[node]['y']<self.y(self.down_node):
+        elif (self.node[node]['y']<current_y) and (self.node[node['x']>current_x]):
+          self.node[node]['y'] = self.node[node]['y'] -20
+      
       i=len(self.node)+1
       node_id = 'node_' + str(i)
       while node_id in self.node.keys():
         node_id = 'node_' + str(i)
         i=i+1
-      self.node[node_id]={}  
-      self.node[node_id]['x']=self.up_x
-      self.node[node_id]['y']=self.up_y
-      self.node[node_id]['name']=node_id 
-      self.redraw_graph()
+      self.node[node_id]={} 
+      self.node[node_id]['name']=node_id  
+      self.node[node_id]['x']=self.x(self.down_node)+70
+      self.node[node_id]['y']=self.y(self.down_node)      
+      
+      edge_id=(self.down_node, node_id)
+      self.edge[edge_id]={}
+      down_node_name = self.node[self.down_node]['name']
+      edge_name = 'prob '+ down_node_name + ' to ' + node_id
+      self.edge[edge_id]['name'] = edge_name
+      self.edge[edge_id]['start_node'] = self.down_node
+      self.edge[edge_id]['end_node'] = node_id
+      self.edge_dropdown.items=[(self.edge[edge]['name'],edge) for edge in self.edge.keys()] 
+      
       
       items=[ (self.node[node_id]['name'], node_id) for node_id in self.node.keys()] # maybe possible to just append?
       self.node_dropdown.items=items
@@ -205,6 +227,7 @@ class TreeGui(TreeGuiTemplate):
       self.node_dropdown.selected_value = node_id
       self.draw_circle(self.node[node_id]['x'], self.node[node_id]['y'], r=self.radius, fill_color=color_selected)
       self.down_node=node_id
+      self.redraw_graph()
     
     # select node - then select what to do with it
     elif (self.down_node!='air') and (self.up_node!='air') and (moved<4) and (self.down_node==self.up_node) and (down_up_delta_time<500000):
@@ -642,6 +665,20 @@ class TreeGui(TreeGuiTemplate):
     self.edge_dropdown.items=edge_items
     
     self.redraw_graph()
+
+  def graph_show(self, **event_args):
+    """This method is called when the Canvas is shown on the screen"""
+    self.redraw_graph()
+#     c = self.graph
+#     c.begin_path()
+#     c.arc(100, 200, 20, 0, 2 * 3.1418)
+#     c.close_path()
+#     c.stroke_style = color_node
+#     c.line_width = 5
+#     c.fill_style = color_node
+#     c.fill()
+#     c.stroke()
+
 
 
 
