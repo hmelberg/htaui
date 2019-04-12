@@ -12,7 +12,7 @@ import anvil.users
 from collections import defaultdict
 import math
 from datetime import datetime, timedelta
-
+import random
 
 # colors
 color_node = "#838b8b"
@@ -570,10 +570,56 @@ class gui(guiTemplate):
     return model
 
   def string2graph_click(self, **event_args):
-    """This method is called when the button is clicked"""
-    pass
+    text=self.text.text
+    nodes_from_str, data_from_str = anvil.server.call("_str2model", text)
+    print(nodes_from_str)
+    print(data_from_str)
+
+    edge={}
+    node={}
+    node_data={}
+    
+    for node_id in nodes_from_str:
+      if '.' in node_id:
+        name=node_id.split('.')[-1]
+      else:
+        name=node
+      node[node_id]={}
+      node[node_id]['name'] = name
+      node[node_id]['x']= random.randint(30, 300)
+      node[node_id]['y']= random.randint(30, 300)
+    
+      names = node_id.split('.')
+      
+      if len(names)>1:
+        for n, name in enumerate(names[0:-2]):
+          start_node_id = ".".join(names[0:n])
+          end_node_id = ".".join(names[0:n+1])
+          edge_id = (start_node_id, end_node_id)
+          print(start_node_id, end_node_id, names[n])
+          edge[edge_id]={}
+          edge[edge_id]['name']=names[n]
+    
+      if node_id in data_from_str:
+        node_data[node_id] = {}
+        for attr, value in data_from_str[node_id].items():
+          node_data[node_id][attr] = value
+    
+    print(node)
+    print(edge)
+    print(node_data)
 
 
+    
+    self.node = node
+    self.edge = edge
+    self.node_data = node_data
+    node_items = [(node[node_id]['name'], node_id) for node_id in node.keys()]
+    edge_items = [(edge[edge_id]['name'], edge_id) for edge_id in edge.keys()]
+    self.node_dropdown.items=node_items
+    self.edge_dropdown.items=edge_items
+    
+    self.redraw_graph()
 
 
 
@@ -617,7 +663,7 @@ def DistancePointLine (px, py, x1, y1, x2, y2):
     return DistancePointLine
 
 
-def _str2model(model, tabs=None):
+def __str2model(model, tabs=None):
     
     rows = model.splitlines()
     
@@ -670,7 +716,8 @@ def _str2model(model, tabs=None):
                 
                 go_back=int((previous_indent - indent)/4)
                 #print(go_back, previous_indent,  indent)
-        
+                #splitted = path.split('.')
+                #path = '.'.join(splitted[0:max-go_back]) + '.' +  row
                 path=path.rsplit('.',go_back+1)[0] + '.' +  row
             elif indent == previous_indent:
                 path=path.rsplit('.',1)[0] + '.' + row

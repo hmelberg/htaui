@@ -420,6 +420,7 @@ class DecisionModel():
         return costs, benefits, alt_costs, alt_benefits
         
     def results_plot_icer(self):
+      pass
         
     
     def results_plot_acceptability_curve(self):
@@ -523,7 +524,7 @@ def _evaluate_data(data):
     return num
 #%%
 
-@anvil.server.callable
+#@anvil.server.callable
 def _str2model(model, tabs=None):
     
     rows = model.splitlines()
