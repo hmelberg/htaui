@@ -531,10 +531,34 @@ class TreeGui(TreeGuiTemplate):
 
   def find_xy(self):
     parent={}
+    children={}
     for node in self.edge.keys():
+      if node[0] in children:
+        children[node[0]].append(node[1])
+      else:
+        children[node[0]]=[node[1]]
       if node[0]!=node[1]:
         parent[node[1]]= node[0]
+    
     end_nodes = [node for node in self.nodes in node not in parent.values()]
+    
+    full_path={}
+    number_ascendants={}
+    
+    for node in self.nodes:
+      path=[]
+      while parent[node]:
+        path.append(node)
+      full_path[node]=path
+      number_ascendants[node]= len(full_path[node])
+      number_children[node] = len(children[node])
+    
+    max_ascendants = max(number_ascendants)
+    number_end_nodes = len(end_nodes)
+    
+    for node in self.nodes:
+      x_order[node] = max_ascendants - number_ascendants[node]
+    
     
   
   def path_name(self, node_id):
