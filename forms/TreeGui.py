@@ -212,7 +212,12 @@ class TreeGui(TreeGuiTemplate):
         new_node_x=current_x + horizontal
       # have children, put new node at bottom of children list
       else:
-        new_node_y=current_y + ((len(children[self.down_node])-1)*vertical*0.5) + vertical
+        #new_node_y=current_y + ((len(children[self.down_node])-1)*vertical*0.5) + vertical
+        #better? add 70 the the last position of your children
+        #(yes, still not perfect .. .far from it)
+        last_child=children[self.down_node][-1]
+        last_y = self.y(last_child)
+        new_node_y = last_y + vertical
         new_node_x=current_x + horizontal
 
         # all nodes below NEW node and right or equal to selected node full distance down
