@@ -215,21 +215,21 @@ class TreeGui(TreeGuiTemplate):
         new_node_y=current_y + ((len(children[self.down_node])-1)*vertical*0.5) + vertical
         new_node_x=current_x + horizontal
 
-      # all nodes below NEW node and right or equal to selected node full distance down
-      for node in self.nodes:
-        if (self.node[node]['x']>=current_x) and (self.node[node]['y']>new_node_y):
-          self.node[node]['y']=self.node[node]['y']+vertical
-      
-      # all nodes below and left of selected node will shift half distance
-      if self.down_node in children:
+        # all nodes below NEW node and right or equal to selected node full distance down
         for node in self.nodes:
-          if (self.node[node]['x']<=current_x) and (self.node[node]['y']>=current_y):
-            self.node[node]['y']=self.node[node]['y']+(0.5*vertical)
+          if (self.node[node]['x']>=current_x) and (self.node[node]['y']>=new_node_y):
+            self.node[node]['y']=self.node[node]['y']+vertical
         
-      # parent node itself shifts half down, unless it has no children
-      #if self.down_node in children:
-      #    self.node[self.down_node]['y'] = self.node[self.down_node]['y'] + (0.5*vertical)
-        
+        # all nodes below and left of selected node will shift half distance
+        if self.down_node in children:
+          for node in self.nodes:
+            if (self.node[node]['x']<current_x) and (self.node[node]['y']>=current_y):
+              self.node[node]['y']=self.node[node]['y']+(0.5*vertical)
+          
+        # parent node itself shifts half down, unless it has no children
+        if self.down_node in children:
+            self.node[self.down_node]['y'] = self.node[self.down_node]['y'] + (0.5*vertical)
+          
       current_y=self.y(self.down_node)
       current_x=self.y(self.down_node)
 
@@ -769,6 +769,27 @@ class TreeGui(TreeGuiTemplate):
 #     c.fill_style = color_node
 #     c.fill()
 #     c.stroke()
+
+  def clear_graph_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    self.node=defaultdict(dict)
+    self.edge=defaultdict(dict)
+
+    self.node_data=defaultdict(dict)
+    self.edge_data=defaultdict(dict)
+    
+    self.node['root']={}
+    self.node['root']['name'] = 'root'
+    self.node['root']['type'] = 'decision'
+    self.node['root']['x'] = 40
+    self.node['root']['y'] = 40
+    self.node['root']['level'] = 0
+    
+    self.redraw_graph()
+
+
+
+
 
 
 

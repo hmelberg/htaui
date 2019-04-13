@@ -1,7 +1,7 @@
 components:
 - type: ColumnPanel
   properties: {role: null, tooltip: '', border: '', foreground: '', visible: true,
-    wrap_on: mobile, col_spacing: small, spacing_above: small, col_widths: '{"EBCHXR":11,"UDUFJE":35,"YHTGCP":20,"ZRHVRJ":40}',
+    wrap_on: mobile, col_spacing: small, spacing_above: small, col_widths: '{"EBCHXR":9,"UDUFJE":28,"YHTGCP":20,"ZRHVRJ":40,"DCEMBK":12}',
     spacing_below: small, background: ''}
   name: content_panel
   layout_properties: {slot: default}
@@ -204,6 +204,14 @@ components:
     name: all_attr_values
     layout_properties: {grid_position: 'QGGOUW,JCTZSV'}
     event_bindings: {}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: clear, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
+    name: clear_graph
+    layout_properties: {grid_position: 'JURAFY,TCEGLU'}
+    event_bindings: {click: clear_graph_click}
 - type: Button
   properties: {role: null, align: right, tooltip: '', border: '', enabled: true, foreground: '',
     visible: true, text: Delete, font_size: null, font: '', spacing_above: small,
