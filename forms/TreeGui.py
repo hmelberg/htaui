@@ -562,10 +562,15 @@ class TreeGui(TreeGuiTemplate):
     order_path={}
     for node in self_nodes:
       order=[self.node[nid]['order'] for nid in full_path[node]]
-      order_path[node]='_'.join(order)
-    
+      order_path[node]=order
+      order_node[order]=node
+      
     #order end nodes in their order path
-    sorted_order_path = sorted(order_path)
+    end_nodes_paths = [order[node] for node in end_nodes]
+    ordered = sorted(end_node_paths)
+    ordered=[orer_node[order] for order in ordered]
+    
+    #also insert space when second to last differ
   
   def path_name(self, node_id):
     parent={}
