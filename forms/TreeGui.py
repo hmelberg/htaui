@@ -69,8 +69,8 @@ class TreeGui(TreeGuiTemplate):
     self.node['root']={}
     self.node['root']['name'] = 'root'
     self.node['root']['type'] = 'decision'
-    self.node['root']['x'] = 100
-    self.node['root']['y'] = 200
+    self.node['root']['x'] = 40
+    self.node['root']['y'] = 40
     self.node['root']['level'] = 0
   
   @property
@@ -187,8 +187,8 @@ class TreeGui(TreeGuiTemplate):
     # create new node and edge
     # double click on same node
     elif (self.down_node==self.down_node_previous) and (self.down_node!='air') and (self.down_down_delta_time<200000):
-      vertical=70
-      horizontal=70
+      vertical=80
+      horizontal=80
       
       parent={}
       children={}
@@ -221,13 +221,14 @@ class TreeGui(TreeGuiTemplate):
           self.node[node]['y']=self.node[node]['y']+vertical
       
       # all nodes below and left of selected node will shift half distance
-      for node in self.nodes:
-        if (self.node[node]['x']<current_x) and (self.node[node]['y']>current_y):
-          self.node[node]['y']=self.node[node]['y']+(0.5*vertical)
-      
-      # parent node itself shifts half down, unless it has no children
       if self.down_node in children:
-          self.node[self.down_node]['y'] = y + (0.5*vertical)
+        for node in self.nodes:
+          if (self.node[node]['x']<=current_x) and (self.node[node]['y']>=current_y):
+            self.node[node]['y']=self.node[node]['y']+(0.5*vertical)
+        
+      # parent node itself shifts half down, unless it has no children
+      #if self.down_node in children:
+      #    self.node[self.down_node]['y'] = self.node[self.down_node]['y'] + (0.5*vertical)
         
       current_y=self.y(self.down_node)
       current_x=self.y(self.down_node)
