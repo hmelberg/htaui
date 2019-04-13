@@ -187,19 +187,58 @@ class TreeGui(TreeGuiTemplate):
     # create new node and edge
     # double click on same node
     elif (self.down_node==self.down_node_previous) and (self.down_node!='air') and (self.down_down_delta_time<200000):
+      vertical=70
+      horizontal=70
+      
+      parent={}
+      children={}
+      for node in self.edge.keys():
+        if node[0] in children:
+          children[node[0]].append(node[1])
+        else:
+          children[node[0]]=[node[1]]
+        if node[0]!=node[1]:
+          parent[node[1]]= node[0]
+      
+      #end_nodes = [node for node in self.nodes if node not in parent.values()]
+      
+      current_y=self.y(self.down_node)
+      current_x=self.x(self.down_node)
+      
+      # new node comes last of all existing children
+      # no existing children - just extend
+      if self.down_node not in children:
+        new_node_y=current_y 
+        new_node_x=current_x + horizontal
+      # have children, put new node at bottom of children list
+      else:
+        new_node_y=current_y + ((len(children[self.down_node])-1)*vertical*0.5) + vertical
+        new_node_x=current_x + horizontal
 
-
-      #self.node[node_id]['y']=self.y(self.down_node)-30
+      # all nodes below NEW node and right or equal to selected node full distance down
+      for node in self.nodes:
+        if (self.node[node]['x']>=current_x) and (self.node[node]['y']>new_node_y):
+          self.node[node]['y']=self.node[node]['y']+vertical
+      
+      # all nodes below and left of selected node will shift half distance
+      for node in self.nodes:
+        if (self.node[node]['x']<current_x) and (self.node[node]['y']>current_y):
+          self.node[node]['y']=self.node[node]['y']+(0.5*vertical)
+      
+      # parent node itself shifts half down, unless it has no children
+      if self.down_node in children:
+          self.node[self.down_node]['y'] = y + (0.5*vertical)
+        
       current_y=self.y(self.down_node)
       current_x=self.y(self.down_node)
 
       
-      for node in self.nodes:
-        if (self.node[node]['y']>current_y) and (self.node[node['x']>current_x]):
-          self.node[node]['y'] = self.node[node]['y'] +20
-        #elif self.node[node]['y']<self.y(self.down_node):
-        elif (self.node[node]['y']<current_y) and (self.node[node['x']>current_x]):
-          self.node[node]['y'] = self.node[node]['y'] -20
+#       for node in self.nodes:
+#         if (self.node[node]['y']>current_y) and (self.node[node['x']>current_x]):
+#           self.node[node]['y'] = self.node[node]['y'] +20
+#         #elif self.node[node]['y']<self.y(self.down_node):
+#         elif (self.node[node]['y']<current_y) and (self.node[node['x']>current_x]):
+#           self.node[node]['y'] = self.node[node]['y'] -20
       
       i=len(self.node)+1
       node_id = 'node_' + str(i)
@@ -208,8 +247,8 @@ class TreeGui(TreeGuiTemplate):
         i=i+1
       self.node[node_id]={} 
       self.node[node_id]['name']=node_id  
-      self.node[node_id]['x']=self.x(self.down_node)+70
-      self.node[node_id]['y']=self.y(self.down_node)      
+      self.node[node_id]['x']=new_node_x
+      self.node[node_id]['y']=new_node_y      
       
       edge_id=(self.down_node, node_id)
       self.edge[edge_id]={}
@@ -529,48 +568,57 @@ class TreeGui(TreeGuiTemplate):
       self.node_dropdown.items=items
       self.node_dropdown.selected_value=nid
 
-  def find_xy(self):
-    parent={}
-    children={}
-    for node in self.edge.keys():
-      if node[0] in children:
-        children[node[0]].append(node[1])
-      else:
-        children[node[0]]=[node[1]]
-      if node[0]!=node[1]:
-        parent[node[1]]= node[0]
+#   def find_xy(self):
+#     parent={}
+#     children={}
+#     for node in self.edge.keys():
+#       if node[0] in children:
+#         children[node[0]].append(node[1])
+#       else:
+#         children[node[0]]=[node[1]]
+#       if node[0]!=node[1]:
+#         parent[node[1]]= node[0]
     
-    end_nodes = [node for node in self.nodes in node not in parent.values()]
+#     end_nodes = [node for node in self.nodes in node not in parent.values()]
     
-    full_path={}
-    number_ascendants={}
+#     full_path={}
+#     number_ascendants={}
     
-    for node in self.nodes:
-      path=[]
-      while parent[node]:
-        path.append(node)
-      full_path[node]=path
-      number_ascendants[node]= len(full_path[node])
-      number_children[node] = len(children[node])
+#     for node in self.nodes:
+#       path=[]
+#       while parent[node]:
+#         path.append(node)
+#       full_path[node]=path
+#       number_ascendants[node]= len(full_path[node])
+#       number_children[node] = len(children[node])
     
-    max_ascendants = max(number_ascendants)
-    number_end_nodes = len(end_nodes)
+#     max_ascendants = max(number_ascendants)
+#     number_end_nodes = len(end_nodes)
     
-    for node in self.nodes:
-      x_order[node] = max_ascendants - number_ascendants[node]
+#     for node in self.nodes:
+#       x_order[node] = max_ascendants - number_ascendants[node]
     
-    order_path={}
-    for node in self_nodes:
-      order=[self.node[nid]['order'] for nid in full_path[node]]
-      order_path[node]=order
-      order_node[order]=node
+#     parent='root'
+#     no_children=len(parent)
+#     for node in children[parent]:
+#       all_nodes_below_and_right_or_equal=current_y_position + no_children*vertical_space
+#       all_nodes_left = current_y - no_children*(0.5*vertical_space)
       
-    #order end nodes in their order path
-    end_nodes_paths = [order[node] for node in end_nodes]
-    ordered = sorted(end_node_paths)
-    ordered=[orer_node[order] for order in ordered]
+     
     
-    #also insert space when second to last differ
+    
+#     order_path={}
+#     for node in self_nodes:
+#       order=[self.node[nid]['order'] for nid in full_path[node]]
+#       order_path[node]=order
+#       order_node[order]=node
+      
+#     #order end nodes in their order path
+#     end_nodes_paths = [order[node] for node in end_nodes]
+#     ordered = sorted(end_node_paths)
+#     ordered=[orer_node[order] for order in ordered]
+    
+#     #also insert space when second to last differ
   
   def path_name(self, node_id):
     parent={}
