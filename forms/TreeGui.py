@@ -559,7 +559,13 @@ class TreeGui(TreeGuiTemplate):
     for node in self.nodes:
       x_order[node] = max_ascendants - number_ascendants[node]
     
+    order_path={}
+    for node in self_nodes:
+      order=[self.node[nid]['order'] for nid in full_path[node]]
+      order_path[node]='_'.join(order)
     
+    #order end nodes in their order path
+    sorted_order_path = sorted(order_path)
   
   def path_name(self, node_id):
     parent={}
