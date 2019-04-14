@@ -847,6 +847,13 @@ class TreeGui(TreeGuiTemplate):
     """This method is called when an item is selected"""
     self.node[self.down_node]['type']=self.type_dropdown.selected_value
 
+  def layout_dropdown_change(self, **event_args):
+    """This method is called when an item is selected"""
+    if self.layout_dropdown.selected_value =='brt':
+      anvil.server.call('brt', node=self.node, edge=self.edge)
+    pass
+
+
 
 
 
