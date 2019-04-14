@@ -430,7 +430,12 @@ class TreeGui(TreeGuiTemplate):
     c.fill()
     c.stroke()
     
-  def draw_node(self, node, r=20, fill_color=None):
+  def draw_node(self, node, r=None, fill_color=None):
+    if r:
+      r=r
+    else:
+      r=self.radius
+
     if fill_color:
       color=fill_color
     elif node in self.node[node]['color']:
@@ -627,7 +632,9 @@ class TreeGui(TreeGuiTemplate):
       for node in self.node.keys():
         self.node[node]['x'] = (1+z)*self.node[node]['x'] -(z*self.down_x) 
         self.node[node]['y'] = (1+z)*self.node[node]['y'] -(z*self.down_y) 
-    
+      
+      # approximately ok, but maybe not ok enough
+      self.radius=self.radius*(1+z)
       self.redraw_graph()
 
   def zoom_out_click(self, **event_args):
@@ -635,8 +642,11 @@ class TreeGui(TreeGuiTemplate):
       for node in self.node.keys():
         self.node[node]['x'] = (1+z)*self.node[node]['x'] -(z*self.down_x) 
         self.node[node]['y'] = (1+z)*self.node[node]['y'] -(z*self.down_y)
+     
+    # approximately ok, but maybe not ok enough
+      self.radius=self.radius*(1+z)
       self.redraw_graph()
-
+      
   def object_name_pressed_enter(self, **event_args):
     """
     renames selected object

@@ -75,22 +75,6 @@ components:
     event_bindings: {pressed_enter: object_name_pressed_enter}
   - type: Button
     properties: {role: null, align: left, tooltip: '', border: '', enabled: true,
-      foreground: '', visible: true, text: Type, font_size: null, font: '', spacing_above: small,
-      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
-      underline: false, icon: ''}
-    name: type_dropdown_btn
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR ERHSRK,ZTLGNR'}
-    event_bindings: {}
-    data_bindings:
-    - {property: text, code: ''}
-  - type: DropDown
-    properties: {}
-    name: type_dropdown
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR ERHSRK,FAUBSN'}
-    event_bindings: {change: drop_down_1_change}
-    data_bindings: []
-  - type: Button
-    properties: {role: null, align: left, tooltip: '', border: '', enabled: true,
       foreground: '', visible: true, text: Attributes, font_size: null, font: '',
       spacing_above: small, icon_align: left, spacing_below: small, italic: false,
       background: '', bold: false, underline: false, icon: ''}
