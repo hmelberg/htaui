@@ -1,19 +1,11 @@
 components:
 - type: ColumnPanel
   properties: {role: null, tooltip: '', border: '', foreground: '', visible: true,
-    wrap_on: mobile, col_spacing: small, spacing_above: small, col_widths: '{"EBCHXR":9,"UDUFJE":28,"YHTGCP":20,"ZRHVRJ":40,"DCEMBK":12}',
+    wrap_on: mobile, col_spacing: small, spacing_above: small, col_widths: '{"EBCHXR":9,"UDUFJE":28,"YHTGCP":20,"ZRHVRJ":40}',
     spacing_below: small, background: ''}
   name: content_panel
   layout_properties: {slot: default}
   components:
-  - type: TextArea
-    properties: {role: null, align: left, height: 492, tooltip: '', placeholder: '',
-      border: '', enabled: true, foreground: '', visible: true, text: '', font_size: null,
-      auto_expand: false, font: '', spacing_above: small, spacing_below: small, italic: false,
-      background: '', bold: false, underline: false}
-    name: text
-    layout_properties: {grid_position: 'LJCRIC,DCEMBK'}
-    event_bindings: {}
   - type: Canvas
     properties: {role: null, height: '500', tooltip: Click here to create nodes in a tree structure,
       border: '', foreground: '', visible: true, spacing_above: none, spacing_below: none,

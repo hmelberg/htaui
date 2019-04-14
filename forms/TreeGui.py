@@ -190,8 +190,8 @@ class TreeGui(TreeGuiTemplate):
       vertical=80
       horizontal=80
       
-      parent={}
-      children={}
+      parent=defaultdict()
+      children=defaultdict()
       for node in self.edge.keys():
         if node[0] in children:
           children[node[0]].append(node[1])
@@ -200,7 +200,7 @@ class TreeGui(TreeGuiTemplate):
         if node[0]!=node[1]:
           parent[node[1]]= node[0]
       
-      #end_nodes = [node for node in self.nodes if node not in parent.values()]
+      end_nodes = [node for node in self.nodes if node not in parent.values()]
       
       current_y=self.y(self.down_node)
       current_x=self.x(self.down_node)
@@ -219,22 +219,56 @@ class TreeGui(TreeGuiTemplate):
         last_y = self.y(last_child)
         new_node_y = last_y + vertical
         new_node_x=current_x + horizontal
-
-        # all nodes below NEW node and right or equal to selected node full distance down
+       
+      # all nodes on or below NEW node shift one full distance down
         for node in self.nodes:
-          if (self.node[node]['x']>=current_x) and (self.node[node]['y']>=new_node_y):
+          if self.node[node]['y']>=new_node_y:
             self.node[node]['y']=self.node[node]['y']+vertical
+      
+      
+#         # all nodes below NEW node and right or equal to selected node full distance down
+#         for node in self.nodes:
+#           if (self.node[node]['x']>=current_x) and (self.node[node]['y']>=new_node_y):
+#             self.node[node]['y']=self.node[node]['y']+vertical
         
-        # all nodes below and left of selected node will shift half distance
-        if self.down_node in children:
-          for node in self.nodes:
-            if (self.node[node]['x']<current_x) and (self.node[node]['y']>=current_y):
-              self.node[node]['y']=self.node[node]['y']+(0.5*vertical)
+#         # all nodes below and left of selected node will shift half distance
+#         if self.down_node in children:
+#           for node in self.nodes:
+#             if (self.node[node]['x']<current_x) and (self.node[node]['y']>=current_y):
+#               self.node[node]['y']=self.node[node]['y']+(0.5*vertical)
           
         # parent node itself shifts half down, unless it has no children
         if self.down_node in children:
-            self.node[self.down_node]['y'] = self.node[self.down_node]['y'] + (0.5*vertical)
+          self.node[self.down_node]['y'] = self.node[self.down_node]['y'] + (0.5*vertical)
+#       
+        #also shift all parents (above only?) by half
+        x=1
+        node=self.down_node
+        while x:
+          if node in parent:
+            node=parent[node]
+            if self.node[node]['y']<new_node_y:
+              self.node[node]['y'] = self.node[node]['y'] + 0.5 *vertical
+            #else:
+            #  self.node[node]['y'] = self.node[node]['y'] - 0.5 *vertical
+
+              
+          else:
+            x=False
+        
+         #alterantive approach: 
+          #shift all endnodes below by one
+          # shiift all nodes with children by half
+#            # all nodes on or below NEW node shift one full distance down
+#         for node in self.nodes:
+#           if (self.node[node]['y']>=new_node_y) and (node in end_nodes):
+#             self.node[node]['y']=self.node[node]['y']+vertical
+#           elif node in children:
+#             self.node[node]['y']=self.node[node]['y']+ 0.5*vertical
+            
           
+        
+        
       current_y=self.y(self.down_node)
       current_x=self.y(self.down_node)
 
