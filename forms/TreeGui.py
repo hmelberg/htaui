@@ -262,7 +262,7 @@ class TreeGui(TreeGuiTemplate):
             if self.node[node]['y']<new_node_y:
               self.node[node]['y'] = self.node[node]['y'] + 0.5 *delta
             else:
-              self.node[node]['y'] = self.node[node]['y'] - 0.5 *vertical
+              self.node[node]['y'] = self.node[node]['y'] - 0.5 *delta
 
               
           else:
@@ -270,7 +270,7 @@ class TreeGui(TreeGuiTemplate):
         
          #alterantive approach: 
           #shift all endnodes below by one
-          # shiift all nodes with children by half
+          # shift all nodes with children by half
 #            # all nodes on or below NEW node shift one full distance down
 #         for node in self.nodes:
 #           if (self.node[node]['y']>=new_node_y) and (node in end_nodes):
