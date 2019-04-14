@@ -205,21 +205,31 @@ class TreeGui(TreeGuiTemplate):
       current_y=self.y(self.down_node)
       current_x=self.x(self.down_node)
       
-      # new node comes last of all existing children
+      # new node comes last, after all the decendants
       # no existing children - just extend
       if self.down_node not in children:
         new_node_y=current_y 
         new_node_x=current_x + horizontal
-      # have children, put new node at bottom of children list
-      else:
+      # have children, put new node at bottom of decendant list
+      else:        
         #new_node_y=current_y + ((len(children[self.down_node])-1)*vertical*0.5) + vertical
         #better? add 70 the the last position of your children
         #(yes, still not perfect .. .far from it)
         last_child=children[self.down_node][-1]
+        close_child_y = self.node[last_child]['y']
+        x=1
+        while x==True:
+          if last_child in children:
+            node=children[last_child][-1]
+            last_child=node
+          else:
+            x=False
+        
         last_y = self.y(last_child)
         new_node_y = last_y + vertical
         new_node_x=current_x + horizontal
-       
+        delta = (new_node_y - close_child_y)
+        
       # all nodes on or below NEW node shift one full distance down
         for node in self.nodes:
           if self.node[node]['y']>=new_node_y:
@@ -237,9 +247,9 @@ class TreeGui(TreeGuiTemplate):
 #             if (self.node[node]['x']<current_x) and (self.node[node]['y']>=current_y):
 #               self.node[node]['y']=self.node[node]['y']+(0.5*vertical)
           
-        # parent node itself shifts half down, unless it has no children
+        # parent node itself shifts half delta down, unless it has no children
         if self.down_node in children:
-          self.node[self.down_node]['y'] = self.node[self.down_node]['y'] + (0.5*vertical)
+          self.node[self.down_node]['y'] = self.node[self.down_node]['y'] + (0.5*delta)
 #       
         #also shift all parents (above only?) by half
         x=1
@@ -248,7 +258,7 @@ class TreeGui(TreeGuiTemplate):
           if node in parent:
             node=parent[node]
             if self.node[node]['y']<new_node_y:
-              self.node[node]['y'] = self.node[node]['y'] + 0.5 *vertical
+              self.node[node]['y'] = self.node[node]['y'] + 0.5 *delta
             #else:
             #  self.node[node]['y'] = self.node[node]['y'] - 0.5 *vertical
 
