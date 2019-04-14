@@ -10,6 +10,7 @@ import anvil.users
 
 
 from collections import defaultdict
+from collections import OrderedDict
 import math
 from datetime import datetime, timedelta
 import random
@@ -43,7 +44,7 @@ class TreeGui(TreeGuiTemplate):
     self.up_x=None
     self.up_y=None
     self.up_node=None
-    seld_up_edge=None
+    self_up_edge=None
     self.up_time=None
     self.up_object=None
 
@@ -215,17 +216,11 @@ class TreeGui(TreeGuiTemplate):
         #new_node_y=current_y + ((len(children[self.down_node])-1)*vertical*0.5) + vertical
         #better? add 70 the the last position of your children
         #(yes, still not perfect .. .far from it)
-        last_child=children[self.down_node][-1]
-        close_child_y = self.node[last_child]['y']
-        x=1
-        while x==True:
-          if last_child in children:
-            node=children[last_child][-1]
-            last_child=node
-          else:
-            x=False
+        last_child= children[self.down_node][-1]
+        # problem: children, edge etc dict is not ordered!!!
         
         last_y = self.y(last_child)
+        print('last',last_child,self.y(last_child), self.down_node )
         new_node_y = last_y + vertical
         new_node_x=current_x + horizontal
         delta = (new_node_y - close_child_y)
