@@ -19,5 +19,72 @@ import anvil.server
 #   print("Hello, " + name + "!")
 #   return 42
 #
-import networkx
-import 
+
+
+import networkx as nx
+import matplotlib.pyplot as plt
+import anvil.mpl_util
+
+
+import anvil.media
+
+
+import numpy as np
+import matplotlib.pyplot as plt
+from graphviz import Digraph
+#from graphviz import draw_graph
+from io import BytesIO
+import io
+
+def graph2nx(nodes=None, edges=None, node_data=None, edge_data=None, graph_data=None):
+  G.add_edges_from = [(edge[0], edge[1], edge_data[edge]) for edge in edge]
+  return G
+                       
+  
+
+
+
+def write_media(fig):
+  data = BytesIO()
+
+  # ... do something that writes to 'data' as a file here ...
+  # For example:
+  data.write("foo")
+
+  # Now reset the stream so you can read from it:
+  data.seek(0)
+
+  return anvil.BlobMedia("image/png", data.read(), name="my_file.png")
+
+
+
+#with io.BytesIO() as output:
+#    image.save(output, format="GIF")
+#    contents = output.getvalue()
+
+@anvil.server.callable
+def draw_graph(G=None):
+  if not G:
+    G = nx.petersen_graph()
+  plt.subplot(121)
+  nx.draw(G, with_labels=True, font_weight='bold')
+  plt.subplot(122)
+  #nx.draw_shell(G, nlist=[range(5, 10), range(5)], with_labels=True, font_weight='bold')
+  nx.write_dot(G,'graph.dot')
+  
+  return anvil.mpl_util.plot_image()
+
+@anvil.server.callable
+def drawdag():
+  dot = Digraph(comment='The Round Table', format='png')
+  dot.node('A', 'King Arthur')
+  dot.node('B', 'Sir Bedevere the Wise')
+  dot.node('L', 'Sir Lancelot the Brave')
+  dot.edges(['AB', 'AL'])
+  dot.edge('B', 'L', constraint='false')
+  data = BytesIO()
+  data.write(dot.pipe())
+  data.seek(0) 
+  return anvil.BlobMedia("image/png", data.read(), name="image.png")
+ 
+
