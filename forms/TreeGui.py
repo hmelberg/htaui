@@ -253,7 +253,7 @@ class TreeGui(TreeGuiTemplate):
         if self.down_node in children:
           self.node[self.down_node]['y'] = self.node[self.down_node]['y'] + (0.5*delta)
 #       
-        #also shift all parents (above only?) by half
+        #also shift all parents (above only?) by half delta
         x=1
         node=self.down_node
         while x:
@@ -261,8 +261,8 @@ class TreeGui(TreeGuiTemplate):
             node=parent[node]
             if self.node[node]['y']<new_node_y:
               self.node[node]['y'] = self.node[node]['y'] + 0.5 *delta
-            #else:
-            #  self.node[node]['y'] = self.node[node]['y'] - 0.5 *vertical
+            else:
+              self.node[node]['y'] = self.node[node]['y'] - 0.5 *vertical
 
               
           else:
@@ -624,57 +624,7 @@ class TreeGui(TreeGuiTemplate):
       self.node_dropdown.items=items
       self.node_dropdown.selected_value=nid
 
-#   def find_xy(self):
-#     parent={}
-#     children={}
-#     for node in self.edge.keys():
-#       if node[0] in children:
-#         children[node[0]].append(node[1])
-#       else:
-#         children[node[0]]=[node[1]]
-#       if node[0]!=node[1]:
-#         parent[node[1]]= node[0]
-    
-#     end_nodes = [node for node in self.nodes in node not in parent.values()]
-    
-#     full_path={}
-#     number_ascendants={}
-    
-#     for node in self.nodes:
-#       path=[]
-#       while parent[node]:
-#         path.append(node)
-#       full_path[node]=path
-#       number_ascendants[node]= len(full_path[node])
-#       number_children[node] = len(children[node])
-    
-#     max_ascendants = max(number_ascendants)
-#     number_end_nodes = len(end_nodes)
-    
-#     for node in self.nodes:
-#       x_order[node] = max_ascendants - number_ascendants[node]
-    
-#     parent='root'
-#     no_children=len(parent)
-#     for node in children[parent]:
-#       all_nodes_below_and_right_or_equal=current_y_position + no_children*vertical_space
-#       all_nodes_left = current_y - no_children*(0.5*vertical_space)
-      
-     
-    
-    
-#     order_path={}
-#     for node in self_nodes:
-#       order=[self.node[nid]['order'] for nid in full_path[node]]
-#       order_path[node]=order
-#       order_node[order]=node
-      
-#     #order end nodes in their order path
-#     end_nodes_paths = [order[node] for node in end_nodes]
-#     ordered = sorted(end_node_paths)
-#     ordered=[orer_node[order] for order in ordered]
-    
-#     #also insert space when second to last differ
+
   
   def path_name(self, node_id):
     parent={}
@@ -839,7 +789,7 @@ class TreeGui(TreeGuiTemplate):
     self.node['root']['x'] = 40
     self.node['root']['y'] = 40
     self.node['root']['level'] = 0
-    self.node['root']['path'] = 0
+    self.node['root']['path'] = 'root'
     
     self.redraw_graph()
 
