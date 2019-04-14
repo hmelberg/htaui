@@ -115,6 +115,11 @@ components:
     properties: {height: 346}
     name: pretty_graph
     layout_properties: {grid_position: 'YPWBWF,SBVRJO'}
+  - type: TextArea
+    properties: {height: 268.36}
+    name: model_text
+    layout_properties: {grid_position: 'ZSUJXA,XIFURO'}
+    event_bindings: {}
   event_bindings: {}
 - type: FlowPanel
   properties: {}

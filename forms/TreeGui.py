@@ -734,12 +734,13 @@ class TreeGui(TreeGuiTemplate):
     
     for node_id in self.node.keys():
         node = self.path_name(node_id)
+        print('path', self.path_name(node_id))
         level=node.count('.')
         if '.' in node:
-            last_name_id = node.rsplit('.',1)[1]
+            last_name = node.split('.')[-1]
         else:
-            last_name_id=node
-            
+            last_name=node
+        print(last_name)    
         rows.append(indent*level*space+last_name)
         
         if node_data[node_id]:
@@ -749,8 +750,8 @@ class TreeGui(TreeGuiTemplate):
                     rows.append(text)
     model = "\n".join(rows)
     
-    self.text.text=model
-    self.text.visible=True
+    self.model_text.text=model
+    #self.text.visible=True
     
     
     return model
