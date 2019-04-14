@@ -73,6 +73,7 @@ class TreeGui(TreeGuiTemplate):
     self.node['root']['x'] = 40
     self.node['root']['y'] = 40
     self.node['root']['level'] = 0
+    self.node['root']['path'] = 'root'
   
   @property
   def nodes(self):
@@ -216,14 +217,20 @@ class TreeGui(TreeGuiTemplate):
         #new_node_y=current_y + ((len(children[self.down_node])-1)*vertical*0.5) + vertical
         #better? add 70 the the last position of your children
         #(yes, still not perfect .. .far from it)
-        last_child= children[self.down_node][-1]
-        # problem: children, edge etc dict is not ordered!!!
+        #all_end nodes        
+        paths = [self.node[node]['path'] for node in self.node.keys()]
+        current_path = self.node[self.down_node]['path']
+        relevant = [path for path in paths if path.startswith(current_path)]
+        relevant_y = [self.y(path.split('.')[-1]) for path in relevant]
+        max_y = max(relevant_y)
+        #max_y_node = relevant[idx].split('.')[-1]
         
-        last_y = self.y(last_child)
-        print('last',last_child,self.y(last_child), self.down_node )
-        new_node_y = last_y + vertical
+        kids = children[self.down_node]
+        kids_y = [self.y(node) for node in kids]
+        max_y_kids=max(kids_y)
+        new_node_y = max_y + vertical
         new_node_x=current_x + horizontal
-        delta = (new_node_y - close_child_y)
+        delta = (new_node_y - max_y_kids)
         
       # all nodes on or below NEW node shift one full distance down
         for node in self.nodes:
@@ -286,15 +293,19 @@ class TreeGui(TreeGuiTemplate):
 #           self.node[node]['y'] = self.node[node]['y'] -20
       
       i=len(self.node)+1
+      parent_path = self.node[self.down_node]['path']
+      
       node_id = 'node_' + str(i)
+      
       while node_id in self.node.keys():
         node_id = 'node_' + str(i)
         i=i+1
       self.node[node_id]={} 
+      
       self.node[node_id]['name']=node_id  
       self.node[node_id]['x']=new_node_x
       self.node[node_id]['y']=new_node_y      
-      
+      self.node[node_id]['path']=parent_path +'.'+ node_id
       edge_id=(self.down_node, node_id)
       self.edge[edge_id]={}
       down_node_name = self.node[self.down_node]['name']
@@ -828,6 +839,7 @@ class TreeGui(TreeGuiTemplate):
     self.node['root']['x'] = 40
     self.node['root']['y'] = 40
     self.node['root']['level'] = 0
+    self.node['root']['path'] = 0
     
     self.redraw_graph()
 
