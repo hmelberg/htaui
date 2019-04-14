@@ -74,7 +74,33 @@ class TreeGui(TreeGuiTemplate):
     self.node['root']['y'] = 40
     self.node['root']['level'] = 0
     self.node['root']['path'] = 'root'
-  
+    self.node['root']['color'] = 'root'
+    self.node['root']['shape'] = 'square'
+    self.node['root']['type'] = 'decision'
+
+
+    self.node_shapes = ['square', 'circle', 'triangle']
+    
+#     # alternative approch, maybe better
+#     self.color=defaultdict(dict)
+#     self.shape=defaultdict(dict)
+    
+#     self.color['root']='blue'
+#     self.shape['root']='square'
+    
+#     color = self.color[node]
+#     vs
+#     color = self.node[node]['color']
+# and combination, using functons (inefficient?)
+#     allow function lookup og node property: self.color(node)
+#     3rd option:
+#     color = self.color(node)
+
+# also remember, store, vs. search, remember vs. find, synchronization, complexity
+# example: end_nodes, children, etc
+# id path solution
+
+    
   @property
   def nodes(self):
     return list(self.node.keys())
