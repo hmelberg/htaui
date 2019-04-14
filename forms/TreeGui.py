@@ -332,6 +332,12 @@ class TreeGui(TreeGuiTemplate):
       self.node[node_id]['x']=new_node_x
       self.node[node_id]['y']=new_node_y      
       self.node[node_id]['path']=parent_path +'.'+ node_id
+      self.node[node_id]['color']=color_node
+      self.node[node_id]['type']='chance'
+      self.node[node_id]['shape']='circle'
+
+
+      
       edge_id=(self.down_node, node_id)
       self.edge[edge_id]={}
       down_node_name = self.node[self.down_node]['name']
@@ -424,15 +430,23 @@ class TreeGui(TreeGuiTemplate):
     c.fill()
     c.stroke()
     
-  def draw_node(self, node, r=20, fill_color=color_node):
+  def draw_node(self, node, r=20, fill_color=None):
+    if fill_color:
+      color=fill_color
+    elif node in self.node[node]['color']:
+      color = self.node[node]['color']
+    else:
+      color = color_node
+
     x, y = self.xy(node)
     c = self.graph
     c.begin_path()
     c.arc(x, y, r, 0, 2 * 3.1418)
     c.close_path()
-    c.stroke_style = color_node
+    
+    c.stroke_style = color
     c.line_width = 5
-    c.fill_style = fill_color
+    c.fill_style = color
     c.fill()
     c.stroke()
     
@@ -818,6 +832,11 @@ class TreeGui(TreeGuiTemplate):
     self.node['root']['path'] = 'root'
     
     self.redraw_graph()
+
+  def drop_down_1_change(self, **event_args):
+    """This method is called when an item is selected"""
+    self.node[self.down_node]['type']=self.type_dropdown.selected_value
+
 
 
 
