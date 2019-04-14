@@ -853,6 +853,15 @@ class TreeGui(TreeGuiTemplate):
       anvil.server.call('brt', node=self.node, edge=self.edge)
     pass
 
+  def pretty_graph_btn_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    edges={}
+    for k,v in self.edge.items():
+      edges.update({k[0]+','+k[1]:v}) 
+    #G = anvil.server.call('graph2nx', nodes=self.node, edges=self.edge, node_data=self.node_data, edge_date=self.edge_data)
+    img = anvil.server.call('drawdag', nodes=self.node, edges=edges, node_data=self.node_data)
+    self.pretty_graph.source=img
+
 
 
 

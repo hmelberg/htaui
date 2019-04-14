@@ -111,6 +111,10 @@ components:
     layout_properties: {grid_position: 'LJCRIC,EBCHXR RECBLZ,ZRHVRJ'}
     components: []
     event_bindings: {}
+  - type: Image
+    properties: {height: 346}
+    name: pretty_graph
+    layout_properties: {grid_position: 'YPWBWF,SBVRJO'}
   event_bindings: {}
 - type: FlowPanel
   properties: {}
@@ -225,6 +229,14 @@ components:
     name: clear_graph
     layout_properties: {grid_position: 'JURAFY,TCEGLU'}
     event_bindings: {click: clear_graph_click}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: Pretty graph, font_size: null, font: '',
+      spacing_above: small, icon_align: left, spacing_below: small, italic: false,
+      background: '', bold: false, underline: false, icon: ''}
+    name: pretty_graph_btn
+    layout_properties: {grid_position: 'KXZNEK,RFIZLM'}
+    event_bindings: {click: pretty_graph_btn_click}
 - type: Button
   properties: {role: null, align: right, tooltip: '', border: '', enabled: true, foreground: '',
     visible: true, text: Delete, font_size: null, font: '', spacing_above: small,

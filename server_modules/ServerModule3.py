@@ -36,8 +36,13 @@ from graphviz import Digraph
 from io import BytesIO
 import io
 
+from networkx.drawing.nx_pydot import write_dot
+
+
+
+
 def graph2nx(nodes=None, edges=None, node_data=None, edge_data=None, graph_data=None):
-  G.add_edges_from = [(edge[0], edge[1], edge_data[edge]) for edge in edge]
+  G.add_edges_from = [(edge[0], edge[1], edge_data[edge]) for edge in edge.keys()]
   return G
                        
   
@@ -74,17 +79,33 @@ def draw_graph(G=None):
   
   return anvil.mpl_util.plot_image()
 
+
 @anvil.server.callable
-def drawdag():
-  dot = Digraph(comment='The Round Table', format='png')
-  dot.node('A', 'King Arthur')
-  dot.node('B', 'Sir Bedevere the Wise')
-  dot.node('L', 'Sir Lancelot the Brave')
-  dot.edges(['AB', 'AL'])
-  dot.edge('B', 'L', constraint='false')
+def drawdag(nodes=None, edges=None, node_data=None, edge_data=None, graph_data=None):
+#   pos = nx.nx_agraph.graphviz_layout(G)
+#   nx.draw(G, pos=pos)
+#   write_dot(G, 'file.dot')  
+
+#   dot = Digraph(comment='The Round Table', format='png')
+#   dot.node('A', 'King Arthur')
+#   dot.node('B', 'Sir Bedevere the Wise')
+#   dot.node('L', 'Sir Lancelot the Brave')
+#   dot.edges(['AB', 'AL'])
+#   dot.edge('B', 'L', constraint='false')
+#   data = BytesIO()
+#   data.write(dot.pipe())
+#   data.seek(0) 
+
+  dot = Digraph(comment='The Round Table', format='png', engine='neato')
+  for node in nodes.keys():
+    dot.node(node, nodes[node]['name'])
+  for edge in edges.keys():
+    edge0, edge1 = edge.split(',')
+    dot.edge(edge0, edge1, constraint='false')
   data = BytesIO()
   data.write(dot.pipe())
-  data.seek(0) 
+  data.seek(0)
+  
   return anvil.BlobMedia("image/png", data.read(), name="image.png")
  
 
