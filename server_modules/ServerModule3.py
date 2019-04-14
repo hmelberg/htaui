@@ -98,16 +98,47 @@ def drawdag(nodes=None, edges=None, node_data=None, edge_data=None, graph_data=N
 
 # https://llimllib.github.io/pymag-trees/
 
-  dot = Digraph(comment='The Round Table', format='png', engine='neato')
-  for node in nodes.keys():
-    dot.node(node, nodes[node]['name'])
+  dot = Digraph(comment='The Round Table', format='png')
+  #for node in nodes.keys():
+  #  dot.node(node, nodes[node]['name'])
+  dot.attr(rankdir='LR')
+  #dot.attr(splines="ortho")
   for edge in edges.keys():
     edge0, edge1 = edge.split(',')
-    dot.edge(edge0, edge1, constraint='false')
+    dot.edge(edge0, edge1)
   data = BytesIO()
   data.write(dot.pipe())
   data.seek(0)
   
+ 
+
+# f = Digraph('finite_state_machine', filename='fsm.gv')
+# f.attr(rankdir='LR', size='8,5')
+
+# f.attr('node', shape='doublecircle')
+# f.node('LR_0')
+# f.node('LR_3')
+# f.node('LR_4')
+# f.node('LR_8')
+
+# f.attr('node', shape='circle')
+# f.edge('LR_0', 'LR_2', label='SS(B)')
+# f.edge('LR_0', 'LR_1', label='SS(S)')
+# f.edge('LR_1', 'LR_3', label='S($end)')
+# f.edge('LR_2', 'LR_6', label='SS(b)')
+# f.edge('LR_2', 'LR_5', label='SS(a)')
+# f.edge('LR_2', 'LR_4', label='S(A)')
+# f.edge('LR_5', 'LR_7', label='S(b)')
+# f.edge('LR_5', 'LR_5', label='S(a)')
+# f.edge('LR_6', 'LR_6', label='S(b)')
+# f.edge('LR_6', 'LR_5', label='S(a)')
+# f.edge('LR_7', 'LR_8', label='S(b)')
+# f.edge('LR_7', 'LR_5', label='S(a)')
+# f.edge('LR_8', 'LR_6', label='S(b)')
+# f.edge('LR_8', 'LR_5', label='S(a)')
+
+# f.view()
+
   return anvil.BlobMedia("image/png", data.read(), name="image.png")
  
 
