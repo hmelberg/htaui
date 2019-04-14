@@ -96,6 +96,8 @@ def drawdag(nodes=None, edges=None, node_data=None, edge_data=None, graph_data=N
 #   data.write(dot.pipe())
 #   data.seek(0) 
 
+# https://llimllib.github.io/pymag-trees/
+
   dot = Digraph(comment='The Round Table', format='png', engine='neato')
   for node in nodes.keys():
     dot.node(node, nodes[node]['name'])
