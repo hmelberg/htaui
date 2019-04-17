@@ -8,6 +8,9 @@ import anvil.tables.query as q
 from anvil.tables import app_tables
 import anvil.users
 
+# not implemented in skulpt
+#from decimal import *
+#from fractions import Fraction
 
 from collections import defaultdict
 from collections import OrderedDict
