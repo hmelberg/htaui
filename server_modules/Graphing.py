@@ -20,7 +20,7 @@ import anvil.server
 #   return 42
 #
 
-import statsmodels.api as sm
+#import statsmodels.api as sm
 import networkx as nx
 import matplotlib.pyplot as plt
 import anvil.mpl_util
