@@ -864,6 +864,23 @@ class TreeGui(TreeGuiTemplate):
     img = anvil.server.call('drawdag', nodes=self.node, edges=edges, node_data=self.node_data)
     self.pretty_graph.source=img
 
+  def save_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    user = anvil.users.get_user()
+    if not user:
+      c = confirm("In order to save a table, you need to sign in. Do you wish to sign in now?")
+      if c:
+        anvil.users.login_with_form()
+      else:
+        pass
+    else:
+      t = TextBox(placeholder="Name of model")
+      alert(content=t,
+      title="Enter the name of the model")
+      anvil.server.call("save_model", name=t.text)
+    return app_tables.secret_table.client_readable()
+
+
 
 
 

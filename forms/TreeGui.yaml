@@ -215,7 +215,7 @@ components:
       underline: false, icon: ''}
     name: save
     layout_properties: {grid_position: 'QQHBCJ,GKDGOK'}
-    event_bindings: {}
+    event_bindings: {click: save_click}
   - type: Button
     properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
       foreground: '', visible: true, text: 'Use text
