@@ -7,6 +7,10 @@ from anvil.tables import app_tables
 import anvil.users
 import anvil.server
 
+import pickle
+
+
+
 # This is a server module. It runs on the Anvil server,
 # rather than in the user's browser.
 #
@@ -20,4 +24,7 @@ import anvil.server
 #   return 42
 #
 def save_model(model, name, user):
+  model = pickle.dumps(model)
+  app_tables.model.add_row(user=user, name=name,content=model)
+  
   

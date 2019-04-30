@@ -875,10 +875,9 @@ class TreeGui(TreeGuiTemplate):
         pass
     else:
       t = TextBox(placeholder="Name of model")
-      alert(content=t,
-      title="Enter the name of the model")
-      anvil.server.call("save_model", name=t.text)
-    return app_tables.secret_table.client_readable()
+      alert(content=t, title="Enter the name of the model")
+      anvil.server.call("save_model", name=t.text, user=user, model=self)
+
 
 
 
