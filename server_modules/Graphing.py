@@ -81,7 +81,7 @@ def draw_graph(G=None):
 
 
 @anvil.server.callable
-def drawdag(nodes=None, edges=None, node_data=None, edge_data=None, graph_data=None):
+def drawdag(nodes=None, edges=None, node_data=None, edge_data=None, graph_data=None, orientation='horizontal'):
 #   pos = nx.nx_agraph.graphviz_layout(G)
 #   nx.draw(G, pos=pos)
 #   write_dot(G, 'file.dot')  
@@ -101,7 +101,8 @@ def drawdag(nodes=None, edges=None, node_data=None, edge_data=None, graph_data=N
   dot = Digraph(comment='The Round Table', format='png')
   #for node in nodes.keys():
   #  dot.node(node, nodes[node]['name'])
-  dot.attr(rankdir='LR')
+  if orientation=='horizontal':
+    dot.attr(rankdir='LR')
   #dot.attr(splines="ortho")
   for edge in edges.keys():
     edge0, edge1 = edge.split(',')

@@ -36,12 +36,22 @@ components:
       event_bindings: {}
     - type: Button
       properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
-        foreground: '', visible: true, text: Create project, font_size: 22, font: '',
-        spacing_above: small, icon_align: left, spacing_below: small, italic: false,
+        foreground: '', visible: true, text: Create Decision Tree, font_size: 22,
+        font: '', spacing_above: small, icon_align: left, spacing_below: small, italic: false,
         background: 'theme:Gray 100', bold: false, underline: false, icon: ''}
-      name: create
+      name: create_decision_tree
       layout_properties: {grid_position: 'QAKGVT,XTBEJM'}
-      event_bindings: {click: create_click}
+      event_bindings: {click: create_decision_tree_click}
+    - type: Button
+      properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+        foreground: '', visible: true, text: 'Create Markov model
+
+          ', font_size: 22, font: '', spacing_above: small, icon_align: left, spacing_below: small,
+        italic: false, background: 'theme:Gray 100', bold: false, underline: false,
+        icon: ''}
+      name: create_markov
+      layout_properties: {grid_position: 'QAKGVT,JCQEMQ'}
+      event_bindings: {}
     - type: Button
       properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
         foreground: '', visible: true, text: Load project, font_size: 22, font: '',

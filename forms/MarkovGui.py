@@ -22,9 +22,7 @@ color_unfocus = '#000000' # black text
 color_focus = '#00BFFF' # blue 
 
 
-class gui(guiTemplate):
-
-  
+class MarkovGui(MarkovGuiTemplate):
   def __init__(self, **properties):
     self.init_components(**properties)
     
@@ -221,6 +219,8 @@ class gui(guiTemplate):
       self.edge[edge_id]['name'] = edge_name
       self.edge[edge_id]['start_node'] = self.down_node
       self.edge[edge_id]['end_node'] = self.down_node
+      self.edge[edge_id]['start_node_name'] = node_name
+      self.edge[edge_id]['end_node_name'] = node_name
       self.edge_dropdown.items=[(self.edge[edge]['name'],edge) for edge in self.edge.keys()] 
       self.redraw_graph()
       
@@ -240,9 +240,12 @@ class gui(guiTemplate):
       down_node_name = self.node[self.down_node]['name']
       up_node_name = self.node[self.up_node]['name']
       edge_name = 'prob '+ down_node_name + ' to ' + up_node_name
-      self.edge[edge_id]['name'] = edge_name
+      #todo: confusing: ditinguish bettern betweed id and name, see above, name is id of nodes, here name is name
+      self.edge[edge_id]['name'] = edge_name 
       self.edge[edge_id]['start_node'] = self.down_node
       self.edge[edge_id]['end_node'] = self.up_node
+      self.edge[edge_id]['start_node_name'] = down_node_name
+      self.edge[edge_id]['end_node_name'] = up_node_name
       self.edge_dropdown.items=[(self.edge[edge]['name'],edge) for edge in self.edge.keys()] 
       self.redraw_graph()
      
@@ -625,6 +628,16 @@ class gui(guiTemplate):
     self.edge_dropdown.items=edge_items
     
     self.redraw_graph()
+
+  def pretty_graph_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    edges={}
+    for k,v in self.edge.items():
+      print(v)
+      edges.update({v['start_node_name']+','+v['end_node_name']:v}) 
+    #G = anvil.server.call('graph2nx', nodes=self.node, edges=self.edge, node_data=self.node_data, edge_date=self.edge_data)
+    img = anvil.server.call('drawdag', nodes=self.node, edges=edges, node_data=self.node_data, orientation='vertical')
+    self.pretty_markov_graph.source=img
 
 
 

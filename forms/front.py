@@ -7,8 +7,7 @@ import anvil.tables as tables
 import anvil.tables.query as q
 from anvil.tables import app_tables
 import anvil.users
-from gui import gui
-
+from TreeGui import TreeGui
 class front(frontTemplate):
   def __init__(self, **properties):
     # Set Form properties and Data Bindings.
@@ -21,9 +20,9 @@ class front(frontTemplate):
     anvil.users.login_with_form()
     
 
-  def create_click(self, **event_args):
+  def create_decision_tree_click(self, **event_args):
     """This method is called when the button is clicked"""
-    open_form(gui())
+    open_form(TreeGui())
 
 
 
