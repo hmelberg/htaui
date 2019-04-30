@@ -54,6 +54,7 @@ class TreeGui(TreeGuiTemplate):
     
     self.node_data = defaultdict(dict)
     self.edge_data = defaultdict(dict)
+    self.graph_data = defaultdict(dict)
       
     self.attrs_content={}
     
@@ -874,9 +875,20 @@ class TreeGui(TreeGuiTemplate):
       else:
         pass
     else:
+      user='me'
       t = TextBox(placeholder="Name of model")
       alert(content=t, title="Enter the name of the model")
-      anvil.server.call("save_model", name=t.text, user=user, model=self)
+      model={}
+      model['nodes']=self.node
+      edges={}
+      for k, v in self.edge.items():
+        edges[str(k)] = v
+      model['edges']=edges
+      model['node_data']=self.node_data
+      model['edge_data']=self.edge_data
+      model['graph_data']=self.graph_data
+      
+      anvil.server.call("save_model", name=t.text, user=user, model=model)
 
 
 

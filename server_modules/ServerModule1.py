@@ -23,8 +23,9 @@ import pickle
 #   print("Hello, " + name + "!")
 #   return 42
 #
+@anvil.server.callable
 def save_model(model, name, user):
-  model = pickle.dumps(model)
-  app_tables.model.add_row(user=user, name=name,content=model)
+  #model = pickle.dumps(model)
+  app_tables.model.add_row(user=user, name=name,content_dict=model)
   
   
