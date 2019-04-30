@@ -8,6 +8,8 @@ import anvil.tables.query as q
 from anvil.tables import app_tables
 import anvil.users
 from TreeGui import TreeGui
+from MarkovGui import MarkovGui
+
 class front(frontTemplate):
   def __init__(self, **properties):
     # Set Form properties and Data Bindings.
@@ -23,6 +25,11 @@ class front(frontTemplate):
   def create_decision_tree_click(self, **event_args):
     """This method is called when the button is clicked"""
     open_form(TreeGui())
+
+  def create_markov_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    open_form(MarkovGui())
+
 
 
 
