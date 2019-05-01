@@ -868,8 +868,9 @@ class TreeGui(TreeGuiTemplate):
   def save_click(self, **event_args):
     """This method is called when the button is clicked"""
     user = anvil.users.get_user()
-    if user == None:
+    if user is None:
       c = confirm("In order to save a table, you need to sign in. Do you wish to sign in now?")
+      c
       if c:
         anvil.users.login_with_form()
       else:
