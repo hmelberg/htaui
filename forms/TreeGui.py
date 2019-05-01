@@ -890,6 +890,33 @@ class TreeGui(TreeGuiTemplate):
       
       anvil.server.call("save_model", name=t.text, user=user, model=model)
 
+  def load_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    user = anvil.users.get_user()
+    if not user:
+      c = confirm("In order to load a model, you need to sign in. Do you wish to sign in now?")
+      if c:
+        anvil.users.login_with_form()
+      else:
+        pass
+    else:
+      
+      t = TextBox(placeholder="Name of model")
+      alert(content=t, title="Enter the name of the model")
+      model={}
+      model['nodes']=self.node
+      edges={}
+      for k, v in self.edge.items():
+        edges[str(k)] = v
+      model['edges']=edges
+      model['node_data']=self.node_data
+      model['edge_data']=self.edge_data
+      model['graph_data']=self.graph_data
+      
+      anvil.server.call("save_model", name=t.text, user=user, model=model)
+
+
+
 
 
 
