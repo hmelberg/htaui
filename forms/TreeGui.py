@@ -868,14 +868,15 @@ class TreeGui(TreeGuiTemplate):
   def save_click(self, **event_args):
     """This method is called when the button is clicked"""
     user = anvil.users.get_user()
-    if not user:
+    if user == None:
       c = confirm("In order to save a table, you need to sign in. Do you wish to sign in now?")
       if c:
         anvil.users.login_with_form()
       else:
         pass
     else:
-      user='me'
+      #user='me'
+      print(user)
       t = TextBox(placeholder="Name of model")
       alert(content=t, title="Enter the name of the model")
       model={}
@@ -900,21 +901,28 @@ class TreeGui(TreeGuiTemplate):
       else:
         pass
     else:
+      models = app_tables.model.search(user=user)
+      names=[]
+      for model in models:
+        names.append(model['name'])
+       
+      t = DropDown(items=names)
       
-      t = TextBox(placeholder="Name of model")
-      alert(content=t, title="Enter the name of the model")
-      model={}
-      model['nodes']=self.node
-      edges={}
-      for k, v in self.edge.items():
-        edges[str(k)] = v
-      model['edges']=edges
-      model['node_data']=self.node_data
-      model['edge_data']=self.edge_data
-      model['graph_data']=self.graph_data
-      
-      anvil.server.call("save_model", name=t.text, user=user, model=model)
-
+      confirm(content=t, buttons=[('OK', 'ok'), ('Cancel', 'cancel')],title="Select model")
+      if confirm=='ok':
+        model_name=t.selected_value
+        model=models.get_row(name=model_name)
+        content = model['content']
+        self.node=content['nodes']
+                                  
+#       edges={}
+#       for k, v in self.edge.items():
+#         edges[str(k)] = v
+        self.edge = content['edges']
+        self.node_data = content['node_data']
+        self.edge_data = content['edge_data']
+        self.graph_data = content['graph_data']
+        
 
 
 
