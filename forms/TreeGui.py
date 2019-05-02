@@ -133,17 +133,18 @@ class TreeGui(TreeGuiTemplate):
     answer='no'
     for edge in self.edge.keys():
       # edge from one node to another
-      if edge[0] != edge[1]:
-        x1, y1 = self.xy(edge[0])
-        x2, y2 = self.xy(edge[1])
+      start_node, end_node = edge.split(',')
+      if start_node != end_node:
+        x1, y1 = self.xy(start_node)
+        x2, y2 = self.xy(end_node)
         distance = DistancePointLine(x ,y, x1, y1, x2, y2)
         #maybe better to check all and find minimum before breaking out (on todolist)
         if distance<10:
           answer=edge
           break
       # edge from a node to itself
-      elif edge[0]==edge[1]:
-        edge_x, edge_y = self.xy(edge[0])
+      elif start_node==end_node:
+        edge_x, edge_y = self.xy(start_node)
         edge_x=edge_x+self.radius-(self.radius/4)
         edge_y=edge_y-self.radius+(self.radius/4)
         r=self.radius/2
@@ -151,7 +152,6 @@ class TreeGui(TreeGuiTemplate):
         distance=math.sqrt(distance)
         if distance<self.radius/2:
           answer=edge
-          print('clicked on self-edge')
           break
     return answer
   
@@ -223,12 +223,13 @@ class TreeGui(TreeGuiTemplate):
       parent=defaultdict()
       children=defaultdict()
       for node in self.edge.keys():
-        if node[0] in children:
-          children[node[0]].append(node[1])
+        start_node, end_node = node.split(',')
+        if start_node in children:
+          children[start_node].append(end_node)
         else:
-          children[node[0]]=[node[1]]
-        if node[0]!=node[1]:
-          parent[node[1]]= node[0]
+          children[start_node]=[end_node]
+        if start_node!=end_node:
+          parent[end_node]= start_node
       
       end_nodes = [node for node in self.nodes if node not in parent.values()]
       
@@ -340,7 +341,7 @@ class TreeGui(TreeGuiTemplate):
 
 
       
-      edge_id=(self.down_node, node_id)
+      edge_id=self.down_node+','+node_id
       self.edge[edge_id]={}
       down_node_name = self.node[self.down_node]['name']
       edge_name = 'prob '+ down_node_name + ' to ' + node_id
@@ -383,7 +384,7 @@ class TreeGui(TreeGuiTemplate):
     elif (self.down_node!='air') and (moved>10) and (self.down_node==self.up_node):
       print('self reference', x, y,self.down_node)
       self.draw_self_reference(self.down_node)
-      edge_id=(self.down_node, self.down_node)
+      edge_id=self.down_node+','+self.down_node
       self.edge[edge_id]={}
       node_name = self.node[self.down_node]['name']
       edge_name = 'prob '+ node_name + ' to ' + node_name
@@ -515,7 +516,7 @@ class TreeGui(TreeGuiTemplate):
     self.draw_line(x1,y1, x2, y2)
   
   def draw_edge(self, edge, fill_color=color_edge):
-    start_node, end_node = edge
+    start_node, end_node = edge.split(',')
     x1, y1 = self.xy(start_node)
     x2, y2 = self.xy(end_node)
     if start_node==end_node:
@@ -667,7 +668,6 @@ class TreeGui(TreeGuiTemplate):
     else:
       self.down_object=='node'
       nid = self.node_dropdown.selected_value
-      print(nid)
       new_name = self.object_name.text
       self.node[nid]['name'] = self.object_name.text
       self.object_name.text=''
@@ -681,8 +681,9 @@ class TreeGui(TreeGuiTemplate):
   def path_name(self, node_id):
     parent={}
     for node in self.edge.keys():
-      if node[0]!=node[1]:
-        parent[node[1]]= node[0] 
+      start_node, end_node = edge.split(',')
+      if start_node!=end_node:
+        parent[end_node]= start_node 
     
     #mother_id = parent[node_id]
     #mother = self.node[mother_id]['name']
@@ -788,7 +789,7 @@ class TreeGui(TreeGuiTemplate):
         for n, name in enumerate(names[0:-1]):
           start_node_id = ".".join(names[0:n+1])
           end_node_id = ".".join(names[0:n+2])
-          edge_id = (start_node_id, end_node_id)
+          edge_id = start_node_id+','+ end_node_id
           edge_name= start_node_id.split('.')[-1] + ' to ' + end_node_id.split('.')[-1]
           #print('edge', edge_name, start_node_id, end_node_id)
           edge[edge_id]={}
@@ -799,11 +800,6 @@ class TreeGui(TreeGuiTemplate):
         for attr, value in data_from_str[node_id].items():
           node_data[node_id][attr] = value
     
-    print(node.items())
-    print(edge)
-    print(node_data)
-
-
     
     self.node = node
     self.edge = edge
@@ -858,11 +854,8 @@ class TreeGui(TreeGuiTemplate):
 
   def pretty_graph_btn_click(self, **event_args):
     """This method is called when the button is clicked"""
-    edges={}
-    for k,v in self.edge.items():
-      edges.update({k[0]+','+k[1]:v}) 
     #G = anvil.server.call('graph2nx', nodes=self.node, edges=self.edge, node_data=self.node_data, edge_date=self.edge_data)
-    img = anvil.server.call('drawdag', nodes=self.node, edges=edges, node_data=self.node_data)
+    img = anvil.server.call('drawdag', nodes=self.node, edges=self.edge, node_data=self.node_data)
     self.pretty_graph.source=img
 
   def save_click(self, **event_args):
@@ -878,15 +871,11 @@ class TreeGui(TreeGuiTemplate):
         pass
     else:
       #user='me'
-      print(user)
       t = TextBox(placeholder="Name of model")
       alert(content=t, title="Enter the name of the model")
       model={}
       model['nodes']=self.node
-      edges={}
-      for k, v in self.edge.items():
-        edges[str(k)] = v
-      model['edges']=edges
+      model['edges']=self.edge
       model['node_data']=self.node_data
       model['edge_data']=self.edge_data
       model['graph_data']=self.graph_data
@@ -909,13 +898,7 @@ class TreeGui(TreeGuiTemplate):
       name=t.selected_value
       content=anvil.server.call('load_model', user=user, name=name)
       self.node=content['nodes']                                  
-      new_edges={}
-      for k, v in content['edges'].items():
-         node1, node2 = k.split(',')
-         node1=node1.strip('(')
-         node2=node2.strip(')')
-         new_edges[(node1, node2)]=v
-      self.edge = new_edges
+      self.edge = content['edges']
       self.node_data = content['node_data']
       self.edge_data = content['edge_data']
       self.graph_data = content['graph_data']
