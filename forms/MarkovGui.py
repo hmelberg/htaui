@@ -87,17 +87,18 @@ class MarkovGui(MarkovGuiTemplate):
     answer='no'
     for edge in self.edge.keys():
       # edge from one node to another
-      if edge[0] != edge[1]:
-        x1, y1 = self.xy(edge[0])
-        x2, y2 = self.xy(edge[1])
+      start_node, end_node = edge.split(',')
+      if start_node != end_node:
+        x1, y1 = self.xy(start_node)
+        x2, y2 = self.xy(end_node)
         distance = DistancePointLine(x ,y, x1, y1, x2, y2)
         #maybe better to check all and find minimum before breaking out (on todolist)
         if distance<10:
           answer=edge
           break
       # edge from a node to itself
-      elif edge[0]==edge[1]:
-        edge_x, edge_y = self.xy(edge[0])
+      elif start_node==end_node:
+        edge_x, edge_y = self.xy(start_node)
         edge_x=edge_x+self.radius-(self.radius/4)
         edge_y=edge_y-self.radius+(self.radius/4)
         r=self.radius/2
@@ -212,7 +213,7 @@ class MarkovGui(MarkovGuiTemplate):
     elif (self.down_node!='air') and (moved>10) and (self.down_node==self.up_node):
       print('self reference', x, y,self.down_node)
       self.draw_self_reference(self.down_node)
-      edge_id=(self.down_node, self.down_node)
+      edge_id= self.down_node +','+ self.down_node
       self.edge[edge_id]={}
       node_name = self.node[self.down_node]['name']
       edge_name = 'prob '+ node_name + ' to ' + node_name
@@ -235,7 +236,7 @@ class MarkovGui(MarkovGuiTemplate):
     
     # create edge (click on node and release on node)
     elif (self.down_node!='air') and (self.up_node !='air') and (self.down_node != up_node):
-      edge_id=(self.down_node, self.up_node)
+      edge_id= self.down_node + ',' + self.up_node
       self.edge[edge_id]={}
       down_node_name = self.node[self.down_node]['name']
       up_node_name = self.node[self.up_node]['name']
@@ -496,8 +497,9 @@ class MarkovGui(MarkovGuiTemplate):
   def path_name(self, node_id):
     parent={}
     for node in self.edge.keys():
-      if node[0]!=node[1]:
-        parent[node[1]]= node[0] 
+      start_node, end_node = node.split(',')
+      if start_node!=end_node:
+        parent[end_node]= start_node 
     
     #mother_id = parent[node_id]
     #mother = self.node[mother_id]['name']
@@ -602,7 +604,7 @@ class MarkovGui(MarkovGuiTemplate):
         for n, name in enumerate(names[0:-1]):
           start_node_id = ".".join(names[0:n+1])
           end_node_id = ".".join(names[0:n+2])
-          edge_id = (start_node_id, end_node_id)
+          edge_id = start_node_id + ',' + end_node_id
           edge_name= start_node_id.split('.')[-1] + ' to ' + end_node_id.split('.')[-1]
           #print('edge', edge_name, start_node_id, end_node_id)
           edge[edge_id]={}
