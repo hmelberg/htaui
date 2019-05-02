@@ -868,8 +868,8 @@ class TreeGui(TreeGuiTemplate):
   def save_click(self, **event_args):
     """This method is called when the button is clicked"""
     user = anvil.users.get_user()
-    print('user', user, user['email'])
-    if user['email'] is None:
+    #print('user', user, user['email'])
+    if user is None:
       c = confirm("In order to save a table, you need to sign in. Do you wish to sign in now?")
       c
       if c:
@@ -900,31 +900,33 @@ class TreeGui(TreeGuiTemplate):
       c = confirm("In order to load a model, you need to sign in. Do you wish to sign in now?")
       if c:
         anvil.users.login_with_form()
-      else:
-        pass
-    else:
-      models = app_tables.model.search(user=user)
-      names=[]
-      for model in models:
-        names.append(model['name'])
-       
-      t = DropDown(items=names)
-      
-      confirm(content=t, buttons=[('OK', 'ok'), ('Cancel', 'cancel')],title="Select model")
-      if confirm=='ok':
-        model_name=t.selected_value
-        model=models.get_row(name=model_name)
-        content = model['content']
-        self.node=content['nodes']
-                                  
-#       edges={}
-#       for k, v in self.edge.items():
-#         edges[str(k)] = v
-        self.edge = content['edges']
-        self.node_data = content['node_data']
-        self.edge_data = content['edge_data']
-        self.graph_data = content['graph_data']
-        
+    user = anvil.users.get_user()
+    
+    if user:
+      models = anvil.server.call('get_models', user=user)
+      t = DropDown(items=models)
+      c = confirm("Select model to be loaded", content=t, buttons=[('OK', 'ok'), ('Cancel', 'cancel')])
+      name=t.selected_value
+      content=anvil.server.call('load_model', user=user, name=name)
+      self.node=content['nodes']                                  
+      new_edges={}
+      for k, v in content['edges'].items():
+         node1, node2 = k.split(',')
+         node1=node1.strip('(')
+         node2=node2.strip(')')
+         new_edges[(node1, node2)]=v
+      self.edge = new_edges
+      self.node_data = content['node_data']
+      self.edge_data = content['edge_data']
+      self.graph_data = content['graph_data']
+      self.redraw_graph() 
+
+  def main_click(self, **event_args):
+    """This method is called when the link is clicked"""
+    open_form('front')
+
+
+
 
 
 

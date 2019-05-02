@@ -27,5 +27,19 @@ import pickle
 def save_model(model, name, user):
   #model = pickle.dumps(model)
   app_tables.model.add_row(user=user, name=name,content_dict=model)
-  
-  
+
+@anvil.server.callable  
+def get_models(user):
+  models = app_tables.model.search(user=user['email'])
+  names=[]
+  for model in models:
+    names.append(model['name'])
+  return names     
+
+@anvil.server.callable  
+def load_model(user, name):
+  model = app_tables.model.search(user=user['email'], name=name)
+  for m in model:
+    content = m['content_dict']
+  print(user['email'], name, model)
+  return content
