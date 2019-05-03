@@ -897,14 +897,22 @@ class TreeGui(TreeGuiTemplate):
       c = confirm("Select model to be loaded", content=t, buttons=[('OK', 'ok'), ('Cancel', 'cancel')])
       name=t.selected_value
       content=anvil.server.call('load_model', user=user, name=name)
-      self.node=content['nodes']                                  
+      #self.node = defaultdict(dict).update(content['nodes'])                                  
+      #self.edge = defaultdict(dict).update(content['edges'])
+      self.node_data = defaultdict(dict)
+      self.edge_data = defaultdict(dict)
+      
+      self.graph_data = defaultdict(dict)
+      self.node = content['nodes']                                  
       self.edge = content['edges']
-      self.node_data = content['node_data']
-      self.edge_data = content['edge_data']
-      self.graph_data = content['graph_data']
+      self.node_data.update(content['node_data'])
+      self.edge_data.update(content['edge_data'])
+      self.graph_data.update(content['graph_data'])
+      
+      self.node_dropdown.items = [(self.node[node_id]['name'], node_id) for node_id, content in self.node.items()]
+      self.edge_dropdown.items = [(self.edge[edge_id]['name'], edge_id) for edge_id, content in self.edge.items()]
       self.redraw_graph()
-      self.node_dropdown.items = 
-
+      
   def main_click(self, **event_args):
     """This method is called when the link is clicked"""
     open_form('front')
