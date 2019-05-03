@@ -344,7 +344,7 @@ class TreeGui(TreeGuiTemplate):
       edge_id=self.down_node+','+node_id
       self.edge[edge_id]={}
       down_node_name = self.node[self.down_node]['name']
-      edge_name = 'prob '+ down_node_name + ' to ' + node_id
+      edge_name = down_node_name + ' to ' + node_id
       self.edge[edge_id]['name'] = edge_name
       self.edge[edge_id]['start_node'] = self.down_node
       self.edge[edge_id]['end_node'] = node_id

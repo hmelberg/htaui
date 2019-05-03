@@ -104,9 +104,13 @@ def drawdag(nodes=None, edges=None, node_data=None, edge_data=None, graph_data=N
   if orientation=='horizontal':
     dot.attr(rankdir='LR')
   #dot.attr(splines="ortho")
-  for edge in edges.keys():
-    edge0, edge1 = edge.split(',')
-    dot.edge(edge0, edge1)
+  for edge, content in edges.items():
+    start_node, end_node = edge.split(',')
+    start_node_name, end_node_name = content['name'].split(' to ')
+    dot.edge(start_node, end_node)
+    dot.node(start_node, start_node_name)
+    dot.node(end_node, end_node_name)
+
   data = BytesIO()
   data.write(dot.pipe())
   data.seek(0)
