@@ -81,7 +81,9 @@ def draw_graph(G=None):
 
 
 @anvil.server.callable
-def drawdag(nodes=None, edges=None, node_data=None, edge_data=None, graph_data=None, orientation='horizontal'):
+def drawdag(nodes=None, edges=None, node_data=None, 
+            edge_data=None, graph_data=None, orientation='horizontal',
+           label='p'):
 #   pos = nx.nx_agraph.graphviz_layout(G)
 #   nx.draw(G, pos=pos)
 #   write_dot(G, 'file.dot')  
@@ -107,7 +109,7 @@ def drawdag(nodes=None, edges=None, node_data=None, edge_data=None, graph_data=N
   for edge, content in edges.items():
     start_node, end_node = edge.split(',')
     start_node_name, end_node_name = content['name'].split(' to ')
-    dot.edge(start_node, end_node)
+    dot.edge(start_node, end_node, label=edge_data[label])
     dot.node(start_node, start_node_name)
     dot.node(end_node, end_node_name)
 
