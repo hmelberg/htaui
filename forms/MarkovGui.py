@@ -216,7 +216,7 @@ class MarkovGui(MarkovGuiTemplate):
       edge_id= self.down_node +','+ self.down_node
       self.edge[edge_id]={}
       node_name = self.node[self.down_node]['name']
-      edge_name = 'prob '+ node_name + ' to ' + node_name
+      edge_name = node_name + ' to ' + node_name
       self.edge[edge_id]['name'] = edge_name
       self.edge[edge_id]['start_node'] = self.down_node
       self.edge[edge_id]['end_node'] = self.down_node
@@ -240,7 +240,7 @@ class MarkovGui(MarkovGuiTemplate):
       self.edge[edge_id]={}
       down_node_name = self.node[self.down_node]['name']
       up_node_name = self.node[self.up_node]['name']
-      edge_name = 'prob '+ down_node_name + ' to ' + up_node_name
+      edge_name = down_node_name + ' to ' + up_node_name
       #todo: confusing: ditinguish bettern betweed id and name, see above, name is id of nodes, here name is name
       self.edge[edge_id]['name'] = edge_name 
       self.edge[edge_id]['start_node'] = self.down_node
