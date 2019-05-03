@@ -902,7 +902,8 @@ class TreeGui(TreeGuiTemplate):
       self.node_data = content['node_data']
       self.edge_data = content['edge_data']
       self.graph_data = content['graph_data']
-      self.redraw_graph() 
+      self.redraw_graph()
+      self.node_dropdown.items = 
 
   def main_click(self, **event_args):
     """This method is called when the link is clicked"""
