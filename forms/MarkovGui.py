@@ -337,7 +337,7 @@ class MarkovGui(MarkovGuiTemplate):
     self.draw_line(x1,y1, x2, y2)
   
   def draw_edge(self, edge, fill_color=color_edge):
-    start_node, end_node = edge
+    start_node, end_node = edge.split(',')
     x1, y1 = self.xy(start_node)
     x2, y2 = self.xy(end_node)
     if start_node==end_node:
@@ -632,13 +632,9 @@ class MarkovGui(MarkovGuiTemplate):
     self.redraw_graph()
 
   def pretty_graph_click(self, **event_args):
-    """This method is called when the button is clicked"""
-    edges={}
-    for k,v in self.edge.items():
-      print(v)
-      edges.update({v['start_node_name']+','+v['end_node_name']:v}) 
+    """This method is called when the button is clicked""" 
     #G = anvil.server.call('graph2nx', nodes=self.node, edges=self.edge, node_data=self.node_data, edge_date=self.edge_data)
-    img = anvil.server.call('drawdag', nodes=self.node, edges=edges, node_data=self.node_data, orientation='vertical')
+    img = anvil.server.call('drawdag', nodes=self.node, edges=self.edge, node_data=self.node_data, orientation='vertical')
     self.pretty_markov_graph.source=img
 
 
