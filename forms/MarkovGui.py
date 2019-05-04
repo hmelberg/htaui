@@ -333,16 +333,37 @@ class MarkovGui(MarkovGuiTemplate):
   
   def draw_edge_from_to(self, start_node, end_node):
     x1, y1 = self.xy(start_node)
-    x2, y2 = self.xy(end_node)
+    x2, y2 = self.xy(end_node)   
     self.draw_line(x1,y1, x2, y2)
   
   def draw_edge(self, edge, fill_color=color_edge):
     start_node, end_node = edge.split(',')
     x1, y1 = self.xy(start_node)
     x2, y2 = self.xy(end_node)
+#     b = (y2-y1)/(x2-x1)
+#     #k2+k2=h2
+    
+#     dy=y2-y1
+#     dx=x2-x1
+    
+#     center_length = dy**2 + dx**2
+    
+#     edge_length = center_length - self.radius
+    
+#     new_dx = edge_length * b
+#     x2=x2+new_dx
+# todo: reread basic trigonometry! cosine
+    
     if start_node==end_node:
       self.draw_self_reference(start_node, color=fill_color) 
     else:
+      dy=(y2-y1)
+      dx=(x2-x1)
+      theta = math.atan2(dy,dx)
+      
+      
+      
+      
       self.draw_line(x1,y1, x2, y2, fill_color=fill_color) 
   
   def redraw_graph(self):
