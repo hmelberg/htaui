@@ -95,6 +95,18 @@ class MarkovGui(MarkovGuiTemplate):
         #maybe better to check all and find minimum before breaking out (on todolist)
         if distance<10:
           answer=edge
+          # check if it is a bidirectional edge
+          # if so, select the edge based on closeness to arrow
+          start_node1, end_node1 = edge.split(',')
+          for edge in self.edge.keys():
+            start_node2, end_node2 = edge.split(',')
+            #arrows in both directions?
+            if (start_node2==end_node1) and (end_node2==start_node1):
+              distance1 = ((x - self.x(end_node1))**2) + ((y-self.y(end_node1))**2)
+              distance2 = ((x - self.x(end_node2))**2) + ((y-self.y(end_node2))**2)
+              if distance2<distance1:
+                answer=edge
+              break
           break
       # edge from a node to itself
       elif start_node==end_node:
@@ -358,6 +370,7 @@ class MarkovGui(MarkovGuiTemplate):
     if start_node==end_node:
       self.draw_self_reference(start_node, color=fill_color) 
     else:
+      # arrow should stop outside edge, not inside centre of circle
       dy=y2-y1
       dx=x2-x1
       center_length = math.sqrt(dy**2 + dx**2)
