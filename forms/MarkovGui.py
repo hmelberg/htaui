@@ -299,7 +299,7 @@ class MarkovGui(MarkovGuiTemplate):
     length = c.measure_text(label)
     x=x-int(length)
     #print('drawing node', label, length, x)
-   
+    y = y + self.radius/2
     c.scale(2, 2)
     c.fill_style=color_text
     c.fill_text(label, x/2, y/2)
