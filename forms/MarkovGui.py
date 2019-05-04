@@ -19,7 +19,8 @@ color_node = "#838b8b"
 color_edge = "#bebebe" # "#c1cdcd"
 color_selected = "#00BFFF"
 color_unfocus = '#000000' # black text
-color_focus = '#00BFFF' # blue 
+color_focus = '#00BFFF' # blue
+color_text = '#000000' # black 
 
 
 class MarkovGui(MarkovGuiTemplate):
@@ -50,6 +51,7 @@ class MarkovGui(MarkovGuiTemplate):
     
     self.node_data = defaultdict(dict)
     self.edge_data = defaultdict(dict)
+    self.graph_data = defaultdict(dict)
       
     self.attrs_content={}
     
@@ -207,7 +209,7 @@ class MarkovGui(MarkovGuiTemplate):
       self.object_name.placeholder=self.node[self.down_node]['name']
       x, y = self.xy(self.down_node)
       self.redraw_graph()
-      self.draw_circle(x, y, fill_color =color_selected )
+      self.draw_node(self.down_node, fill_color =color_selected )
       print('selected', x, y,self.down_node)
     
     # long click on same node is delete (ask for confirmation?)
@@ -279,6 +281,7 @@ class MarkovGui(MarkovGuiTemplate):
     c.fill()
     c.stroke()
     
+    
   def draw_node(self, node, r=20, fill_color=color_node):
     x, y = self.xy(node)
     c = self.graph
@@ -290,6 +293,17 @@ class MarkovGui(MarkovGuiTemplate):
     c.fill_style = fill_color
     c.fill()
     c.stroke()
+    
+    
+    label = self.node[node]['name']
+    length = c.measure_text(label)
+    x=x-int(length)
+    #print('drawing node', label, length, x)
+   
+    c.scale(2, 2)
+    c.fill_style=color_text
+    c.fill_text(label, x/2, y/2)
+    c.scale(0.5,0.5)
     
   
   def draw_line(self, x1, y1, x2, y2, direction=1, fill_color=color_edge):
@@ -403,6 +417,7 @@ class MarkovGui(MarkovGuiTemplate):
     
     for node in self.node.keys():
       self.draw_node(node)
+   
 
   
   def graph_mouse_move(self, x, y, **event_args):
@@ -681,8 +696,65 @@ class MarkovGui(MarkovGuiTemplate):
   def pretty_graph_click(self, **event_args):
     """This method is called when the button is clicked""" 
     #G = anvil.server.call('graph2nx', nodes=self.node, edges=self.edge, node_data=self.node_data, edge_date=self.edge_data)
-    img = anvil.server.call('drawdag', nodes=self.node, edges=self.edge, node_data=self.node_data, orientation='vertical')
+    img = anvil.server.call('drawdag', nodes=self.node, edges=self.edge, edge_data=self.edge_data, node_data=self.node_data, orientation='vertical')
     self.pretty_markov_graph.source=img
+    
+  def save_click(self,  **event_args):
+    """This method is called when the button is clicked"""
+    user = anvil.users.get_user()
+    #print('user', user, user['email'])
+    if user is None:
+      c = confirm("In order to save a table, you need to sign in. Do you wish to sign in now?")
+      c
+      if c:
+        anvil.users.login_with_form()
+      else:
+        pass
+    else:
+      #user='me'
+      t = TextBox(placeholder="Name of model")
+      alert(content=t, title="Enter the name of the model")
+      model={}
+      model['nodes']=self.node
+      model['edges']=self.edge
+      model['node_data']=self.node_data
+      model['edge_data']=self.edge_data
+      model['graph_data']=self.graph_data
+      
+      anvil.server.call("save_model", name=t.text, user=user['email'], model=model)
+
+  def load_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    user = anvil.users.get_user()
+    print('hei')
+    if not user:
+      c = confirm("In order to load a model, you need to sign in. Do you wish to sign in now?")
+      if c:
+        anvil.users.login_with_form()
+    user = anvil.users.get_user()
+    
+    if user:
+      print('user')
+      models = anvil.server.call('get_models', user=user)
+      t = DropDown(items=models)
+      c = confirm("Select model to be loaded", content=t, buttons=[('OK', 'ok'), ('Cancel', 'cancel')])
+      name=t.selected_value
+      content=anvil.server.call('load_model', user=user, name=name)
+      #self.node = defaultdict(dict).update(content['nodes'])                                  
+      #self.edge = defaultdict(dict).update(content['edges'])
+      self.node_data = defaultdict(dict)
+      self.edge_data = defaultdict(dict)
+      
+      self.graph_data = defaultdict(dict)
+      self.node = content['nodes']                                  
+      self.edge = content['edges']
+      self.node_data.update(content['node_data'])
+      self.edge_data.update(content['edge_data'])
+      self.graph_data.update(content['graph_data'])
+      
+      self.node_dropdown.items = [(self.node[node_id]['name'], node_id) for node_id, content in self.node.items()]
+      self.edge_dropdown.items = [(self.edge[edge_id]['name'], edge_id) for edge_id, content in self.edge.items()]
+      self.redraw_graph()
 
 
 

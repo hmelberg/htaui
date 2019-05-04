@@ -185,7 +185,23 @@ components:
       underline: false, icon: ''}
     name: save
     layout_properties: {grid_position: 'QQHBCJ,GKDGOK'}
+    event_bindings: {click: save_click}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: Save as, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
+    name: save_as
+    layout_properties: {grid_position: 'VICUFL,QPPCZH'}
     event_bindings: {}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: Load, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
+    name: load
+    layout_properties: {grid_position: 'STQFYD,HQUVKV'}
+    event_bindings: {click: load_click}
   - type: Button
     properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
       foreground: '', visible: true, text: 'Use text
