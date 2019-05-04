@@ -346,24 +346,37 @@ class MarkovGui(MarkovGuiTemplate):
 #     dy=y2-y1
 #     dx=x2-x1
     
-#     center_length = dy**2 + dx**2
+#     center_length = math.sqrt(dy**2 + dx**2)
     
-#     edge_length = center_length - self.radius
+#     edge_length = math.sqrt(center_length - self.radius)
     
 #     new_dx = edge_length * b
 #     x2=x2+new_dx
 # todo: reread basic trigonometry! cosine
-    
+# https://www.geeksforgeeks.org/find-points-at-a-given-distance-on-a-line-of-given-slope/
+
     if start_node==end_node:
       self.draw_self_reference(start_node, color=fill_color) 
     else:
-      dy=(y2-y1)
-      dx=(x2-x1)
-      theta = math.atan2(dy,dx)
-      
-      
-      
-      
+      dy=y2-y1
+      dx=x2-x1
+      center_length = math.sqrt(dy**2 + dx**2)
+      edge_length = center_length - (self.radius+1)
+      b = (y2-y1)/(x2-x1)
+      if x2>x1:
+        x2=x1+edge_length*math.sqrt(1/(1+b**2))
+      else:
+        x2=x1-edge_length*math.sqrt(1/(1+b**2))
+      if (y2>y1) and (x2>x1):
+        y2=y1+edge_length*b*math.sqrt(1/(1+b**2))
+      elif (y2>y1) and (x2<x1):
+        y2=y1-edge_length*b*math.sqrt(1/(1+b**2))
+      elif (y2<y1) and (x2>x1):
+        y2=y1+edge_length*b*math.sqrt(1/(1+b**2))
+      else:
+        y2=y1-edge_length*b*math.sqrt(1/(1+b**2))
+
+        
       self.draw_line(x1,y1, x2, y2, fill_color=fill_color) 
   
   def redraw_graph(self):
