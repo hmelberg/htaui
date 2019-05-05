@@ -366,19 +366,7 @@ class MarkovGui(MarkovGuiTemplate):
     start_node, end_node = edge.split(',')
     x1, y1 = self.xy(start_node)
     x2, y2 = self.xy(end_node)
-#     b = (y2-y1)/(x2-x1)
-#     #k2+k2=h2
-    
-#     dy=y2-y1
-#     dx=x2-x1
-    
-#     center_length = math.sqrt(dy**2 + dx**2)
-    
-#     edge_length = math.sqrt(center_length - self.radius)
-    
-#     new_dx = edge_length * b
-#     x2=x2+new_dx
-# todo: reread basic trigonometry! cosine
+
 # https://www.geeksforgeeks.org/find-points-at-a-given-distance-on-a-line-of-given-slope/
 
     if start_node==end_node:
@@ -392,16 +380,26 @@ class MarkovGui(MarkovGuiTemplate):
       b = (y2-y1)/(x2-x1)
       if x2>x1:
         x2=x1+edge_length*math.sqrt(1/(1+b**2))
+        x1 = x1 + self.radius*math.sqrt(1/(1+b**2))
       else:
         x2=x1-edge_length*math.sqrt(1/(1+b**2))
+        x1 = x1 - self.radius*math.sqrt(1/(1+b**2))
       if (y2>y1) and (x2>x1):
         y2=y1+edge_length*b*math.sqrt(1/(1+b**2))
+        y1 = y1 + self.radius*b*math.sqrt(1/(1+b**2))
+
       elif (y2>y1) and (x2<x1):
         y2=y1-edge_length*b*math.sqrt(1/(1+b**2))
+        y1 = y1 - self.radius*b*math.sqrt(1/(1+b**2))
+
       elif (y2<y1) and (x2>x1):
         y2=y1+edge_length*b*math.sqrt(1/(1+b**2))
+        y1 = y1 + self.radius*b*math.sqrt(1/(1+b**2))
+
       else:
         y2=y1-edge_length*b*math.sqrt(1/(1+b**2))
+        y1 = y1 - self.radius*b*math.sqrt(1/(1+b**2))
+
 
         
       self.draw_line(x1,y1, x2, y2, fill_color=fill_color) 
