@@ -282,7 +282,12 @@ class MarkovGui(MarkovGuiTemplate):
     c.stroke()
     
     
-  def draw_node(self, node, r=20, fill_color=color_node):
+  def draw_node(self, node, r=None, fill_color=color_node):
+    if r:
+      r=r
+    else:
+      r=self.radius
+    
     x, y = self.xy(node)
     c = self.graph
     c.begin_path()
@@ -511,12 +516,15 @@ class MarkovGui(MarkovGuiTemplate):
     self.object_name.placeholder = self.edge[new_edge]['name']
     # also set self.down_edge = ?
     # also pan (move) canvas to object if it is outside current view
+  
   def zoom_in_click(self, **event_args):
       z=-0.1  
       for node in self.node.keys():
         self.node[node]['x'] = (1+z)*self.node[node]['x'] -(z*self.down_x) 
         self.node[node]['y'] = (1+z)*self.node[node]['y'] -(z*self.down_y) 
-    
+      
+      # approximately ok, but maybe not ok enough
+      self.radius=self.radius*(1+z)
       self.redraw_graph()
 
   def zoom_out_click(self, **event_args):
@@ -524,7 +532,25 @@ class MarkovGui(MarkovGuiTemplate):
       for node in self.node.keys():
         self.node[node]['x'] = (1+z)*self.node[node]['x'] -(z*self.down_x) 
         self.node[node]['y'] = (1+z)*self.node[node]['y'] -(z*self.down_y)
+     
+    # approximately ok, but maybe not ok enough
+      self.radius=self.radius*(1+z)
       self.redraw_graph()
+  
+#   def zoom_in_click(self, **event_args):
+#       z=-0.1  
+#       for node in self.node.keys():
+#         self.node[node]['x'] = (1+z)*self.node[node]['x'] -(z*self.down_x) 
+#         self.node[node]['y'] = (1+z)*self.node[node]['y'] -(z*self.down_y) 
+    
+#       self.redraw_graph()
+
+#   def zoom_out_click(self, **event_args):
+#       z=0.1 
+#       for node in self.node.keys():
+#         self.node[node]['x'] = (1+z)*self.node[node]['x'] -(z*self.down_x) 
+#         self.node[node]['y'] = (1+z)*self.node[node]['y'] -(z*self.down_y)
+#       self.redraw_graph()
 
   def object_name_pressed_enter(self, **event_args):
     """
@@ -753,6 +779,8 @@ class MarkovGui(MarkovGuiTemplate):
       self.node_dropdown.items = [(self.node[node_id]['name'], node_id) for node_id, content in self.node.items()]
       self.edge_dropdown.items = [(self.edge[edge_id]['name'], edge_id) for edge_id, content in self.edge.items()]
       self.redraw_graph()
+
+
 
 
 
