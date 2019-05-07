@@ -302,14 +302,18 @@ class MarkovGui(MarkovGuiTemplate):
     
     label = self.node[node]['name']
     length = c.measure_text(label)
-    x=x-int(length)
+#     x=x-int(length)
     #print('drawing node', label, length, x)
-    y = y + self.radius/2
-    c.scale(2, 2)
+#     y = y + self.radius/2
+#     c.scale(2, 2)
+#     c.fill_style=color_text
+#     c.fill_text(label, x/2, y/2)
+#     c.scale(0.5,0.5)
+    x=x-int(length/2)
+    #y = y + self.radius
     c.fill_style=color_text
-    c.fill_text(label, x/2, y/2)
-    c.scale(0.5,0.5)
-    
+    c.fill_text(label, x, y)
+  
   
   def draw_line(self, x1, y1, x2, y2, direction=1, fill_color=color_edge):
     

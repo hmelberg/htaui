@@ -22,6 +22,7 @@ color_edge = "#bebebe" # "#c1cdcd"
 color_selected = "#00BFFF"
 color_unfocus = '#000000' # black text
 color_focus = '#00BFFF' # blue 
+color_text = '#000000' # black 
 
 
 class TreeGui(TreeGuiTemplate):
@@ -78,7 +79,6 @@ class TreeGui(TreeGuiTemplate):
     self.node['root']['path'] = 'root'
     self.node['root']['color'] = 'root'
     self.node['root']['shape'] = 'square'
-    self.node['root']['type'] = 'decision'
 
 
     self.node_shapes = ['square', 'circle', 'triangle']
@@ -457,6 +457,16 @@ class TreeGui(TreeGuiTemplate):
     c.fill_style = color
     c.fill()
     c.stroke()
+    
+    label = self.node[node]['name']
+    length = c.measure_text(label)
+    x=x-int(length/2)
+    #print('drawing node', label, length, x)
+    #y = y - int(self.radius/2)
+    #c.scale(1.5, 1.5)
+    c.fill_style=color_text
+    c.fill_text(label, x, y)
+    #c.scale(2/3,2/3)
     
   
   def draw_line(self, x1, y1, x2, y2, direction=1, fill_color=color_edge):

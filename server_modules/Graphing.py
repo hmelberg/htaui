@@ -109,7 +109,11 @@ def drawdag(nodes=None, edges=None, node_data=None,
   for edge, content in edges.items():
     start_node, end_node = edge.split(',')
     start_node_name, end_node_name = content['name'].split(' to ')
-    dot.edge(start_node, end_node, label=edge_data[edge][label])
+    if edge in edge_data:
+      label_text=edge_data[edge][label]
+    #dot.attr(fontsize=10)
+    dot.edge(start_node, end_node, label=label_text)
+    #dot.attr(fontsize=18)
     dot.node(start_node, start_node_name)
     dot.node(end_node, end_node_name)
 
