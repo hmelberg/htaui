@@ -790,6 +790,11 @@ class MarkovGui(MarkovGuiTemplate):
       self.edge_dropdown.items = [(self.edge[edge_id]['name'], edge_id) for edge_id, content in self.edge.items()]
       self.redraw_graph()
 
+  def front_page_click(self, **event_args):
+    """This method is called when the link is clicked"""
+    open_form('front')
+
+
 
 
 

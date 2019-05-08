@@ -324,10 +324,10 @@ class TreeGui(TreeGuiTemplate):
       i=len(self.node)+1
       parent_path = self.node[self.down_node]['path']
       
-      node_id = 'node_' + str(i)
+      node_id = 'node ' + str(i)
       
       while node_id in self.node.keys():
-        node_id = 'node_' + str(i)
+        node_id = 'node ' + str(i)
         i=i+1
       self.node[node_id]={} 
       
@@ -409,7 +409,7 @@ class TreeGui(TreeGuiTemplate):
       self.edge[edge_id]={}
       down_node_name = self.node[self.down_node]['name']
       up_node_name = self.node[self.up_node]['name']
-      edge_name = 'prob '+ down_node_name + ' to ' + up_node_name
+      edge_name = down_node_name + ' to ' + up_node_name
       self.edge[edge_id]['name'] = edge_name
       self.edge[edge_id]['start_node'] = self.down_node
       self.edge[edge_id]['end_node'] = self.up_node
@@ -691,7 +691,7 @@ class TreeGui(TreeGuiTemplate):
   def path_name(self, node_id):
     parent={}
     for node in self.edge.keys():
-      start_node, end_node = edge.split(',')
+      start_node, end_node = node.split(',')
       if start_node!=end_node:
         parent[end_node]= start_node 
     
@@ -745,7 +745,15 @@ class TreeGui(TreeGuiTemplate):
                 text = indent*level*space+attr+ '=' + str(data)
                 rows.append(text)
     
-    for node_id in self.node.keys():
+    for edge, content in self.edge_data.items():
+      end_node=edge.split(',')[-1]
+      # problem: if edge data and node data have same named attributes
+      # either change the approach here, or make it illegal to have same named properties
+    
+      if content:
+        node_data[end_node].update(content)
+    
+    for node_id, content in self.node.items():
         node = self.path_name(node_id)
         print('path', self.path_name(node_id))
         level=node.count('.')
@@ -865,7 +873,7 @@ class TreeGui(TreeGuiTemplate):
   def pretty_graph_btn_click(self, **event_args):
     """This method is called when the button is clicked"""
     #G = anvil.server.call('graph2nx', nodes=self.node, edges=self.edge, node_data=self.node_data, edge_date=self.edge_data)
-    img = anvil.server.call('drawdag', nodes=self.node, edges=self.edge, node_data=self.node_data)
+    img = anvil.server.call('drawdag', nodes=self.node, edges=self.edge, node_data=self.node_data, edge_data=self.edge_data)
     self.pretty_graph.source=img
 
   def save_click(self, **event_args):
@@ -923,9 +931,13 @@ class TreeGui(TreeGuiTemplate):
       self.edge_dropdown.items = [(self.edge[edge_id]['name'], edge_id) for edge_id, content in self.edge.items()]
       self.redraw_graph()
       
-  def main_click(self, **event_args):
+  def front_page_click(self, **event_args):
     """This method is called when the link is clicked"""
     open_form('front')
+
+
+
+
 
 
 
