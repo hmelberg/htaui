@@ -185,22 +185,28 @@ class MarkovGui(MarkovGuiTemplate):
     # if both click and release in air w/o moving (close in time and space), then create a new node
     elif (self.down_node=='air') and (up_node=="air") and (moved<4) and (down_up_delta_time<200000):
       i=len(self.node)+1
-      node_id = 'node_' + str(i)
+      node_id = 'node ' + str(i)
       while node_id in self.node.keys():
-        node_id = 'node_' + str(i)
+        node_id = 'node ' + str(i)
         i=i+1
       self.node[node_id]={}  
       self.node[node_id]['x']=self.up_x
       self.node[node_id]['y']=self.up_y
-      self.node[node_id]['name']=node_id 
-      self.redraw_graph()
+#       name = TextBox(placeholder='Name')
+#       alert('Type name of node', buttons=[('OK', 'ok')], content=name)
+#       name=name.text
       
+      self.node[node_id]['name']=node_id
+#       self.redraw_graph()
+     
       items=[ (self.node[node_id]['name'], node_id) for node_id in self.node.keys()] # maybe possible to just append?
       self.node_dropdown.items=items
       self.object_name.placeholder=self.node[node_id]['name']
       self.node_dropdown.selected_value = node_id
       self.draw_circle(self.node[node_id]['x'], self.node[node_id]['y'], r=self.radius, fill_color=color_selected)
       self.down_node=node_id
+      self.object_name.focus()
+      self.redraw_graph()
     
     # select node - then select what to do with it
     elif (self.down_node!='air') and (self.up_node!='air') and (moved<4) and (self.down_node==self.up_node) and (down_up_delta_time<500000):
@@ -562,7 +568,7 @@ class MarkovGui(MarkovGuiTemplate):
     """
     if self.down_object=='edge':
       nid = self.edge_dropdown.selected_value
-      print(nid)
+#       print(nid)
       new_name = self.object_name.text
       self.edge[nid]['name'] = self.object_name.text
       self.object_name.text=''
@@ -582,7 +588,7 @@ class MarkovGui(MarkovGuiTemplate):
       items=[ (self.node[node_id]['name'], node_id) for node_id in self.node.keys()] # maybe possible to just append?
       self.node_dropdown.items=items
       self.node_dropdown.selected_value=nid
-
+      self.redraw_graph()
       
   def path_name(self, node_id):
     parent={}

@@ -5,7 +5,7 @@ container:
 components:
 - type: ColumnPanel
   properties: {role: null, tooltip: '', border: '', foreground: '', visible: true,
-    wrap_on: mobile, col_spacing: small, spacing_above: small, col_widths: '{"EBCHXR":11,"UDUFJE":35,"YHTGCP":20,"ZRHVRJ":40}',
+    wrap_on: mobile, col_spacing: small, spacing_above: small, col_widths: '{"EBCHXR":8,"UDUFJE":28,"YHTGCP":20,"ZRHVRJ":40,"XZRKVV":24,"GHQKEO":36}',
     spacing_below: small, background: ''}
   name: content_panel
   layout_properties: {slot: default}
@@ -18,17 +18,33 @@ components:
     layout_properties: {grid_position: 'LJCRIC,UDUFJE'}
     event_bindings: {mouse_move: graph_mouse_move, mouse_down: graph_mouse_down, mouse_up: graph_mouse_up}
   - type: Button
+    properties: {role: null, align: left, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: Name, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
+    name: button_4
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR CCNOPD,ZPAHLM'}
+  - type: TextBox
+    properties: {role: null, align: left, hide_text: false, tooltip: Enter new name to rename selected object,
+      placeholder: Name, border: '', enabled: true, foreground: '', visible: true,
+      text: '', font_size: null, font: '', spacing_above: small, type: text, spacing_below: small,
+      italic: false, background: '', bold: false, underline: false}
+    name: object_name
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR CCNOPD,DRFVSJ'}
+    data_bindings: []
+    event_bindings: {pressed_enter: object_name_pressed_enter}
+  - type: Button
     properties: {role: null, align: left, tooltip: Select a node, border: '', enabled: true,
       foreground: '', visible: true, text: Node, font_size: null, font: '', spacing_above: small,
       icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
       underline: false, icon: ''}
     name: button_3
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR NUMRJQ,UMHKPW'}
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR YRZTLK,QZANNU'}
     event_bindings: {}
   - type: DropDown
     properties: {}
     name: node_dropdown
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR NUMRJQ,VTGLOH'}
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR YRZTLK,DVCRJV'}
     data_bindings: []
     event_bindings: {change: node_dropdown_change}
   - type: Button
@@ -60,22 +76,6 @@ components:
     name: edge_dropdown
     layout_properties: {grid_position: 'LJCRIC,EBCHXR NVUFWT,GHQKEO'}
     event_bindings: {change: edge_dropdown_change}
-  - type: Button
-    properties: {role: null, align: left, tooltip: '', border: '', enabled: true,
-      foreground: '', visible: true, text: Rename, font_size: null, font: '', spacing_above: small,
-      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
-      underline: false, icon: ''}
-    name: button_4
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR OZMHJK,YZPPYG'}
-  - type: TextBox
-    properties: {role: null, align: left, hide_text: false, tooltip: Enter new name to rename selected object,
-      placeholder: Name, border: '', enabled: true, foreground: '', visible: true,
-      text: '', font_size: null, font: '', spacing_above: small, type: text, spacing_below: small,
-      italic: false, background: '', bold: false, underline: false}
-    name: object_name
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR OZMHJK,RPYQOG'}
-    data_bindings: []
-    event_bindings: {pressed_enter: object_name_pressed_enter}
   - type: Button
     properties: {role: null, align: left, tooltip: '', border: '', enabled: true,
       foreground: '', visible: true, text: Attributes, font_size: null, font: '',
