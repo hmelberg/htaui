@@ -1,7 +1,7 @@
 components:
 - type: ColumnPanel
   properties: {role: null, tooltip: '', border: '', foreground: '', visible: true,
-    wrap_on: mobile, col_spacing: small, spacing_above: small, col_widths: '{"EBCHXR":9,"UDUFJE":28,"ZRHVRJ":40}',
+    wrap_on: mobile, col_spacing: small, spacing_above: small, col_widths: '{"EBCHXR":9,"UDUFJE":28,"QEIISE":30}',
     spacing_below: small, background: ''}
   name: content_panel
   layout_properties: {slot: default}
@@ -97,6 +97,14 @@ components:
     name: node_attribute_value
     layout_properties: {grid_position: 'LJCRIC,EBCHXR NBRARF,MJCDQX'}
     event_bindings: {pressed_enter: node_attribute_value_pressed_enter}
+  - type: TextBox
+    properties: {role: null, align: left, hide_text: false, tooltip: '', placeholder: Name,
+      border: '', enabled: true, foreground: '', visible: true, text: '', font_size: null,
+      font: '', spacing_above: small, type: text, spacing_below: small, italic: false,
+      background: '', bold: false, underline: false}
+    name: text_box_2
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR DISUBR,LOXVYY'}
+    event_bindings: {}
   - type: DropDown
     properties:
       role: null
@@ -105,7 +113,7 @@ components:
       border: ''
       enabled: true
       foreground: ''
-      items: []
+      items: ['']
       visible: true
       font_size: null
       font: ''
@@ -115,23 +123,42 @@ components:
       background: ''
       bold: false
       underline: false
-    name: distribution
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR NBRARF,PRVXLB', row: EMKYSQ,
+    name: distribution_drop_down
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR DISUBR,HDXBKO', row: EMKYSQ,
       width_xs: 12, col_xs: 0}
-  - type: Button
-    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
-      foreground: '', visible: true, text: Distribution, font_size: null, font: '',
-      spacing_above: small, icon_align: left, spacing_below: small, italic: false,
-      background: '', bold: false, underline: false, icon: ''}
-    name: distribution2
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR OJBZQF,IYWLUX'}
+    event_bindings: {change: distribution_drop_down_change}
+  - type: Label
+    properties: {role: null, align: left, tooltip: '', border: '', foreground: '',
+      visible: true, text: '', font_size: null, font: '', spacing_above: small, icon_align: left,
+      spacing_below: small, italic: false, background: '', bold: false, underline: false,
+      icon: ''}
+    name: parameter1_label
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR GCNGWQ,IVGZUJ'}
     event_bindings: {}
-  - type: GridPanel
-    properties: {}
-    name: attr_grid
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR RECBLZ,ZRHVRJ'}
-    components: []
+  - type: TextBox
+    properties: {role: null, align: left, hide_text: false, tooltip: Type number for parameter,
+      placeholder: '', border: '', enabled: true, foreground: '', visible: false,
+      text: '', font_size: null, font: '', spacing_above: small, type: text, spacing_below: small,
+      italic: false, background: '', bold: false, underline: false}
+    name: parameter1
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR GCNGWQ,PFDSWV'}
     event_bindings: {}
+  - type: Label
+    properties: {role: null, align: left, tooltip: '', border: '', foreground: '',
+      visible: true, text: '', font_size: null, font: '', spacing_above: small, icon_align: left,
+      spacing_below: small, italic: false, background: '', bold: false, underline: false,
+      icon: ''}
+    name: parameter2_label
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR OJBZQF,AUFZXY'}
+    event_bindings: {}
+  - type: TextBox
+    properties: {role: null, align: left, hide_text: false, tooltip: Type number for parameter,
+      placeholder: '', border: '', enabled: true, foreground: '', visible: false,
+      text: '', font_size: null, font: '', spacing_above: small, type: text, spacing_below: small,
+      italic: false, background: '', bold: false, underline: false}
+    name: parameter2
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR OJBZQF,QEIISE'}
+    event_bindings: {pressed_enter: parameters_pressed_enter}
   - type: Image
     properties: {height: 346}
     name: pretty_graph

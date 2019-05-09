@@ -24,6 +24,41 @@ color_unfocus = '#000000' # black text
 color_focus = '#00BFFF' # blue 
 color_text = '#000000' # black 
 
+distributions=[('Distribution', 'Parameters()'),
+  ('beta', 'beta(a, b)'),
+  ('gamma', 'gamma(shape, scale'),
+  ('normal', 'normal(loc, scale)'),
+  ('triangular', 'triangular(left, mode, right)'),
+  ('uniform', 'uniform(low, high)'),
+               
+ ('binomial', 'binomial(n, p)'),
+ ('chisquare', 'chisquare(df)'),
+ ('choice', 'choice(a, replace=True, p=None)'),
+ ('dirichlet', 'dirichlet(alpha)'),
+ ('exponential', 'exponential(scale)'),
+ ('f', 'f(dfnum, dfden)'),
+ ('geometric', 'geometric(p)'),
+ ('gumbel', 'gumbel(loc, scale)'),
+ ('hypergeometric', 'hypergeometric(ngood, nbad, nsample)'),
+ ('laplace', 'laplace(loc, scale)'),
+ ('logistic', 'logistic(loc, scale)'),
+ ('lognormal', 'lognormal(mean, sigma)'),
+ ('logseries', 'logseries(p)'),
+ ('multinomial', 'multinomial(n, pvals)'),
+ ('pareto', 'pareto(a)'),
+ ('poisson', 'poisson(lam)'),
+ ('power', 'power(a)'),
+ ('rand', 'rand(d0, d1, ..., dn)'),
+ ('randint', "randint(low, high)"),
+ ('randn', 'randn(d0, d1, ..., dn)'),
+ ('random', 'random_sample()'),
+ ('ranf', 'random_sample()'),
+ ('rayleigh', 'rayleigh(scale)'),
+ ('sample', 'random_sample()'),
+ ('vonmises', 'vonmises(mu, kappa)'),
+ ('wald', 'wald(mean, scale)'),
+ ('weibull', 'weibull(a)'),
+ ('zipf', 'zipf(a)')]
 
 class TreeGui(TreeGuiTemplate):
   def __init__(self, **properties):
@@ -80,7 +115,8 @@ class TreeGui(TreeGuiTemplate):
     self.node['root']['color'] = 'root'
     self.node['root']['shape'] = 'square'
 
-
+    self.distribution_drop_down.items = distributions
+    
     self.node_shapes = ['square', 'circle', 'triangle']
     
 #     # alternative approch, maybe better
@@ -934,6 +970,31 @@ class TreeGui(TreeGuiTemplate):
   def front_page_click(self, **event_args):
     """This method is called when the link is clicked"""
     open_form('front')
+
+  def distribution_drop_down_change(self, **event_args):
+    parameters = self.distribution_drop_down.selected_value.split('(')[1].strip(')')
+    parameters=parameters.split(',')
+    self.parameter1.placeholder = parameters[0]
+    self.parameter1.visible=True
+
+    if len(parameters)>1:
+      self.parameter2.placeholder = parameters[1]
+      self.parameter2.visible=True
+
+    
+    #self.distribution_drop_down.selected_value.split('(')[1].strip(')')
+    #self.parameters.visible=True
+    #self.distribution_doc.text=distribution[self.distribution_drop_down.selected_value]['doc']
+    pass
+
+
+
+
+
+
+
+
+
 
 
 
