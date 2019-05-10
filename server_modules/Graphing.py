@@ -32,6 +32,7 @@ import anvil.media
 import numpy as np
 import matplotlib.pyplot as plt
 from graphviz import Digraph
+import graphviz as gv
 #from graphviz import draw_graph
 from io import BytesIO
 import io
@@ -114,7 +115,37 @@ def drawdag(nodes=None, edges=None, node_data=None,
   
 
   return anvil.BlobMedia("image/png", data.read(), name="image.png")
- 
+
+
+@anvil.server.callable
+def get_coordinates(edges=None, orientation='horizontal'):
+
+
+# https://llimllib.github.io/pymag-trees/
+
+  dot = Digraph(format='png')
+  #for node in nodes.keys():
+  #  dot.node(node, nodes[node]['name'])
+  if orientation=='horizontal':
+    dot.attr(rankdir='LR')
+  #dot.attr(splines="ortho")
+  for edge, content in edges.items():
+    start_node, end_node = edge.split(',')
+    start_node_name, end_node_name = content['name'].split(' to ')
+    dot.edge(start_node, end_node)
+    dot.node(start_node, start_node_name)
+    dot.node(end_node, end_node_name)
+
+    dot.render()
+    
+  G = nx.from_pydot(dot)
+  pos = nx.graphviz_layout(G)
+  print(G)
+  #n_france = gv.findnode(dot, "node 1")
+  #pos = gv.getv(n_france, "pos")
+  #print('pos', pos)
+
+  return pos
   
 # f = Digraph('finite_state_machine', filename='fsm.gv')
 # f.attr(rankdir='LR', size='8,5')

@@ -872,7 +872,9 @@ class TreeGui(TreeGuiTemplate):
     self.edge_dropdown.items=edge_items
     
     self.redraw_graph()
-
+    anvil.server.call('get_coordinates', edge)
+    
+    
   def graph_show(self, **event_args):
     """This method is called when the Canvas is shown on the screen"""
     self.redraw_graph()
