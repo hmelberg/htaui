@@ -84,23 +84,11 @@ def draw_graph(G=None):
 def drawdag(nodes=None, edges=None, node_data=None, 
             edge_data=None, graph_data=None, orientation='horizontal',
            label='p'):
-#   pos = nx.nx_agraph.graphviz_layout(G)
-#   nx.draw(G, pos=pos)
-#   write_dot(G, 'file.dot')  
 
-#   dot = Digraph(comment='The Round Table', format='png')
-#   dot.node('A', 'King Arthur')
-#   dot.node('B', 'Sir Bedevere the Wise')
-#   dot.node('L', 'Sir Lancelot the Brave')
-#   dot.edges(['AB', 'AL'])
-#   dot.edge('B', 'L', constraint='false')
-#   data = BytesIO()
-#   data.write(dot.pipe())
-#   data.seek(0) 
 
 # https://llimllib.github.io/pymag-trees/
 
-  dot = Digraph(comment='The Round Table', format='png')
+  dot = Digraph(format='png')
   #for node in nodes.keys():
   #  dot.node(node, nodes[node]['name'])
   if orientation=='horizontal':
@@ -124,8 +112,10 @@ def drawdag(nodes=None, edges=None, node_data=None,
   data.write(dot.pipe())
   data.seek(0)
   
- 
 
+  return anvil.BlobMedia("image/png", data.read(), name="image.png")
+ 
+  
 # f = Digraph('finite_state_machine', filename='fsm.gv')
 # f.attr(rankdir='LR', size='8,5')
 
@@ -152,7 +142,4 @@ def drawdag(nodes=None, edges=None, node_data=None,
 # f.edge('LR_8', 'LR_5', label='S(a)')
 
 # f.view()
-
-  return anvil.BlobMedia("image/png", data.read(), name="image.png")
- 
 

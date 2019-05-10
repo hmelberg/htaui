@@ -816,8 +816,8 @@ class TreeGui(TreeGuiTemplate):
     return model
 
   def string2graph_click(self, **event_args):
-    x=40
-    y=40
+    x=50
+    y=50
     
     text=self.model_text.text
     nodes_from_str, data_from_str = anvil.server.call("_str2model", text)
@@ -839,7 +839,7 @@ class TreeGui(TreeGuiTemplate):
       node[node_id]['name'] = name
       node[node_id]['x']= x*(indent+1)
       node[node_id]['y']= y
-      y=y+40
+      y=y+60
       print('node', node_id, name)
     
       
