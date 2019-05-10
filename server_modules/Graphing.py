@@ -80,6 +80,32 @@ def draw_graph(G=None):
   
   return anvil.mpl_util.plot_image()
 
+@anvil.server.callable
+def to_nx(nodes=None, edges=None, node_data=None, 
+            edge_data=None, graph_data=None, orientation='horizontal',
+           label='p'):
+
+
+  nx_graph=nx.Graph()
+
+  for edge, content in edges.items():
+    start_node, end_node = edge.split(',')
+    start_node_name, end_node_name = content['name'].split(' to ')
+    nx_graph.add_edge(start_node, end_node)
+#     if edge_data:
+#       if edge in edge_data:
+#         if label in edge_data[edge]:
+#           label_text=edge_data[edge][label]
+  return nx_graph
+
+#   root
+#     umbrella
+#         rain
+#         sun
+#     no umbrella
+#         rain
+#         sun
+
 
 @anvil.server.callable
 def drawdag(nodes=None, edges=None, node_data=None, 
@@ -117,6 +143,8 @@ def drawdag(nodes=None, edges=None, node_data=None,
   return anvil.BlobMedia("image/png", data.read(), name="image.png")
 
 
+
+
 @anvil.server.callable
 def get_coordinates(edges=None, orientation='horizontal'):
 
@@ -138,7 +166,7 @@ def get_coordinates(edges=None, orientation='horizontal'):
 
     dot.render()
     
-  G = nx.from_pydot(dot)
+  G = nx.Graph(dot)
   pos = nx.graphviz_layout(G)
   print(G)
   #n_france = gv.findnode(dot, "node 1")
