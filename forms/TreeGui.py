@@ -972,6 +972,9 @@ class TreeGui(TreeGuiTemplate):
     open_form('front')
 
   def distribution_drop_down_change(self, **event_args):
+    self.parameter2.visible=False
+    self.parameter3.visible=False
+    
     parameters = self.distribution_drop_down.selected_value.split('(')[1].strip(')')
     parameters=parameters.split(',')
     self.parameter1.placeholder = parameters[0]
@@ -992,14 +995,14 @@ class TreeGui(TreeGuiTemplate):
 
   def parameter1_pressed_enter(self, **event_args):
     """This method is called when the user presses Enter in this text box"""
-    if (self.parameter2.visible == True) and (self.parameter2.text==None):
+    if (self.parameter2.visible == True) and (self.parameter2.text==""):
       self.parameter2.focus
     else:
       self.create_attribute()
       
   def parameter2_pressed_enter(self, **event_args):
     """This method is called when the user presses Enter in this text box"""
-    if (self.parameter3.visible == True) and (self.parameter3.text==None):
+    if (self.parameter3.visible == True) and (self.parameter3.text==""):
       self.parameter3.focus
     else:
       self.create_attribute()
@@ -1008,30 +1011,31 @@ class TreeGui(TreeGuiTemplate):
     """This method is called when the user presses Enter in this text box"""
     self.create_attribute()
       
-  def create_attribute(self, ):
-    distribution_text = self.distribution_drop_down.selected_value.split('(')[1].strip(')')
-    parameters = self.parameter1.text
+  def create_attribute(self):
+    distribution_text = self.distribution_drop_down.selected_value.split('(')[0].strip(')')
+    parameters_text = self.parameter1.text
     self.parameter1.visible=False
-    self.parameter1.text=None
-
-      
-    if self.parameter2.visible:
-      parameters + ',' + self.parameter2.text
+    self.parameter1.text=""
+     
+    if self.parameter2.visible == True:
+      parameters_text = parameters_text + ',' + self.parameter2.text
       self.parameter2.visible=False
-      self.parameter2.text=None
+      self.parameter2.text=""
 
-    if self.parameter3.visible:
-      parameters + ',' + self.parameter3.text
+    if self.parameter3.visible == True:
+      parameters_text = parameters_text + ',' + self.parameter3.text
       self.parameter3.visible=False
-      self.parameter3.text=None
+      self.parameter3.text=""
 
-    full_text=distribution_text + '(' + parameters + ')'
-    self.distribution_drop_down.selected_value = "Distribution"
+    full_text=distribution_text + '(' + parameters_text + ')'
+    print(full_text)
+    self.distribution_drop_down.selected_value = "Parameters()"
+    self.make_attrs_gui()
     
     if self.down_object=='node':
-      self.node_data[self.down_node][self.node_attribute_name2.text]= full_text
+      self.node_data[self.down_node][self.node_attribute_name.text]= full_text
     elif self.down_object=='edge':
-      self.edge_data[self.down_edge][self.node_attribute_name2.text]= full_text    
+      self.edge_data[self.down_edge][self.node_attribute_name.text]= full_text    
       
       
 
