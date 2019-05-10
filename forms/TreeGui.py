@@ -980,12 +980,61 @@ class TreeGui(TreeGuiTemplate):
     if len(parameters)>1:
       self.parameter2.placeholder = parameters[1]
       self.parameter2.visible=True
+    if len(parameters)>2:
+      self.parameter3.placeholder = parameters[2]
+      self.parameter3.visible=True
 
     
     #self.distribution_drop_down.selected_value.split('(')[1].strip(')')
     #self.parameters.visible=True
     #self.distribution_doc.text=distribution[self.distribution_drop_down.selected_value]['doc']
     pass
+
+  def parameter1_pressed_enter(self, **event_args):
+    """This method is called when the user presses Enter in this text box"""
+    if (self.parameter2.visible == True) and (self.parameter2.text==None):
+      self.parameter2.focus
+    else:
+      self.create_attribute()
+      
+  def parameter2_pressed_enter(self, **event_args):
+    """This method is called when the user presses Enter in this text box"""
+    if (self.parameter3.visible == True) and (self.parameter3.text==None):
+      self.parameter3.focus
+    else:
+      self.create_attribute()
+      
+  def parameter3_pressed_enter(self, **event_args):
+    """This method is called when the user presses Enter in this text box"""
+    self.create_attribute()
+      
+  def create_attribute(self, ):
+    distribution_text = self.distribution_drop_down.selected_value.split('(')[1].strip(')')
+    parameters = self.parameter1.text
+    self.parameter1.visible=False
+    self.parameter1.text=None
+
+      
+    if self.parameter2.visible:
+      parameters + ',' + self.parameter2.text
+      self.parameter2.visible=False
+      self.parameter2.text=None
+
+    if self.parameter3.visible:
+      parameters + ',' + self.parameter3.text
+      self.parameter3.visible=False
+      self.parameter3.text=None
+
+    full_text=distribution_text + '(' + parameters + ')'
+    self.distribution_drop_down.selected_value = "Distribution"
+    
+    if self.down_object=='node':
+      self.node_data[self.down_node][self.node_attribute_name2.text]= full_text
+    elif self.down_object=='edge':
+      self.edge_data[self.down_edge][self.node_attribute_name2.text]= full_text    
+      
+      
+
 
 
 

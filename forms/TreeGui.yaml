@@ -1,7 +1,7 @@
 components:
 - type: ColumnPanel
   properties: {role: null, tooltip: '', border: '', foreground: '', visible: true,
-    wrap_on: mobile, col_spacing: small, spacing_above: small, col_widths: '{"EBCHXR":9,"UDUFJE":28,"QEIISE":30}',
+    wrap_on: mobile, col_spacing: small, spacing_above: small, col_widths: '{"EBCHXR":9,"UDUFJE":28,"QEIISE":26,"AUFZXY":17,"IVGZUJ":25,"PFDSWV":35}',
     spacing_below: small, background: ''}
   name: content_panel
   layout_properties: {slot: default}
@@ -142,7 +142,7 @@ components:
       italic: false, background: '', bold: false, underline: false}
     name: parameter1
     layout_properties: {grid_position: 'LJCRIC,EBCHXR GCNGWQ,PFDSWV'}
-    event_bindings: {}
+    event_bindings: {pressed_enter: parameter1_pressed_enter}
   - type: Label
     properties: {role: null, align: left, tooltip: '', border: '', foreground: '',
       visible: true, text: '', font_size: null, font: '', spacing_above: small, icon_align: left,
@@ -157,8 +157,15 @@ components:
       text: '', font_size: null, font: '', spacing_above: small, type: text, spacing_below: small,
       italic: false, background: '', bold: false, underline: false}
     name: parameter2
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR OJBZQF,QEIISE'}
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR OJBZQF,QEIISE AEMHFV,CGRZCF'}
     event_bindings: {pressed_enter: parameters_pressed_enter}
+  - type: TextBox
+    properties: {role: null, align: left, hide_text: false, tooltip: '', placeholder: '',
+      border: '', enabled: true, foreground: '', visible: false, text: '', font_size: null,
+      font: '', spacing_above: small, type: text, spacing_below: small, italic: false,
+      background: '', bold: false, underline: false}
+    name: parameter3
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR OJBZQF,QEIISE SGNDTO,OVEOHS'}
   - type: Image
     properties: {height: 346}
     name: pretty_graph
