@@ -580,7 +580,7 @@ class TreeGui(TreeGuiTemplate):
       self.draw_edge(edge)
     
     for node in self.node.keys():
-      self.draw_node(node)
+      self.draw_node(node, fill_color=color_node)
 
   
   def graph_mouse_move(self, x, y, **event_args):
