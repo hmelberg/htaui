@@ -166,6 +166,20 @@ components:
       background: '', bold: false, underline: false}
     name: parameter3
     layout_properties: {grid_position: 'LJCRIC,EBCHXR OJBZQF,QEIISE SGNDTO,OVEOHS'}
+  - type: DataGrid
+    properties:
+      columns:
+      - {id: ULMDES, title: Column 1, data_key: column_1}
+      - {id: FDBDXP, title: Column 2, data_key: column_2}
+      - {id: HKCAMM, title: Column 3, data_key: column_3}
+    name: attr_grid
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR GYFEAZ,GMMGKB'}
+    components:
+    - type: RepeatingPanel
+      properties: {spacing_above: none, spacing_below: none, item_template: RowTemplate1}
+      name: repeating_panel_1
+      layout_properties: {}
+    event_bindings: {}
   - type: Image
     properties: {height: 346}
     name: pretty_graph
