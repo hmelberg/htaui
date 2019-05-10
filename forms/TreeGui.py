@@ -401,8 +401,8 @@ class TreeGui(TreeGuiTemplate):
       self.make_attrs_gui()
       self.object_name.placeholder=self.node[self.down_node]['name']
       x, y = self.xy(self.down_node)
-      self.redraw_graph()
-      self.draw_circle(x, y, fill_color =color_selected )
+      #self.redraw_graph()
+      self.draw_node(self.down_node, fill_color =color_selected )
       print('selected', x, y,self.down_node)
     
     # long click on same node is delete (ask for confirmation?)
@@ -710,6 +710,7 @@ class TreeGui(TreeGuiTemplate):
       items=[ (self.edge[edge_id]['name'], edge_id) for edge_id in self.edge.keys()] # maybe possible to just append?
       self.edge_dropdown.items=items
       self.edge_dropdown.selected_value=nid
+
       
     else:
       self.down_object=='node'
@@ -721,6 +722,7 @@ class TreeGui(TreeGuiTemplate):
       items=[ (self.node[node_id]['name'], node_id) for node_id in self.node.keys()] # maybe possible to just append?
       self.node_dropdown.items=items
       self.node_dropdown.selected_value=nid
+      self.redraw_graph() # better to just redraw node here
 
 
   
@@ -814,7 +816,7 @@ class TreeGui(TreeGuiTemplate):
     return model
 
   def string2graph_click(self, **event_args):
-    text=self.text.text
+    text=self.model_text.text
     nodes_from_str, data_from_str = anvil.server.call("_str2model", text)
     print(nodes_from_str)
     print(data_from_str)
