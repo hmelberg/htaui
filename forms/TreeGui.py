@@ -250,7 +250,7 @@ class TreeGui(TreeGuiTemplate):
       self.edge_dropdown.selected_value=self.down_edge
       self.redraw_graph()
       self.draw_edge(self.down_edge, fill_color=color_selected)
-       
+      print('edge', self.down_edge)
     # create new node and edge
     # double click on same node
     elif (self.down_node==self.down_node_previous) and (self.down_node!='air') and (self.down_down_delta_time<200000):
