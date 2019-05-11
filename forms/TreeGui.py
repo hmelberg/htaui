@@ -146,19 +146,20 @@ class TreeGui(TreeGuiTemplate):
   def xy(self, node):
     return (self.node[node]['x'], self.node[node]['y'])
   
-  def x(self, node):
+  def xpos(self, node):
+    #print('node', node)
     return self.node[node]['x']
   
-  def y(self, node):
+  def ypos(self, node):
     return self.node[node]['y'] 
   
   def edge_xyxy(self, edge):
-    xyxy = (self.x(edge[0]), self.y(edge[0]),self.x(edge[1]), self.y(edge[1]))
+    xyxy = (self.xpos(edge[0]), self.ypos(edge[0]),self.xpos(edge[1]), self.ypos(edge[1]))
     
   def node_under_mouse(self,x,y):
     answer='air'
     if self.node:
-      distance= [((x - self.x(node))**2) + ((y-self.y(node))**2) for node in self.node.keys()]
+      distance= [((x - self.xpos(node))**2) + ((y-self.ypos(node))**2) for node in self.node.keys()]
       
       if min(distance)<self.radius*self.radius:
           closest =  distance.index(min(distance))
@@ -258,6 +259,7 @@ class TreeGui(TreeGuiTemplate):
       
       parent=defaultdict()
       children=defaultdict()
+      
       for node in self.edge.keys():
         start_node, end_node = node.split(',')
         if start_node in children:
@@ -269,8 +271,8 @@ class TreeGui(TreeGuiTemplate):
       
       end_nodes = [node for node in self.nodes if node not in parent.values()]
       
-      current_y=self.y(self.down_node)
-      current_x=self.x(self.down_node)
+      current_y=self.ypos(self.down_node)
+      current_x=self.xpos(self.down_node)
       
       # new node comes last, after all the decendants
       # no existing children - just extend
@@ -278,46 +280,31 @@ class TreeGui(TreeGuiTemplate):
         new_node_y=current_y 
         new_node_x=current_x + horizontal
       # have children, put new node at bottom of decendant list
-      else:        
-        #new_node_y=current_y + ((len(children[self.down_node])-1)*vertical*0.5) + vertical
-        #better? add 70 the the last position of your children
-        #(yes, still not perfect .. .far from it)
-        #all_end nodes        
+      else:               
         paths = [self.node[node]['path'] for node in self.node.keys()]
         current_path = self.node[self.down_node]['path']
         relevant = [path for path in paths if path.startswith(current_path)]
-        relevant_y = [self.y(path.split('.')[-1]) for path in relevant]
+        relevant_y = [self.ypos(path.split('.')[-1]) for path in relevant]
         max_y = max(relevant_y)
         #max_y_node = relevant[idx].split('.')[-1]
         
         kids = children[self.down_node]
-        kids_y = [self.y(node) for node in kids]
+        kids_y = [self.ypos(node) for node in kids]
         max_y_kids=max(kids_y)
         new_node_y = max_y + vertical
-        new_node_x=current_x + horizontal
+        new_node_x = current_x + horizontal
         delta = (new_node_y - max_y_kids)
         
       # all nodes on or below NEW node shift one full distance down
         for node in self.nodes:
           if self.node[node]['y']>=new_node_y:
             self.node[node]['y']=self.node[node]['y']+vertical
-      
-      
-#         # all nodes below NEW node and right or equal to selected node full distance down
-#         for node in self.nodes:
-#           if (self.node[node]['x']>=current_x) and (self.node[node]['y']>=new_node_y):
-#             self.node[node]['y']=self.node[node]['y']+vertical
-        
-#         # all nodes below and left of selected node will shift half distance
-#         if self.down_node in children:
-#           for node in self.nodes:
-#             if (self.node[node]['x']<current_x) and (self.node[node]['y']>=current_y):
-#               self.node[node]['y']=self.node[node]['y']+(0.5*vertical)
+  
           
         # parent node itself shifts half delta down, unless it has no children
         if self.down_node in children:
           self.node[self.down_node]['y'] = self.node[self.down_node]['y'] + (0.5*delta)
-#       
+      
         #also shift all parents (above only?) by half delta
         x=1
         node=self.down_node
@@ -332,30 +319,11 @@ class TreeGui(TreeGuiTemplate):
               
           else:
             x=False
+             
         
-         #alterantive approach: 
-          #shift all endnodes below by one
-          # shift all nodes with children by half
-#            # all nodes on or below NEW node shift one full distance down
-#         for node in self.nodes:
-#           if (self.node[node]['y']>=new_node_y) and (node in end_nodes):
-#             self.node[node]['y']=self.node[node]['y']+vertical
-#           elif node in children:
-#             self.node[node]['y']=self.node[node]['y']+ 0.5*vertical
-            
-          
-        
-        
-      current_y=self.y(self.down_node)
-      current_x=self.y(self.down_node)
+      current_y=self.ypos(self.down_node)
+      current_x=self.ypos(self.down_node)
 
-      
-#       for node in self.nodes:
-#         if (self.node[node]['y']>current_y) and (self.node[node['x']>current_x]):
-#           self.node[node]['y'] = self.node[node]['y'] +20
-#         #elif self.node[node]['y']<self.y(self.down_node):
-#         elif (self.node[node]['y']<current_y) and (self.node[node['x']>current_x]):
-#           self.node[node]['y'] = self.node[node]['y'] -20
       
       i=len(self.node)+1
       parent_path = self.node[self.down_node]['path']
@@ -403,22 +371,26 @@ class TreeGui(TreeGuiTemplate):
       x, y = self.xy(self.down_node)
       self.redraw_graph()
       self.draw_node(self.down_node, fill_color =color_selected )
-      print('selected', x, y,self.down_node)
+      nnode=self.down_node
+      print('selected', x, y,self.down_node,
+            'path',self.node[nnode]['path'],
+           'x',self.node[nnode]['x'] ,
+           'y',self.node[nnode]['y'] )
     
     # long click on same node is delete (ask for confirmation?)
     elif (self.down_node!='air') and (self.up_node==self.down_node) and (moved<6) and (down_up_delta_time>500000):
-      print('delete')
+      #print('delete')
       self.delete_node_click()
       
     # long click on same edge is delete (ask for confirmation?)
     elif (self.down_edge!='air') and (moved<6) and (down_up_delta_time>500000):
-      print('delete')
+      #print('delete')
       self.delete_edge_click()
       
     # create self reference
     # click on node, move 
     elif (self.down_node!='air') and (moved>10) and (self.down_node==self.up_node):
-      print('self reference', x, y,self.down_node)
+      #print('self reference', x, y,self.down_node)
       self.draw_self_reference(self.down_node)
       edge_id=self.down_node+','+self.down_node
       self.edge[edge_id]={}
@@ -584,6 +556,7 @@ class TreeGui(TreeGuiTemplate):
 
   
   def graph_mouse_move(self, x, y, **event_args):
+    pass
     node = self.node_under_mouse(x, y)
     if node=='air':
       self.tooltip=None
@@ -702,7 +675,7 @@ class TreeGui(TreeGuiTemplate):
     """
     if self.down_object=='edge':
       nid = self.edge_dropdown.selected_value
-      print(nid)
+      #print(nid)
       new_name = self.object_name.text
       self.edge[nid]['name'] = self.object_name.text
       self.object_name.text=''
@@ -793,13 +766,13 @@ class TreeGui(TreeGuiTemplate):
     
     for node_id, content in self.node.items():
         node = self.path_name(node_id)
-        print('path', self.path_name(node_id))
+        #print('path', self.path_name(node_id))
         level=node.count('.')
         if '.' in node:
             last_name = node.split('.')[-1]
         else:
             last_name=node
-        print(last_name)    
+        #print(last_name)    
         rows.append(indent*level*space+last_name)
         
         if node_data[node_id]:
@@ -823,8 +796,8 @@ class TreeGui(TreeGuiTemplate):
     
     text=self.model_text.text
     nodes_from_str, data_from_str = anvil.server.call("_str2model", text)
-    print(nodes_from_str)
-    print(data_from_str)
+    #print(nodes_from_str)
+    #print(data_from_str)
 
     edge=defaultdict(dict)
     node=defaultdict(dict)
@@ -837,13 +810,14 @@ class TreeGui(TreeGuiTemplate):
       else:
         indent=0
         name=node_id
+     
       node[node_id]={}
       node[node_id]['name'] = name
       node[node_id]['x']= x+dx*indent
       node[node_id]['y']= y
       node[node_id]['path']=node_id
       y=y+dy
-      print('node', node_id, name)
+      #print('node', node_id, name)
     
       
       names = node_id.split('.')
@@ -1047,7 +1021,7 @@ class TreeGui(TreeGuiTemplate):
       self.parameter3.text=""
 
     full_text=distribution_text + '(' + parameters_text + ')'
-    print(full_text)
+    #print(full_text)
     self.distribution_drop_down.selected_value = "Parameters()"
     self.make_attrs_gui()
     
@@ -1077,12 +1051,13 @@ class TreeGui(TreeGuiTemplate):
       dy=dy+80
       indent=node.count('.')
       self.node[node]['x']=40+indent*80
+      self.node[node]['path']=node
     children_nodes = end_nodes
-    print('cnodes',children_nodes)
+    #print('cnodes',children_nodes)
     
     while True:
       parents=['.'.join(self.node[node]['path'].split('.')[:-1]) for node in children_nodes]
-      print('parents', parents)
+      #print('parents', parents)
       for node in parents:
         ys = [self.node[child]['y'] for child in children[node]]
         maxy = max(ys)
@@ -1094,52 +1069,15 @@ class TreeGui(TreeGuiTemplate):
          
         self.node[node]['y']=parent_y
         self.node[node]['x']=40+node.count('.')*80
+        self.node[node]['path']=node
       # throw out if you have reached root
       children_nodes=[node for node in parents if '.' in node]
-      print(children_nodes)
+      #print(children_nodes)
       if len(children_nodes)==0:
         break
   
       
-#   def node_positions(self):
-#     parent=defaultdict()
-#     children=defaultdict()
-    
-#     for node in self.edge.keys():
-#       start_node, end_node = node.split(',')
-#       if start_node in children:
-#         children[start_node].append(end_node)
-#       else:
-#         children[start_node]=[end_node]
-#       if start_node!=end_node:
-#         parent[end_node]= start_node
-        
-#     end_nodes = [node for node in self.nodes if node not in parent.values()]
-#     for node in end_nodes:
-#       dy=0
-#       self.node['y']=40+dy
-#       dy=dy+80
-#       indent=node.count('.')
-#       self.node[node]['x']=40+indent*80
-#     children_nodes = end_nodes
-    
-#     while True:
-#       parents=[node.split('.')[0] for node in children_nodes]
-#       for node in parents:
-#         ys = [self.node[child]['y'] for child in children[node]]
-#         maxy = max(ys)
-#         miny = min(ys)
-#         if len(ys)==1:
-#           parent_y = ys[0]
-#         else:
-#           parent_y = int((maxy-miny)/2)
-         
-#         self.node[node]['y']=parent_y
-#         self.node[node]['x']=40+node.count('.')*80
-#       # throw out if you have reached root
-#       children_nodes=[node for node in parents if '.' in node]
-#       if len(children)==0:
-#         break
+
         
       
           
@@ -1240,7 +1178,7 @@ def __str2model(model, tabs=None):
             subtree = [node for node in all_nodes if node.startswith(row)]
             renamed = [node.replace('subtree', path) for node in subtree]
             all_nodes.extend(renamed)
-            print('hei')
+            #print('hei')
             previous_indent=indent
         else:
             if indent==0:
