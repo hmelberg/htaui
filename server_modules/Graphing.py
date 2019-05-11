@@ -22,6 +22,7 @@ import anvil.server
 
 #import statsmodels.api as sm
 import networkx as nx
+
 import matplotlib.pyplot as plt
 import anvil.mpl_util
 
@@ -147,28 +148,14 @@ def drawdag(nodes=None, edges=None, node_data=None,
 
 @anvil.server.callable
 def get_coordinates(edges=None, orientation='horizontal'):
+  G = nx.Graph()
 
-
-# https://llimllib.github.io/pymag-trees/
-
-  dot = Digraph(format='png')
-  #for node in nodes.keys():
-  #  dot.node(node, nodes[node]['name'])
-  if orientation=='horizontal':
-    dot.attr(rankdir='LR')
-  #dot.attr(splines="ortho")
   for edge, content in edges.items():
     start_node, end_node = edge.split(',')
-    start_node_name, end_node_name = content['name'].split(' to ')
-    dot.edge(start_node, end_node)
-    dot.node(start_node, start_node_name)
-    dot.node(end_node, end_node_name)
-
-    dot.render()
-    
-  G = nx.Graph(dot)
-  pos = nx.graphviz_layout(G)
-  print(G)
+    G.add_edge(start_node, end_node)
+  #pos = graphviz_layout(G)
+  pos = nx.spring_layout(G)
+  print(pos)
   #n_france = gv.findnode(dot, "node 1")
   #pos = gv.getv(n_france, "pos")
   #print('pos', pos)
