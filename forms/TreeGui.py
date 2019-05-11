@@ -359,7 +359,7 @@ class TreeGui(TreeGuiTemplate):
       self.node_dropdown.items=items
       self.object_name.placeholder=self.node[node_id]['name']
       self.node_dropdown.selected_value = node_id
-      self.draw_circle(self.node[node_id]['x'], self.node[node_id]['y'], r=self.radius, fill_color=color_selected)
+      #self.draw_circle(self.node[node_id]['x'], self.node[node_id]['y'], r=self.radius, fill_color=color_selected)
       self.down_node=node_id
       self.redraw_graph()
     
@@ -556,7 +556,6 @@ class TreeGui(TreeGuiTemplate):
 
   
   def graph_mouse_move(self, x, y, **event_args):
-    pass
     node = self.node_under_mouse(x, y)
     if node=='air':
       self.tooltip=None
@@ -803,20 +802,28 @@ class TreeGui(TreeGuiTemplate):
     node=defaultdict(dict)
     node_data=defaultdict(dict)
     
-    for node_id in nodes_from_str:
+    for i, node_id in enumerate(nodes_from_str):
       if '.' in node_id:
         indent=node_id.count('.')
         name=node_id.split('.')[-1]
       else:
         indent=0
         name=node_id
-     
-      node[node_id]={}
-      node[node_id]['name'] = name
-      node[node_id]['x']= x+dx*indent
-      node[node_id]['y']= y
-      node[node_id]['path']=node_id
-      y=y+dy
+      #new_id = 'node ' +str(i)
+      new_id = node_id.replace('.','_')
+
+      node[new_id]={}
+      node[new_id]['name'] = name
+      
+      path_nodes = node_id.split('.')
+      expanded_nodes = ['_'.join(path_nodes[:i+1]) for i in range(len(path_nodes))]
+      #expanded_nodes=reversed(expanded_nodes)
+      path = '.'.join(expanded_nodes)
+      path=path.strip('.')
+      print(new_id, node_id, path)
+      node[new_id]['path']=path
+                                 
+      #y=y+dy
       #print('node', node_id, name)
     
       
@@ -826,28 +833,28 @@ class TreeGui(TreeGuiTemplate):
       
       if len(names)>1:
         for n, name in enumerate(names[0:-1]):
-          start_node_id = ".".join(names[0:n+1])
-          end_node_id = ".".join(names[0:n+2])
+          start_node_id = "_".join(names[0:n+1])
+          end_node_id = "_".join(names[0:n+2])
           edge_id = start_node_id+','+ end_node_id
-          edge_name= start_node_id.split('.')[-1] + ' to ' + end_node_id.split('.')[-1]
+          edge_name= start_node_id.split('_')[-1] + ' to ' + end_node_id.split('_')[-1]
           #print('edge', edge_name, start_node_id, end_node_id)
           edge[edge_id]={}
           edge[edge_id]['name']=edge_name
           edge[edge_id]['start_node']=start_node_id
           edge[edge_id]['end_node']=end_node_id
-
+          print('edge',edge_id, edge_name, start_node_id)
 
     
       if node_id in data_from_str:
-        node_data[node_id] = {}
+        node_data[new_id] = {}
         for attr, value in data_from_str[node_id].items():
-          node_data[node_id][attr] = value
+          node_data[new_id][attr] = value
     
     
     self.node = node
     self.edge = edge
     self.node_data = node_data
-    node_items = [(node[node_id]['name'], node_id) for node_id in node.keys()]
+    node_items = [(node[new_id]['name'], new_id) for node_id in node.keys()]
     edge_items = [(edge[edge_id]['name'], edge_id) for edge_id in edge.keys()]
     self.node_dropdown.items=node_items
     self.edge_dropdown.items=edge_items
@@ -1030,6 +1037,8 @@ class TreeGui(TreeGuiTemplate):
     elif self.down_object=='edge':
       self.edge_data[self.down_edge][self.node_attribute_name.text]= full_text    
   
+  
+  
   def node_positions(self):
     parent=defaultdict()
     children=defaultdict()
@@ -1049,15 +1058,15 @@ class TreeGui(TreeGuiTemplate):
     for node in end_nodes:
       self.node[node]['y']=40+dy
       dy=dy+80
-      indent=node.count('.')
+      indent=node.count('_')
       self.node[node]['x']=40+indent*80
-      self.node[node]['path']=node
+      #self.node[node]['path']=node
     children_nodes = end_nodes
     #print('cnodes',children_nodes)
     
     while True:
-      parents=['.'.join(self.node[node]['path'].split('.')[:-1]) for node in children_nodes]
-      #print('parents', parents)
+      parents=['_'.join(node.split('_')[:-1]) for node in children_nodes]
+      print('parents', parents)
       for node in parents:
         ys = [self.node[child]['y'] for child in children[node]]
         maxy = max(ys)
@@ -1068,10 +1077,10 @@ class TreeGui(TreeGuiTemplate):
           parent_y = int((miny+maxy)/2)
          
         self.node[node]['y']=parent_y
-        self.node[node]['x']=40+node.count('.')*80
-        self.node[node]['path']=node
+        self.node[node]['x']=40+node.count('_')*80
+        #self.node[node]['path']=node
       # throw out if you have reached root
-      children_nodes=[node for node in parents if '.' in node]
+      children_nodes=[node for node in parents if '_' in node]
       #print(children_nodes)
       if len(children_nodes)==0:
         break
