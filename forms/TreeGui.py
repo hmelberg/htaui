@@ -146,19 +146,19 @@ class TreeGui(TreeGuiTemplate):
   def xy(self, node):
     return (self.node[node]['x'], self.node[node]['y'])
   
-  def x(self, node):
+  def x_pos(self, node):
     return self.node[node]['x']
   
-  def y(self, node):
+  def y_pos(self, node):
     return self.node[node]['y'] 
   
   def edge_xyxy(self, edge):
-    xyxy = (self.x(edge[0]), self.y(edge[0]),self.x(edge[1]), self.y(edge[1]))
+    xyxy = (self.x_pos(edge[0]), self.y_pos(edge[0]),self.x_pos(edge[1]), self.y_pos(edge[1]))
     
   def node_under_mouse(self,x,y):
     answer='air'
     if self.node:
-      distance= [((x - self.x(node))**2) + ((y-self.y(node))**2) for node in self.node.keys()]
+      distance= [((x - self.x_pos(node))**2) + ((y-self.y_pos(node))**2) for node in self.node.keys()]
       
       if min(distance)<self.radius*self.radius:
           closest =  distance.index(min(distance))
@@ -256,106 +256,106 @@ class TreeGui(TreeGuiTemplate):
       vertical=80
       horizontal=80
       
-      parent=defaultdict()
-      children=defaultdict()
-      for node in self.edge.keys():
-        start_node, end_node = node.split(',')
-        if start_node in children:
-          children[start_node].append(end_node)
-        else:
-          children[start_node]=[end_node]
-        if start_node!=end_node:
-          parent[end_node]= start_node
+#       parent=defaultdict()
+#       children=defaultdict()
+#       for node in self.edge.keys():
+#         start_node, end_node = node.split(',')
+#         if start_node in children:
+#           children[start_node].append(end_node)
+#         else:
+#           children[start_node]=[end_node]
+#         if start_node!=end_node:
+#           parent[end_node]= start_node
       
-      end_nodes = [node for node in self.nodes if node not in parent.values()]
+#       end_nodes = [node for node in self.nodes if node not in parent.values()]
       
-      current_y=self.y(self.down_node)
-      current_x=self.x(self.down_node)
+#       current_y=self.y_pos(self.down_node)
+#       current_x=self.x_pos(self.down_node)
       
-      # new node comes last, after all the decendants
-      # no existing children - just extend
-      if self.down_node not in children:
-        new_node_y=current_y 
-        new_node_x=current_x + horizontal
-      # have children, put new node at bottom of decendant list
-      else:        
-        #new_node_y=current_y + ((len(children[self.down_node])-1)*vertical*0.5) + vertical
-        #better? add 70 the the last position of your children
-        #(yes, still not perfect .. .far from it)
-        #all_end nodes        
-        paths = [self.node[node]['path'] for node in self.node.keys()]
-        current_path = self.node[self.down_node]['path']
-        relevant = [path for path in paths if path.startswith(current_path)]
-        relevant_y = [self.y(path.split('.')[-1]) for path in relevant]
-        max_y = max(relevant_y)
-        #max_y_node = relevant[idx].split('.')[-1]
+#       # new node comes last, after all the decendants
+#       # no existing children - just extend
+#       if self.down_node not in children:
+#         new_node_y=current_y 
+#         new_node_x=current_x + horizontal
+#       # have children, put new node at bottom of decendant list
+#       else:        
+#         #new_node_y=current_y + ((len(children[self.down_node])-1)*vertical*0.5) + vertical
+#         #better? add 70 the the last position of your children
+#         #(yes, still not perfect .. .far from it)
+#         #all_end nodes        
+#         paths = [self.node[node]['path'] for node in self.node.keys()]
+#         current_path = self.node[self.down_node]['path']
+#         relevant = [path for path in paths if path.startswith(current_path)]
+#         relevant_y = [self.y_pos(path.split('.')[-1]) for path in relevant]
+#         max_y = max(relevant_y)
+#         #max_y_node = relevant[idx].split('.')[-1]
         
-        kids = children[self.down_node]
-        kids_y = [self.y(node) for node in kids]
-        max_y_kids=max(kids_y)
-        new_node_y = max_y + vertical
-        new_node_x=current_x + horizontal
-        delta = (new_node_y - max_y_kids)
+#         kids = children[self.down_node]
+#         kids_y = [self.y_pos(node) for node in kids]
+#         max_y_kids=max(kids_y)
+#         new_node_y = max_y + vertical
+#         new_node_x=current_x + horizontal
+#         delta = (new_node_y - max_y_kids)
         
-      # all nodes on or below NEW node shift one full distance down
-        for node in self.nodes:
-          if self.node[node]['y']>=new_node_y:
-            self.node[node]['y']=self.node[node]['y']+vertical
-      
-      
-#         # all nodes below NEW node and right or equal to selected node full distance down
+#       # all nodes on or below NEW node shift one full distance down
 #         for node in self.nodes:
-#           if (self.node[node]['x']>=current_x) and (self.node[node]['y']>=new_node_y):
+#           if self.node[node]['y']>=new_node_y:
 #             self.node[node]['y']=self.node[node]['y']+vertical
+      
+      
+# #         # all nodes below NEW node and right or equal to selected node full distance down
+# #         for node in self.nodes:
+# #           if (self.node[node]['x']>=current_x) and (self.node[node]['y']>=new_node_y):
+# #             self.node[node]['y']=self.node[node]['y']+vertical
         
-#         # all nodes below and left of selected node will shift half distance
-#         if self.down_node in children:
-#           for node in self.nodes:
-#             if (self.node[node]['x']<current_x) and (self.node[node]['y']>=current_y):
-#               self.node[node]['y']=self.node[node]['y']+(0.5*vertical)
+# #         # all nodes below and left of selected node will shift half distance
+# #         if self.down_node in children:
+# #           for node in self.nodes:
+# #             if (self.node[node]['x']<current_x) and (self.node[node]['y']>=current_y):
+# #               self.node[node]['y']=self.node[node]['y']+(0.5*vertical)
           
-        # parent node itself shifts half delta down, unless it has no children
-        if self.down_node in children:
-          self.node[self.down_node]['y'] = self.node[self.down_node]['y'] + (0.5*delta)
-#       
-        #also shift all parents (above only?) by half delta
-        x=1
-        node=self.down_node
-        while x:
-          if node in parent:
-            node=parent[node]
-            if self.node[node]['y']<new_node_y:
-              self.node[node]['y'] = self.node[node]['y'] + 0.5 *delta
-            else:
-              self.node[node]['y'] = self.node[node]['y'] - 0.5 *delta
+#         # parent node itself shifts half delta down, unless it has no children
+#         if self.down_node in children:
+#           self.node[self.down_node]['y'] = self.node[self.down_node]['y'] + (0.5*delta)
+# #       
+#         #also shift all parents (above only?) by half delta
+#         x=1
+#         node=self.down_node
+#         while x:
+#           if node in parent:
+#             node=parent[node]
+#             if self.node[node]['y']<new_node_y:
+#               self.node[node]['y'] = self.node[node]['y'] + 0.5 *delta
+#             else:
+#               self.node[node]['y'] = self.node[node]['y'] - 0.5 *delta
 
               
-          else:
-            x=False
+#           else:
+#             x=False
         
-         #alterantive approach: 
-          #shift all endnodes below by one
-          # shift all nodes with children by half
-#            # all nodes on or below NEW node shift one full distance down
-#         for node in self.nodes:
-#           if (self.node[node]['y']>=new_node_y) and (node in end_nodes):
-#             self.node[node]['y']=self.node[node]['y']+vertical
-#           elif node in children:
-#             self.node[node]['y']=self.node[node]['y']+ 0.5*vertical
+#          #alterantive approach: 
+#           #shift all endnodes below by one
+#           # shift all nodes with children by half
+# #            # all nodes on or below NEW node shift one full distance down
+# #         for node in self.nodes:
+# #           if (self.node[node]['y']>=new_node_y) and (node in end_nodes):
+# #             self.node[node]['y']=self.node[node]['y']+vertical
+# #           elif node in children:
+# #             self.node[node]['y']=self.node[node]['y']+ 0.5*vertical
             
           
         
         
-      current_y=self.y(self.down_node)
-      current_x=self.y(self.down_node)
+#       current_y=self.y_pos(self.down_node)
+#       current_x=self.y_pos(self.down_node)
 
       
-#       for node in self.nodes:
-#         if (self.node[node]['y']>current_y) and (self.node[node['x']>current_x]):
-#           self.node[node]['y'] = self.node[node]['y'] +20
-#         #elif self.node[node]['y']<self.y(self.down_node):
-#         elif (self.node[node]['y']<current_y) and (self.node[node['x']>current_x]):
-#           self.node[node]['y'] = self.node[node]['y'] -20
+# #       for node in self.nodes:
+# #         if (self.node[node]['y']>current_y) and (self.node[node['x']>current_x]):
+# #           self.node[node]['y'] = self.node[node]['y'] +20
+# #         #elif self.node[node]['y']<self.y(self.down_node):
+# #         elif (self.node[node]['y']<current_y) and (self.node[node['x']>current_x]):
+# #           self.node[node]['y'] = self.node[node]['y'] -20
       
       i=len(self.node)+1
       parent_path = self.node[self.down_node]['path']
@@ -368,8 +368,8 @@ class TreeGui(TreeGuiTemplate):
       self.node[node_id]={} 
       
       self.node[node_id]['name']=node_id  
-      self.node[node_id]['x']=new_node_x
-      self.node[node_id]['y']=new_node_y      
+      self.node[node_id]['x']=50 #new_node_x
+      self.node[node_id]['y']=50 #new_node_y      
       self.node[node_id]['path']=parent_path +'.'+ node_id
       self.node[node_id]['color']=color_node
       self.node[node_id]['type']='chance'
@@ -377,10 +377,10 @@ class TreeGui(TreeGuiTemplate):
 
 
       
-      edge_id=self.down_node+','+node_id
+      edge_id=self.down_node+','+node_id # maybe use path here and not node_id
       self.edge[edge_id]={}
       down_node_name = self.node[self.down_node]['name']
-      edge_name = down_node_name + ' to ' + node_id
+      edge_name = down_node_name + ' to ' + node_id #use only lsat part of node id, well here it is only last part, not full path !!! bad
       self.edge[edge_id]['name'] = edge_name
       self.edge[edge_id]['start_node'] = self.down_node
       self.edge[edge_id]['end_node'] = node_id
@@ -391,8 +391,15 @@ class TreeGui(TreeGuiTemplate):
       self.node_dropdown.items=items
       self.object_name.placeholder=self.node[node_id]['name']
       self.node_dropdown.selected_value = node_id
+#       if len(self.nodes)>2:
+#         self.node_positions()
+#       else:
+#         self.node[node_id]['x'] = 40+80
+#         self.node[node_id]['y'] = 40
+      self.node_positions() 
       self.draw_circle(self.node[node_id]['x'], self.node[node_id]['y'], r=self.radius, fill_color=color_selected)
       self.down_node=node_id
+      
       self.redraw_graph()
     
     # select node - then select what to do with it
@@ -1071,16 +1078,19 @@ class TreeGui(TreeGuiTemplate):
         parent[end_node]= start_node
         
     end_nodes = [node for node in self.nodes if node not in parent.values()]
+    y=40
+    dy=0
     for node in end_nodes:
-      dy=0
-      self.node['y']=40+dy
+      self.node[node]['y']=40+dy
       dy=dy+80
       indent=node.count('.')
       self.node[node]['x']=40+indent*80
     children_nodes = end_nodes
+    print('cnodes',children_nodes)
     
     while True:
-      parents=[node.split('.')[0] for node in children_nodes]
+      parents=['.'.join(self.node[node]['path'].split('.')[:-1]) for node in children_nodes]
+      print('parents', parents)
       for node in parents:
         ys = [self.node[child]['y'] for child in children[node]]
         maxy = max(ys)
@@ -1088,142 +1098,15 @@ class TreeGui(TreeGuiTemplate):
         if len(ys)==1:
           parent_y = ys[0]
         else:
-          parent_y = int((maxy-miny)/2)
+          parent_y = int((miny+maxy)/2)
          
         self.node[node]['y']=parent_y
         self.node[node]['x']=40+node.count('.')*80
       # throw out if you have reached root
       children_nodes=[node for node in parents if '.' in node]
-      if len(children)==0:
+      print(children_nodes)
+      if len(children_nodes)==0:
         break
-        
-      
-          
-          
-      
-
-
-  def add_node(self, parent_node, new_node):
-        vertical=80
-        horizontal=80
-        
-        parent=defaultdict()
-        children=defaultdict()
-        for node in self.edge.keys():
-          start_node, end_node = node.split(',')
-          if start_node in children:
-            children[start_node].append(end_node)
-          else:
-            children[start_node]=[end_node]
-          if start_node!=end_node:
-            parent[end_node]= start_node
-        
-        end_nodes = [node for node in self.nodes if node not in parent.values()]
-        
-        current_y=self.y(parent_node)
-        current_x=self.x(parent_node)
-        
-        # new node comes last, after all the decendants
-        # no existing children - just extend
-        if parent_node not in children:
-          new_node_y=current_y 
-          new_node_x=current_x + horizontal
-        # have children, put new node at bottom of decendant list
-        else:              
-          paths = [self.node[node]['path'] for node in self.node.keys()]
-          current_path = self.node[parent_node]['path']
-          relevant = [path for path in paths if path.startswith(current_path)]
-          relevant_y = [self.y(path.split('.')[-1]) for path in relevant]
-          max_y = max(relevant_y)
-          #max_y_node = relevant[idx].split('.')[-1]
-          
-          kids = children[parent_node]
-          kids_y = [self.y(node) for node in kids]
-          max_y_kids=max(kids_y)
-          new_node_y = max_y + vertical
-          new_node_x=current_x + horizontal
-          delta = (new_node_y - max_y_kids)
-          
-        # all nodes on or below NEW node shift one full distance down
-          for node in self.nodes:
-            if self.node[node]['y']>=new_node_y:
-              self.node[node]['y']=self.node[node]['y']+vertical
-                  
-          # parent node itself shifts half delta down, unless it has no children
-          if parent_node in children:
-            self.node[parent_node]['y'] = self.node[parent_node]['y'] + (0.5*delta)
-       
-          #also shift all parents (above only?) by half delta
-          x=1
-          node=parent_node
-          while x:
-            if node in parent:
-              node=parent[node]
-              if self.node[node]['y']<new_node_y:
-                self.node[node]['y'] = self.node[node]['y'] + 0.5 *delta
-              else:
-                self.node[node]['y'] = self.node[node]['y'] - 0.5 *delta
-  
-                
-            else:
-              x=False
-              
-        current_y=self.y(parent_node)
-        current_x=self.y(parent_node)
-  
-        
-        i=len(self.node)+1
-        parent_path = self.node[parent_node]['path']
-        
-        node_id = new_node
-        new_node_name = node_id.split('.')[-1]
-        self.node[node_id]['name']=new_node_name  
-        self.node[node_id]['x']=new_node_x
-        self.node[node_id]['y']=new_node_y      
-        self.node[node_id]['path']=node_id
-        self.node[node_id]['color']=color_node
-        self.node[node_id]['type']='chance'
-        self.node[node_id]['shape']='circle'
-  
-  
-        
-        edge_id=parent_node+','+new_node
-        self.edge[edge_id]={}
-        
-        down_node_name = self.node[parent_node]['name']
-        edge_name = down_node_name + ' to ' + new_node_name
-        self.edge[edge_id]['name'] = edge_name
-        self.edge[edge_id]['start_node'] = parent_node
-        self.edge[edge_id]['end_node'] = new_node
-  
-  
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   
 # Based on https://maprantala.com/2010/05/16/measuring-distance-from-a-point-to-a-line-segment/
