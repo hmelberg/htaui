@@ -878,8 +878,10 @@ class TreeGui(TreeGuiTemplate):
     self.node_dropdown.items=node_items
     self.edge_dropdown.items=edge_items
     
+    self.node_positions()
+    
     self.redraw_graph()
-    anvil.server.call('get_coordinates', edge)
+    #anvil.server.call('get_coordinates', edge)
     
     
   def graph_show(self, **event_args):
@@ -1055,7 +1057,50 @@ class TreeGui(TreeGuiTemplate):
       self.edge_data[self.down_edge][self.node_attribute_name.text]= full_text    
       
       
-
+  def node_positions(self):
+    parent=defaultdict()
+    children=defaultdict()
+    
+    for node in self.edge.keys():
+      start_node, end_node = node.split(',')
+      if start_node in children:
+        children[start_node].append(end_node)
+      else:
+        children[start_node]=[end_node]
+      if start_node!=end_node:
+        parent[end_node]= start_node
+        
+    end_nodes = [node for node in self.nodes if node not in parent.values()]
+    for node in end_nodes:
+      dy=0
+      self.node['y']=40+dy
+      dy=dy+80
+      indent=node.count('.')
+      self.node[node]['x']=40+indent*80
+    children_nodes = end_nodes
+    
+    while True:
+      parents=[node.split('.')[0] for node in children_nodes]
+      for node in parents:
+        ys = [self.node[child]['y'] for child in children[node]]
+        maxy = max(ys)
+        miny = min(ys)
+        if len(ys)==1:
+          parent_y = ys[0]
+        else:
+          parent_y = int((maxy-miny)/2)
+         
+        self.node[node]['y']=parent_y
+        self.node[node]['x']=40+node.count('.')*80
+      # throw out if you have reached root
+      children_nodes=[node for node in parents if '.' in node]
+      if len(children)==0:
+        break
+        
+      
+          
+          
+      
 
 
   def add_node(self, parent_node, new_node):
