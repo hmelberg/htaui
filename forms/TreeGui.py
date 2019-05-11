@@ -751,14 +751,14 @@ class TreeGui(TreeGuiTemplate):
       for parent in parents:
         parent_path = self.node[parent]['path']
         indent=(parent_path.count('.')*4)+4
-        parent_text = " "*(indent-4) + parent_path + "\n"
+        parent_text = " "*(indent-4) + parent_path + "n"
         model_text=model_text + parent_text
         
         if parent in children:
           kids=children[parent]
           all_kids.extend(kids)
         children_path = [" "*indent + self.node[child]['path'] for child in kids]
-        children_text = "\n".join(children_path)
+        children_text = "n".join(children_path)
         with_children_text = parent_text + children_text
         model_text=model_text.replace(parent_text, with_children_text)
       parents=all_kids
