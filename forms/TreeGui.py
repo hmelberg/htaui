@@ -724,68 +724,109 @@ class TreeGui(TreeGuiTemplate):
       
   def graph2string_click(self, indent=4, **event_args):
     """This method is called when the button is clicked"""
+  
+    parent=defaultdict()
+    children=defaultdict()
     
-    # may use set
-#     nodes_with_children = [node[0] for node in self.edge.keys() if node[0]!= node[1]]
-    
-#     nodes_wo_children = [node for node in self.node.keys() if (node not in nodes_with_children)]
-    
-#     nodes_with_parents = [node[1] for node in self.edge.keys()]
-#     nodes_wo_parents = [node for node in self.node.keys() if node not in nodes_with_parents]
-#     root_nodes = [node for node in self.node.keys() if node not in parent.keys()]
-    # dict comprension not work in skulpt(?), so for-next loop instead
-    
-   
-#     name={}
-   
-#     for node_id in self.node.keys():
-#       name[node_id] = self.node[node]['name']
-    
-    # maybe do not ned to copy here
-    node_data=self.node_data
-    nodes = self.node.keys()
-    
-    rows=[]
-    space=' '
-    
-    if 'default' in node_data:
-        rows.append('default')
-        for attr, data in node_data['default'].items():
-            if attr:
-                text = indent*level*space+attr+ '=' + str(data)
-                rows.append(text)
-    
-    for edge, content in self.edge_data.items():
-      end_node=edge.split(',')[-1]
-      # problem: if edge data and node data have same named attributes
-      # either change the approach here, or make it illegal to have same named properties
-    
-      if content:
-        node_data[end_node].update(content)
-    
-    for node_id, content in self.node.items():
-        node = self.path_name(node_id)
-        #print('path', self.path_name(node_id))
-        level=node.count('.')
-        if '.' in node:
-            last_name = node.split('.')[-1]
-        else:
-            last_name=node
-        #print(last_name)    
-        rows.append(indent*level*space+last_name)
+    for node in self.edge.keys():
+      start_node, end_node = node.split(',')
+      if start_node in children:
+        children[start_node].append(end_node)
+      else:
+        children[start_node]=[end_node]
+      if start_node!=end_node:
+        parent[end_node]= start_node
         
-        if node_data[node_id]:
-            for attr, data in node_data[node_id].items():
-                if attr:
-                    text=indent*(node.count('.')+1)*space+attr+'='+data
-                    rows.append(text)
-    model = "\n".join(rows)
+    root_node = [node for node in self.nodes if node not in children.values()]
+    end_nodes = [node for node in self.nodes if node not in parent.values()]
     
-    self.model_text.text=model
-    #self.text.visible=True
+    #model_text=str(root_node[0])
+    model_text=""
+    
+    parents = root_node
+  
+    
+    while True:
+      all_kids=[]
+      for parent in parents:
+        parent_path = self.node[parent]['path']
+        indent=(parent_path.count('.')*4)+4
+        parent_text = " "*(indent-4) + parent_path + "\n"
+        model_text=model_text + parent_text
+        
+        if parent in children:
+          kids=children[parent]
+          all_kids.extend(kids)
+        children_path = [" "*indent + self.node[child]['path'] for child in kids]
+        children_text = "\n".join(children_path)
+        with_children_text = parent_text + children_text
+        model_text=model_text.replace(parent_text, with_children_text)
+      parents=all_kids
+      if len(parents)==0:
+        break
+        
+  
+#     # may use set
+# #     nodes_with_children = [node[0] for node in self.edge.keys() if node[0]!= node[1]]
+    
+# #     nodes_wo_children = [node for node in self.node.keys() if (node not in nodes_with_children)]
+    
+# #     nodes_with_parents = [node[1] for node in self.edge.keys()]
+# #     nodes_wo_parents = [node for node in self.node.keys() if node not in nodes_with_parents]
+# #     root_nodes = [node for node in self.node.keys() if node not in parent.keys()]
+#     # dict comprension not work in skulpt(?), so for-next loop instead
+    
+   
+# #     name={}
+   
+# #     for node_id in self.node.keys():
+# #       name[node_id] = self.node[node]['name']
+    
+#     # maybe do not ned to copy here
+#     node_data=self.node_data
+#     nodes = self.node.keys()
+    
+#     rows=[]
+#     space=' '
+    
+#     if 'default' in node_data:
+#         rows.append('default')
+#         for attr, data in node_data['default'].items():
+#             if attr:
+#                 text = indent*level*space+attr+ '=' + str(data)
+#                 rows.append(text)
+    
+#     for edge, content in self.edge_data.items():
+#       end_node=edge.split(',')[-1]
+#       # problem: if edge data and node data have same named attributes
+#       # either change the approach here, or make it illegal to have same named properties
+    
+#       if content:
+#         node_data[end_node].update(content)
+    
+#     for node_id, content in self.node.items():
+#         node = self.path_name(node_id)
+#         #print('path', self.path_name(node_id))
+#         level=node.count('.')
+#         if '.' in node:
+#             last_name = node.split('.')[-1]
+#         else:
+#             last_name=node
+#         #print(last_name)    
+#         rows.append(indent*level*space+last_name)
+        
+#         if node_data[node_id]:
+#             for attr, data in node_data[node_id].items():
+#                 if attr:
+#                     text=indent*(node.count('.')+1)*space+attr+'='+data
+#                     rows.append(text)
+#     model = "\n".join(rows)
+    
+#     self.model_text.text=model
+#     #self.text.visible=True
     
     
-    return model
+    return model_text
 
   def string2graph_click(self, **event_args):
     x=40
