@@ -730,19 +730,21 @@ class TreeGui(TreeGuiTemplate):
     for node, content in self.node.items():
       x, y, name = content['x'], content['y'], content['name']
       indent = content['path'].count('.')
-      model.append((x,y,name, indent))
+      num=str(x)+'.'+str(y)
+      model.append((num,name, indent))
       if node in self.node_data:
         indent=indent+1
         for attr, value in self.node_data[node].items():
           y=y +deltay
           attr_text=attr+' = '+str(value)
-          model.append=(x,y,attr_text, indent)
+          num=str(x)+'.'+str(y)
+          model.append=(num,attr_text, indent)
     model.sort()
     rows=[]
     
     for y, node in enumerate(model):
-        indent=node[3]*4*" "
-        name = node[2]
+        indent=node[2]*4*" "
+        name = node[1]
         row=indent + name
         rows.append(row)
     model_text = "\n".join(rows)
