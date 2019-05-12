@@ -724,46 +724,72 @@ class TreeGui(TreeGuiTemplate):
       
   def graph2string_click(self, indent=4, **event_args):
     """This method is called when the button is clicked"""
-  
-    parent=defaultdict()
-    children=defaultdict()
+    model=[]
+    deltay=0.01
     
-    for node in self.edge.keys():
-      start_node, end_node = node.split(',')
-      if start_node in children:
-        children[start_node].append(end_node)
-      else:
-        children[start_node]=[end_node]
-      if start_node!=end_node:
-        parent[end_node]= start_node
+    for node, content in self.node.items():
+      x, y, name = content['x'], content['y'], content['name']
+      indent = content['path'].count('.')
+      model.append((x,y,name, indent))
+      if node in self.node_data:
+        indent=indent+1
+        for attr, value in self.node_data[node].items():
+          y=y +deltay
+          attr_text=attr+' = '+str(value)
+          model.append=(x,y,attr_text, indent)
+    model.sort()
+    rows=[]
+    
+    for y, node in enumerate(model):
+        indent=node[3]*4*" "
+        name = node[2]
+        row=indent + name
+        rows.append(row)
+    model_text = "\n".join(rows)
+    print(model_text)
+    return model_text
+      
+                
+      
+#     parent=defaultdict()
+#     children=defaultdict()
+    
+#     for node in self.edge.keys():
+#       start_node, end_node = node.split(',')
+#       if start_node in children:
+#         children[start_node].append(end_node)
+#       else:
+#         children[start_node]=[end_node]
+#       if start_node!=end_node:
+#         parent[end_node]= start_node
         
-    root_node = [node for node in self.nodes if node not in children.values()]
-    end_nodes = [node for node in self.nodes if node not in parent.values()]
+#     root_node = [node for node in self.nodes if node not in children.values()]
+#     end_nodes = [node for node in self.nodes if node not in parent.values()]
     
-    #model_text=str(root_node[0])
-    model_text=""
+#     #model_text=str(root_node[0])
+#     model_text=""
     
-    parents = root_node
+#     parents = root_node
   
     
-    while True:
-      all_kids=[]
-      for parent in parents:
-        parent_path = self.node[parent]['path']
-        indent=(parent_path.count('.')*4)+4
-        parent_text = " "*(indent-4) + parent_path + "n"
-        model_text=model_text + parent_text
+#     while True:
+#       all_kids=[]
+#       for parent in parents:
+#         parent_path = self.node[parent]['path']
+#         indent=(parent_path.count('.')*4)+4
+#         parent_text = " "*(indent-4) + parent_path + "n"
+#         model_text=model_text + parent_text
         
-        if parent in children:
-          kids=children[parent]
-          all_kids.extend(kids)
-        children_path = [" "*indent + self.node[child]['path'] for child in kids]
-        children_text = "n".join(children_path)
-        with_children_text = parent_text + children_text
-        model_text=model_text.replace(parent_text, with_children_text)
-      parents=all_kids
-      if len(parents)==0:
-        break
+#         if parent in children:
+#           kids=children[parent]
+#           all_kids.extend(kids)
+#         children_path = [" "*indent + self.node[child]['path'] for child in kids]
+#         children_text = "n".join(children_path)
+#         with_children_text = parent_text + children_text
+#         model_text=model_text.replace(parent_text, with_children_text)
+#       parents=all_kids
+#       if len(parents)==0:
+#         break
         
   
 #     # may use set
@@ -826,7 +852,7 @@ class TreeGui(TreeGuiTemplate):
 #     #self.text.visible=True
     
     
-    return model_text
+#     return model_text
 
   def string2graph_click(self, **event_args):
     x=40
