@@ -849,7 +849,7 @@ class TreeGui(TreeGuiTemplate):
           edge[edge_id]['name']=edge_name
           edge[edge_id]['start_node']=start_node_id
           edge[edge_id]['end_node']=end_node_id
-          print('edge',edge_id, edge_name, start_node_id)
+          print('edge',edge_id, edge_name)
     
       if node_id in data_from_str:
         node_data[new_id] = {}
@@ -1062,6 +1062,7 @@ class TreeGui(TreeGuiTemplate):
 
     y=40
     dy=0
+    # not work well, depends on end notes being sortedin right order, better uselevel info
     for node in end_nodes:
       self.node[node]['y']=40+dy
       dy=dy+80
