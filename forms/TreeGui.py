@@ -722,7 +722,49 @@ class TreeGui(TreeGuiTemplate):
       #mother = self.node[mother_id]['name']
       
     return path
+
+    
+  def assing_level(self, indent=4, **event_args):
+    """This method is called when the button is clicked"""
+    
+    # first assign level information to all nodes, used get structure of nodes and for storting (to get children under their parents)
+    # logic: 1.2.3 = third child of second child of root
+    parent=defaultdict()
+    children=defaultdict()
+    
+    for node in self.edge.keys():
+      start_node, end_node = node.split(',')
+      if start_node in children:
+        children[start_node].append(end_node)
+      else:
+        children[start_node]=[end_node]
+      if start_node!=end_node:
+        parent[end_node]= start_node
+        
+    root_node = [node for node in self.nodes if node not in children.values()]
+    self.node[root_node[0]]['level']=str(1)
+   
+    parents = root_node
+   
+    while True:
+      all_kids=[]
+      parent_no=1
+
+      for parent in parents:
+        kid_no=1
+        if parent in children:
+          kids=children[parent]
+          all_kids.extend(kids)
+          for kid in kids:
+            self.node[kid]['level']=self.node[parent]['level'] +'.'+str(kid_no)
+            kid_no=kid_no + 1
+      parents=all_kids
       
+      if len(parents)==0:
+        break
+    
+  
+  
   def graph2string_click(self, indent=4, **event_args):
     """This method is called when the button is clicked"""
     
@@ -1060,7 +1102,13 @@ class TreeGui(TreeGuiTemplate):
         children[start_node]=[end_node]
       if start_node!=end_node:
         parent[end_node]= start_node
+    for node in self.nodes:
+      if node in children:
+        self.node[node]['children']=children[node]
+      else:
+        self.node[node]['children']=[]
         
+
     end_nodes = [node for node in self.nodes if node not in parent.values()]
     y=40
     dy=0
