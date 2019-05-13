@@ -147,10 +147,11 @@ class TreeGui(TreeGuiTemplate):
     return (self.node[node]['x'], self.node[node]['y'])
   
   def xpos(self, node):
-    #print('node', node)
+    print('node', node)
     return self.node[node]['x']
   
   def ypos(self, node):
+    print('node', node)
     return self.node[node]['y'] 
   
   def edge_xyxy(self, edge):
@@ -827,14 +828,13 @@ class TreeGui(TreeGuiTemplate):
       expanded_nodes = ['_'.join(path_nodes[:i+1]) for i in range(len(path_nodes))]
       #expanded_nodes=reversed(expanded_nodes)
       path = '.'.join(expanded_nodes)
-      path=path.strip('.')
+      path = path.strip('.')
       print(new_id, node_id, path)
       node[new_id]['path']=path
                                  
       #y=y+dy
       #print('node', node_id, name)
     
-      
       names = node_id.split('.')
       #print(names)
       #print(names[0:-1])
@@ -851,14 +851,12 @@ class TreeGui(TreeGuiTemplate):
           edge[edge_id]['start_node']=start_node_id
           edge[edge_id]['end_node']=end_node_id
           print('edge',edge_id, edge_name, start_node_id)
-
     
       if node_id in data_from_str:
         node_data[new_id] = {}
         for attr, value in data_from_str[node_id].items():
           node_data[new_id][attr] = value
-    
-    
+     
     self.node = node
     self.edge = edge
     self.node_data = node_data
