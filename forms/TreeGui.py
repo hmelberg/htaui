@@ -339,6 +339,7 @@ class TreeGui(TreeGuiTemplate):
       self.node[node_id]['x']=new_node_x
       self.node[node_id]['y']=new_node_y      
       self.node[node_id]['path']=parent_path +'.'+ node_id
+      self.node[node_id]['path']=parent_path +'.'+ node_id
       self.node[node_id]['color']=color_node
       self.node[node_id]['type']='chance'
       self.node[node_id]['shape']='circle'
