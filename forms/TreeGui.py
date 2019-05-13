@@ -147,11 +147,11 @@ class TreeGui(TreeGuiTemplate):
     return (self.node[node]['x'], self.node[node]['y'])
   
   def xpos(self, node):
-    print('node', node)
+    #print('node', node)
     return self.node[node]['x']
   
   def ypos(self, node):
-    print('node', node)
+    #print('node', node)
     return self.node[node]['y'] 
   
   def edge_xyxy(self, edge):
@@ -826,7 +826,6 @@ class TreeGui(TreeGuiTemplate):
       
       path_nodes = node_id.split('.')
       expanded_nodes = ['_'.join(path_nodes[:i+1]) for i in range(len(path_nodes))]
-      #expanded_nodes=reversed(expanded_nodes)
       path = '.'.join(expanded_nodes)
       path = path.strip('.')
       print(new_id, node_id, path)
@@ -860,7 +859,7 @@ class TreeGui(TreeGuiTemplate):
     self.node = node
     self.edge = edge
     self.node_data = node_data
-    node_items = [(node[new_id]['name'], new_id) for node_id in node.keys()]
+    node_items = [(node[new_id]['name'], new_id) for new_id in node.keys()]
     edge_items = [(edge[edge_id]['name'], edge_id) for edge_id in edge.keys()]
     self.node_dropdown.items=node_items
     self.edge_dropdown.items=edge_items
@@ -1052,7 +1051,7 @@ class TreeGui(TreeGuiTemplate):
     for node in self.edge.keys():
       start_node, end_node = node.split(',')
       if start_node in children:
-        children[start_node].append(end_node)
+        children[start_node].append(end_node) # better to make it a set?
       else:
         children[start_node]=[end_node]
       if start_node!=end_node:
