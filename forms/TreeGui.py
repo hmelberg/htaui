@@ -724,7 +724,7 @@ class TreeGui(TreeGuiTemplate):
     return path
 
     
-  def assing_level(self, indent=4, **event_args):
+  def assign_level(self, indent=4, **event_args):
     """This method is called when the button is clicked"""
     
     # first assign level information to all nodes, used get structure of nodes and for storting (to get children under their parents)
@@ -763,6 +763,39 @@ class TreeGui(TreeGuiTemplate):
       if len(parents)==0:
         break
     
+  def assign_xy(self):
+    end_nodes = [node for node in self.nodes if self.node[node]['children']==[]]
+    y=40
+    dy=0
+    for node in end_nodes:
+      self.node[node]['y']=40+dy
+      dy=dy+80
+      indent=self.node[node]['path'].count('.')
+      self.node[node]['x']=40+indent*80
+      #self.node[node]['path']=node
+    children_nodes = end_nodes
+    #print('cnodes',children_nodes)
+    
+    while True:
+      parents=['_'.join(node.split('_')[:-1]) for node in children_nodes]
+      print('parents', parents)
+      for node in parents:
+        ys = [self.node[child]['y'] for child in children[node]]
+        maxy = max(ys)
+        miny = min(ys)
+        if len(ys)==1:
+          parent_y = ys[0]
+        else:
+          parent_y = int((miny+maxy)/2)
+         
+        self.node[node]['y']=parent_y
+        self.node[node]['x']=40+node.count('_')*80
+        #self.node[node]['path']=node
+      # throw out if you have reached root
+      children_nodes=[node for node in parents if '_' in node]
+      #print(children_nodes)
+      if len(children_nodes)==0:
+        break
   
   
   def graph2string_click(self, indent=4, **event_args):
@@ -770,40 +803,7 @@ class TreeGui(TreeGuiTemplate):
     
     # first assign level information to all nodes, used get structure of nodes and for storting (to get children under their parents)
     # logic: 1.2.3 = third child of second child of root
-    parent=defaultdict()
-    children=defaultdict()
-    
-    for node in self.edge.keys():
-      start_node, end_node = node.split(',')
-      if start_node in children:
-        children[start_node].append(end_node)
-      else:
-        children[start_node]=[end_node]
-      if start_node!=end_node:
-        parent[end_node]= start_node
-        
-    root_node = [node for node in self.nodes if node not in children.values()]
-    self.node[root_node[0]]['level']=str(1)
-   
-    parents = root_node
-   
-    while True:
-      all_kids=[]
-      parent_no=1
-
-      for parent in parents:
-        kid_no=1
-        if parent in children:
-          kids=children[parent]
-          all_kids.extend(kids)
-          for kid in kids:
-            self.node[kid]['level']=self.node[parent]['level'] +'.'+str(kid_no)
-            kid_no=kid_no + 1
-      parents=all_kids
-      print(parents)
-      
-      if len(parents)==0:
-        break
+    self.assign_level()
     
     # use the information about node level to construct the correct layout of a string with the model
     model=[]
