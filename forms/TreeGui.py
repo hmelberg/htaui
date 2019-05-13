@@ -1057,7 +1057,9 @@ class TreeGui(TreeGuiTemplate):
       if start_node!=end_node:
         parent[end_node]= start_node
         
-    end_nodes = [node for node in self.nodes if node not in parent.values()]
+    #end_nodes = [node for node in self.nodes if node not in parent.values()]
+    end_nodes = [node for node in self.nodes if node not in children]
+
     y=40
     dy=0
     for node in end_nodes:
