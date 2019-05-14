@@ -1075,6 +1075,12 @@ class TreeGui(TreeGuiTemplate):
     sorted_end_nodes = [element[1] for element in zipped] 
     print('sorted_end_notes', sorted_end_nodes)
     
+    # defaults 
+    # needed for  ys = [self.node[child]['y'] for child in children[node]] to work
+    for node in self.nodes:
+      self.node[node]['x']=40
+      self.node[node]['y']=40
+    
     y=40
     dy=0
     # not work well, depends on end notes being sorted in right order, better uselevel info
