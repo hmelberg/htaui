@@ -722,10 +722,8 @@ class TreeGui(TreeGuiTemplate):
       #mother = self.node[mother_id]['name']
       
     return path
-      
-  def graph2string_click(self, indent=4, **event_args):
-    """This method is called when the button is clicked"""
-    
+  
+  def assign_level(self):
     # first assign level information to all nodes, used get structure of nodes and for storting (to get children under their parents)
     # logic: 1.2.3 = third child of second child of root
     parent=defaultdict()
@@ -740,7 +738,7 @@ class TreeGui(TreeGuiTemplate):
       if start_node!=end_node:
         parent[end_node]= start_node
         
-    root_node = [node for node in self.nodes if node not in children.values()]
+    root_node = [node for node in self.nodes if node not in parent.keys()]
     self.node[root_node[0]]['level']=str(1)
    
     parents = root_node
@@ -758,10 +756,16 @@ class TreeGui(TreeGuiTemplate):
             self.node[kid]['level']=self.node[parent]['level'] +'.'+str(kid_no)
             kid_no=kid_no + 1
       parents=all_kids
-      print(parents)
       
       if len(parents)==0:
         break
+  
+  def graph2string_click(self, indent=4, **event_args):
+    """This method is called when the button is clicked"""
+    
+    # first assign level information to all nodes, used get structure of nodes and for storting (to get children under their parents)
+    # logic: 1.2.3 = third child of second child of root
+    self.assign_level()
     
     # use the information about node level to construct the correct layout of a string with the model
     model=[]
@@ -863,7 +867,7 @@ class TreeGui(TreeGuiTemplate):
     edge_items = [(edge[edge_id]['name'], edge_id) for edge_id in edge.keys()]
     self.node_dropdown.items=node_items
     self.edge_dropdown.items=edge_items
-    
+    self.assign_level()
     self.node_positions()
     
     self.redraw_graph()
@@ -1075,7 +1079,59 @@ class TreeGui(TreeGuiTemplate):
     while True:
       parents=['_'.join(node.split('_')[:-1]) for node in children_nodes]
       print('parents', parents)
-      for node in parents:
+      for node in set(parents):
+        print('now node', node)
+        ys = [self.node[child]['y'] for child in children[node]]
+        maxy = max(ys)
+        miny = min(ys)
+        if len(ys)==1:
+          parent_y = ys[0]
+        else:
+          parent_y = int((miny+maxy)/2)
+         
+        self.node[node]['y']=parent_y
+        self.node[node]['x']=40+node.count('_')*80
+        #self.node[node]['path']=node
+      # throw out if you have reached root
+      children_nodes=[node for node in parents if '_' in node]
+      #print(children_nodes)
+      if len(children_nodes)==0:
+        break
+  
+  def node_position_from_level(self):
+    parent=defaultdict()
+    children=defaultdict()
+    
+    for node in self.edge.keys():
+      start_node, end_node = node.split(',')
+      if start_node in children:
+        children[start_node].append(end_node) # better to make it a set?
+      else:
+        children[start_node]=[end_node]
+      if start_node!=end_node:
+        parent[end_node]= start_node
+        
+    #end_nodes = [node for node in self.nodes if node not in parent.values()]
+    end_nodes = [node for node in self.nodes if node not in children]
+
+    y=40
+    dy=0
+    
+    # not work well, depends on end notes being sortedin right order, better uselevel info
+    for node in end_nodes:
+      self.node[node]['y']=40+dy
+      dy=dy+80
+      indent=node.count('_')
+      self.node[node]['x']=40+indent*80
+      #self.node[node]['path']=node
+    children_nodes = end_nodes
+    #print('cnodes',children_nodes)
+    
+    while True:
+      parents=['_'.join(node.split('_')[:-1]) for node in children_nodes]
+      print('parents', parents)
+      for node in set(parents):
+        print('now node', node)
         ys = [self.node[child]['y'] for child in children[node]]
         maxy = max(ys)
         miny = min(ys)
