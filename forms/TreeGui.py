@@ -784,7 +784,7 @@ class TreeGui(TreeGuiTemplate):
         for attr, value in self.node_data[node].items():
           level=level + '.' + str(attr_no)
           attr_text=attr+' = '+str(value)
-          model.append=(level,attr_text, indent)
+          model.append((level,attr_text, indent))
           attr_no = attr_no + 1
     model.sort()
     rows=[]
