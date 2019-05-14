@@ -759,7 +759,8 @@ class TreeGui(TreeGuiTemplate):
       
       if len(parents)==0:
         break
-  
+    print('levels', self.node)
+    
   def graph2string_click(self, indent=4, **event_args):
     """This method is called when the button is clicked"""
     
@@ -859,7 +860,8 @@ class TreeGui(TreeGuiTemplate):
         node_data[new_id] = {}
         for attr, value in data_from_str[node_id].items():
           node_data[new_id][attr] = value
-     
+    #print('node',node)
+    print('edge', edge)
     self.node = node
     self.edge = edge
     self.node_data = node_data
@@ -867,6 +869,7 @@ class TreeGui(TreeGuiTemplate):
     edge_items = [(edge[edge_id]['name'], edge_id) for edge_id in edge.keys()]
     self.node_dropdown.items=node_items
     self.edge_dropdown.items=edge_items
+    
     self.assign_level()
     self.node_positions()
     
@@ -1060,6 +1063,9 @@ class TreeGui(TreeGuiTemplate):
         children[start_node]=[end_node]
       if start_node!=end_node:
         parent[end_node]= start_node
+    print('children', children)
+    print('parents', parent)
+
         
     #end_nodes = [node for node in self.nodes if node not in parent.values()]
     end_nodes = [node for node in self.nodes if node not in children]
@@ -1067,10 +1073,11 @@ class TreeGui(TreeGuiTemplate):
     zipped = zip(level, end_nodes)
     zipped.sort()
     sorted_end_nodes = [element[1] for element in zipped] 
+    print('sorted_end_notes', sorted_end_nodes)
     
     y=40
     dy=0
-    # not work well, depends on end notes being sortedin right order, better uselevel info
+    # not work well, depends on end notes being sorted in right order, better uselevel info
     for node in sorted_end_nodes:
       self.node[node]['y']=40+dy
       dy=dy+80
@@ -1082,9 +1089,9 @@ class TreeGui(TreeGuiTemplate):
     
     while True:
       parents=['_'.join(node.split('_')[:-1]) for node in children_nodes]
-      print('parents', parents)
+      #print('parents', parents)
       for node in set(parents):
-        print('now node', node)
+        #print('now node', node)
         ys = [self.node[child]['y'] for child in children[node]]
         maxy = max(ys)
         miny = min(ys)
@@ -1101,7 +1108,10 @@ class TreeGui(TreeGuiTemplate):
       #print(children_nodes)
       if len(children_nodes)==0:
         break
-  
+    print('after pos',self.node)
+    print('after pos',self.edge)
+    
+    
   def node_position_from_level(self):
     parent=defaultdict()
     children=defaultdict()
