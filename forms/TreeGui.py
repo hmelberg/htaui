@@ -832,7 +832,7 @@ class TreeGui(TreeGuiTemplate):
       expanded_nodes = ['_'.join(path_nodes[:i+1]) for i in range(len(path_nodes))]
       path = '.'.join(expanded_nodes)
       path = path.strip('.')
-      print(new_id, node_id, path)
+      #print(new_id, node_id, path)
       node[new_id]['path']=path
                                  
       #y=y+dy
@@ -853,7 +853,7 @@ class TreeGui(TreeGuiTemplate):
           edge[edge_id]['name']=edge_name
           edge[edge_id]['start_node']=start_node_id
           edge[edge_id]['end_node']=end_node_id
-          print('edge',edge_id, edge_name)
+          #print('edge',edge_id, edge_name)
     
       if node_id in data_from_str:
         node_data[new_id] = {}
@@ -1063,11 +1063,15 @@ class TreeGui(TreeGuiTemplate):
         
     #end_nodes = [node for node in self.nodes if node not in parent.values()]
     end_nodes = [node for node in self.nodes if node not in children]
-
+    level = [self.node[node]['level'] for node in end_nodes]
+    zipped = zip(level, end_nodes)
+    zipped.sort()
+    sorted_end_nodes = [element[1] for element in zipped] 
+    
     y=40
     dy=0
     # not work well, depends on end notes being sortedin right order, better uselevel info
-    for node in end_nodes:
+    for node in sorted_end_nodes:
       self.node[node]['y']=40+dy
       dy=dy+80
       indent=node.count('_')

@@ -770,9 +770,9 @@ class PrettyGraph(PrettyGraphTemplate):
         name=node_id
       node[node_id]={}
       node[node_id]['name'] = name
-      node[node_id]['x']= random.randint(30, 300)
-      node[node_id]['y']= random.randint(30, 300)
-      print('node', node_id, name)
+      #node[node_id]['x']= random.randint(30, 300)
+      #node[node_id]['y']= random.randint(30, 300)
+      #print('node', node_id, name)
     
       
       names = node_id.split('.')
@@ -794,9 +794,9 @@ class PrettyGraph(PrettyGraphTemplate):
         for attr, value in data_from_str[node_id].items():
           node_data[node_id][attr] = value
     
-    print(node.items())
-    print(edge)
-    print(node_data)
+    #print(node.items())
+    #print(edge)
+    #print(node_data)
 
 
     
