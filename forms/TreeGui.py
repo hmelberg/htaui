@@ -795,7 +795,7 @@ class TreeGui(TreeGuiTemplate):
         row=indent + name
         rows.append(row)
     model_text = "\n".join(rows)
-    print(model_text)
+    #print(model_text)
     self.model_text.text=model_text
     return model_text
   
@@ -861,7 +861,7 @@ class TreeGui(TreeGuiTemplate):
         for attr, value in data_from_str[node_id].items():
           node_data[new_id][attr] = value
     #print('node',node)
-    print('edge', edge)
+    #print('edge', edge)
     self.node = node
     self.edge = edge
     self.node_data = node_data
@@ -1063,8 +1063,8 @@ class TreeGui(TreeGuiTemplate):
         children[start_node]=[end_node]
       if start_node!=end_node:
         parent[end_node]= start_node
-    print('children', children)
-    print('parents', parent)
+    #print('children', children)
+    #print('parents', parent)
 
         
     #end_nodes = [node for node in self.nodes if node not in parent.values()]
@@ -1073,7 +1073,7 @@ class TreeGui(TreeGuiTemplate):
     zipped = zip(level, end_nodes)
     zipped.sort()
     sorted_end_nodes = [element[1] for element in zipped] 
-    print('sorted_end_notes', sorted_end_nodes)
+    #print('sorted_end_notes', sorted_end_nodes)
     
     # defaults 
     # needed for  ys = [self.node[child]['y'] for child in children[node]] to work
@@ -1114,8 +1114,8 @@ class TreeGui(TreeGuiTemplate):
       #print(children_nodes)
       if len(children_nodes)==0:
         break
-    print('after pos',self.node)
-    print('after pos',self.edge)
+    #print('after pos',self.node)
+    #print('after pos',self.edge)
     
     
   def node_position_from_level(self):
@@ -1149,9 +1149,9 @@ class TreeGui(TreeGuiTemplate):
     
     while True:
       parents=['_'.join(node.split('_')[:-1]) for node in children_nodes]
-      print('parents', parents)
+      #print('parents', parents)
       for node in set(parents):
-        print('now node', node)
+        #print('now node', node)
         ys = [self.node[child]['y'] for child in children[node]]
         maxy = max(ys)
         miny = min(ys)
