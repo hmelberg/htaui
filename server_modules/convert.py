@@ -7,24 +7,24 @@ from anvil.tables import app_tables
 import anvil.users
 import anvil.server
 
-# This is a server module. It runs on the Anvil server,
-# rather than in the user's browser.
-#
-# To allow anvil.server.call() to call functions here, we mark
-# them with @anvil.server.callable.
-# Here is an example - you can replace it with your own:
-#
-# @anvil.server.callable
-# def say_hello(name):
-#   print("Hello, " + name + "!")
-#   return 42
-#
 
 @anvil.server.callable
-def _str2model(model, tabs=None):
+def _str2model(model, tabs=None, levels=False):
     
     rows = model.splitlines()
+    # if start with numberswith periods, assume it is level info
+    # example: 1.2.4 sick means forth node child of first node child of root(first node)
     
+    if '.' in rows[2].split(' ')[0]:
+      rows = [(row.split(' ', 1)) for row in rows]
+      rows = rows.sort()
+      rows = [' '*row[0].count('.')*4+row[1] for row in rows]
+    
+    # if start with numberswith w/o periods, assume number is number of tabs
+    # elif rows[1].split(' ')[0][0].isnumeric():
+    #   rows = [' '*(row.split(' ')[0].count('.')*4)+row.split(' ')[1] for row in rows]
+      
+               
     # substitute tab with space    
     if tabs:
         indent=[4*(len(row) - len(row.lstrip(' '))) for row in rows]
@@ -63,7 +63,7 @@ def _str2model(model, tabs=None):
             subtree = [node for node in all_nodes if node.startswith(row)]
             renamed = [node.replace('subtree', path) for node in subtree]
             all_nodes.extend(renamed)
-            print('hei')
+            #print('hei')
             previous_indent=indent
         else:
             if indent==0:

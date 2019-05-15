@@ -759,7 +759,7 @@ class TreeGui(TreeGuiTemplate):
       
       if len(parents)==0:
         break
-    print('levels', self.node)
+    #print('levels', self.node)
     
   def graph2string_click(self, indent=4, **event_args):
     """This method is called when the button is clicked"""
