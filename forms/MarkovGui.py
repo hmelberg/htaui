@@ -794,6 +794,11 @@ class MarkovGui(MarkovGuiTemplate):
     """This method is called when the link is clicked"""
     open_form('front')
 
+  def pdf_graph_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    pass
+
+
 
 
 
