@@ -795,7 +795,13 @@ class MarkovGui(MarkovGuiTemplate):
     open_form('front')
 
   def pdf_graph_click(self, **event_args):
-    """This method is called when the button is clicked"""
+    #img = anvil.server.call('drawdag', nodes=self.node, edges=self.edge, edge_data=self.edge_data, node_data=self.node_data, orientation='vertical')
+    #self.pretty_markov_graph.source=img
+    img=self.pretty_markov_graph.source
+    
+    #my_media=self.file_loader_1.file
+    #processed_image=anvil.server.call('process_image', my_media)
+    download(img)
     pass
 
 
