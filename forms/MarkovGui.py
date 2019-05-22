@@ -580,7 +580,8 @@ class MarkovGui(MarkovGuiTemplate):
     else:
       self.down_object=='node'
       nid = self.node_dropdown.selected_value
-      print(nid)
+      #print(nid)
+      old_name = self.node[self.down_node]['name']
       new_name = self.object_name.text
       self.node[nid]['name'] = self.object_name.text
       self.object_name.text=''
@@ -588,7 +589,23 @@ class MarkovGui(MarkovGuiTemplate):
       items=[ (self.node[node_id]['name'], node_id) for node_id in self.node.keys()] # maybe possible to just append?
       self.node_dropdown.items=items
       self.node_dropdown.selected_value=nid
+      # also reame edge names (automatically by default?)
+      new_edge=defaultdict(dict)
+      for edge, content in self.edge.items():
+        start_name, end_name = content['name'].split(' to ')
+        if start_name==old_name:
+          start_name = new_name
+        if end_name==old_name:
+          end_name=new_name
+        new_name=start_name + ' to '+end_name
+        new_edge[edge]=content
+        new_edge[edge]['name'] = new_name
+        
+      self.edge = new_edge
+      self.edge_dropdown.items=[(content['name'], edge) for edge, content in self.edge.items()]
+      
       self.redraw_graph()
+      
       
   def path_name(self, node_id):
     parent={}
@@ -803,6 +820,14 @@ class MarkovGui(MarkovGuiTemplate):
     #processed_image=anvil.server.call('process_image', my_media)
     download(img)
     pass
+
+  def delete_click(self, **event_args):
+    """Delete object clicked"""
+    if self.down_object=='node':
+      self.delete_node_click()
+    elif self.down_object=='edge':
+      self.delete_edge_click()
+
 
 
 
