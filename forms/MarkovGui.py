@@ -67,12 +67,13 @@ class MarkovGui(MarkovGuiTemplate):
     self.cooperate=False
     
     user = anvil.users.get_user()
+    user = user['email']
     if user:
       models = anvil.server.call('get_models', user=user)
       model=self.pack_model()
       name=self.filename
-      app_tables.Model.add_row(user=user, name=self.filename, content_dict=model, can_edit=[user])
-      #anvil.server.call('save_new_model', user=user, name=self.filename, model=model)
+      #app_tables.model.add_row(user=user, name=self.filename, content_dict=model, can_edit=[user])
+      anvil.server.call('save_new_model', model=model,  name=name, user=user)
       models.append(name)
       self.model_name_dd.items=models
       self.model_name_dd.selected_value=name
