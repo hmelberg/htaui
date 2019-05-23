@@ -52,7 +52,8 @@ class MarkovGui(MarkovGuiTemplate):
     self.node_data = defaultdict(dict)
     self.edge_data = defaultdict(dict)
     self.graph_data = defaultdict(dict)
-      
+    self.filename = None 
+    
     self.attrs_content={}
     
     self.zoom=1
@@ -749,9 +750,32 @@ class MarkovGui(MarkovGuiTemplate):
     #G = anvil.server.call('graph2nx', nodes=self.node, edges=self.edge, node_data=self.node_data, edge_date=self.edge_data)
     img = anvil.server.call('drawdag', nodes=self.node, edges=self.edge, edge_data=self.edge_data, node_data=self.node_data, orientation='vertical')
     self.pretty_markov_graph.source=img
-    
+   
   def save_click(self,  **event_args):
-    """This method is called when the button is clicked"""
+    user = anvil.users.get_user()
+    #print('user', user, user['email'])
+    if user is None:
+      c = confirm("In order to save a table, you need to sign in. Do you wish to sign in now?")
+      c
+      if c:
+        anvil.users.login_with_form()
+      else:
+        pass
+    else:
+      if self.filename is None:
+        self.save_as_click()
+      else:
+        #make it a module function: pack_model?
+        model={}
+        model['nodes']=self.node
+        model['edges']=self.edge
+        model['node_data']=self.node_data
+        model['edge_data']=self.edge_data
+        model['graph_data']=self.graph_data
+        anvil.server.call("save_existing_model", name=self.filename, user=user['email'], model=model)
+
+  
+  def save_as_click(self,  **event_args):
     user = anvil.users.get_user()
     #print('user', user, user['email'])
     if user is None:
@@ -766,13 +790,14 @@ class MarkovGui(MarkovGuiTemplate):
       t = TextBox(placeholder="Name of model")
       alert(content=t, title="Enter the name of the model")
       model={}
+      self.filename=t.text
       model['nodes']=self.node
       model['edges']=self.edge
       model['node_data']=self.node_data
       model['edge_data']=self.edge_data
       model['graph_data']=self.graph_data
       
-      anvil.server.call("save_model", name=t.text, user=user['email'], model=model)
+      anvil.server.call("save_new_model", name=t.text, user=user['email'], model=model)
 
   def load_click(self, **event_args):
     """This method is called when the button is clicked"""
@@ -805,6 +830,7 @@ class MarkovGui(MarkovGuiTemplate):
       
       self.node_dropdown.items = [(self.node[node_id]['name'], node_id) for node_id, content in self.node.items()]
       self.edge_dropdown.items = [(self.edge[edge_id]['name'], edge_id) for edge_id, content in self.edge.items()]
+      self.filename = name
       self.redraw_graph()
 
   def front_page_click(self, **event_args):

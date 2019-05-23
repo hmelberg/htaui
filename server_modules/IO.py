@@ -25,13 +25,17 @@ import pickle
 #
 
 @anvil.server.callable
-def save_model(model, name, user):
-  #model = pickle.dumps(model)
-  app_tables.model.add_row(user=user, name=name,content_dict=model)
+def save_new_model(model, name, user):
+  app_tables.model.add_row(user=user, name=name,content_dict=model, can_edit=[user])
+  
+@anvil.server.callable
+def save_existing_model(model, name, user):
+  existing = app_tables.model.get(can_edit=[user], name=name)
+  existing.update(user=user, name=name,content_dict=model)
 
 @anvil.server.callable  
 def get_models(user):
-  models = app_tables.model.search(user=user['email'])
+  models = app_tables.model.search(can_edit=[user['email']])
   names=[]
   for model in models:
     names.append(model['name'])

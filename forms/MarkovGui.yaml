@@ -204,7 +204,7 @@ components:
       underline: false, icon: ''}
     name: save_as
     layout_properties: {grid_position: 'VICUFL,QPPCZH'}
-    event_bindings: {}
+    event_bindings: {click: save_as_click}
   - type: Button
     properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
       foreground: '', visible: true, text: Load, font_size: null, font: '', spacing_above: small,
