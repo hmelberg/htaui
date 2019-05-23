@@ -761,7 +761,6 @@ class MarkovGui(MarkovGuiTemplate):
     #print(node_data)
 
 
-    
     self.node = node
     self.edge = edge
     self.node_data = node_data
@@ -779,12 +778,11 @@ class MarkovGui(MarkovGuiTemplate):
     self.pretty_markov_graph.source=img
    
   def save_click(self,  **event_args):
-      if self.model_name is None:
-        self.save_as_click()
-      else:
-        #make it a module function: pack_model?
-        model=self.pack_model()
-        anvil.server.call("save_existing_model", name=self.filename, user=user['email'], model=model)
+      model=self.pack_model()
+      anvil.server.call("save_existing_model", 
+                        name=self.model_name, 
+                        user=self.user_name, 
+                        model=model)
 
   
   def save_as_click(self,  **event_args):
@@ -842,10 +840,11 @@ class MarkovGui(MarkovGuiTemplate):
   def cooperate_click(self, **event_args):
     """This method is called when the button is clicked"""
     self.cooperate=True
-    
+    t = TextBox(placeholder="Usernames of co-modellers")
+    alert(content=t, title="Enter the name of the other modellers")
     model=self.pack_model()
     
-    app_tables.open_models.add_row(user=self.user_name, name=self.model_name, content_dict=model)
+    #app_tables.open_models.add_row(user=self.user_name, name=self.model_name, content_dict=model)
 
   def model_name_dd_change(self, **event_args):
     """This method is called when an item is selected"""

@@ -8,7 +8,7 @@ import anvil.users
 import anvil.server
 
 import pickle
-
+from datetime import datetime
 
 
 # This is a server module. It runs on the Anvil server,
@@ -26,12 +26,19 @@ import pickle
 
 @anvil.server.callable
 def save_new_model(model, name, user):
-  app_tables.model.add_row(user=user, name=name,content_dict=model, can_edit=[user])
+  app_tables.model.add_row(user=user, 
+                           name=name,content_dict=model, 
+                           can_edit=[user], 
+                           timestamp=datetime.now())
   
 @anvil.server.callable
 def save_existing_model(model, name, user):
   existing = app_tables.model.get(can_edit=[user], name=name)
-  existing.update(user=user, name=name,content_dict=model)
+  
+  existing.update(user=user, 
+                  name=name,
+                  content_dict=model, 
+                  timestamp=datetime.now())
 
 @anvil.server.callable  
 def get_models(user):
