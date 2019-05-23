@@ -777,7 +777,7 @@ class MarkovGui(MarkovGuiTemplate):
   def load_click(self, **event_args):
     """This method is called when the button is clicked"""
     user = anvil.users.get_user()
-    print('hei')
+    #print('hi')
     if not user:
       c = confirm("In order to load a model, you need to sign in. Do you wish to sign in now?")
       if c:
@@ -785,7 +785,7 @@ class MarkovGui(MarkovGuiTemplate):
     user = anvil.users.get_user()
     
     if user:
-      print('user')
+      #print('user')
       models = anvil.server.call('get_models', user=user)
       t = DropDown(items=models)
       c = confirm("Select model to be loaded", content=t, buttons=[('OK', 'ok'), ('Cancel', 'cancel')])
