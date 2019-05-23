@@ -841,7 +841,11 @@ class MarkovGui(MarkovGuiTemplate):
 
   def cooperate_click(self, **event_args):
     """This method is called when the button is clicked"""
-    pass
+    self.cooperate=True
+    
+    model=self.pack_model()
+    
+    app_tables.open_models.add_row(user=self.user_name, name=self.model_name, content_dict=model)
 
   def model_name_dd_change(self, **event_args):
     """This method is called when an item is selected"""
