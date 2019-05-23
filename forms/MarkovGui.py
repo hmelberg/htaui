@@ -52,7 +52,7 @@ class MarkovGui(MarkovGuiTemplate):
     self.node_data = defaultdict(dict)
     self.edge_data = defaultdict(dict)
     self.graph_data = defaultdict(dict)
-    self.filename = None 
+    self.filename = 'A new model' 
     
     self.attrs_content={}
     
@@ -69,8 +69,23 @@ class MarkovGui(MarkovGuiTemplate):
     user = anvil.users.get_user()
     if user:
       models = anvil.server.call('get_models', user=user)
+      model=self.pack_model()
+      name=self.filename
+      app_tables.Model.add_row(user=user, name=self.filename, content_dict=model, can_edit=[user])
+      #anvil.server.call('save_new_model', user=user, name=self.filename, model=model)
+      models.append(name)
       self.model_name_dd.items=models
+      self.model_name_dd.selected_value=name
       
+  def pack_model(self):
+    model={}
+    model['nodes']=self.node
+    model['edges']=self.edge
+    model['node_data']=self.node_data
+    model['edge_data']=self.edge_data
+    model['graph_data']=self.graph_data
+    return model 
+    
   def xy(self, node):
     return (self.node[node]['x'], self.node[node]['y'])
   
