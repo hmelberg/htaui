@@ -63,7 +63,14 @@ class MarkovGui(MarkovGuiTemplate):
     self.mouse_left_button='up' 
     self.mouse_x=None
     self.mouse_y=None
-  
+    
+    self.cooperate=False
+    
+    user = anvil.users.get_user()
+    if user:
+      models = anvil.server.call('get_models', user=user)
+      self.model_name_dd.items=models
+      
   def xy(self, node):
     return (self.node[node]['x'], self.node[node]['y'])
   
@@ -853,6 +860,37 @@ class MarkovGui(MarkovGuiTemplate):
       self.delete_node_click()
     elif self.down_object=='edge':
       self.delete_edge_click()
+
+  def cooperate_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    pass
+
+  def model_name_dd_change(self, **event_args):
+    """This method is called when an item is selected"""
+    user = anvil.users.get_user()
+    content=anvil.server.call('load_model', user=user, name=self.model_name_dd.selected_value)
+    self.node_data = defaultdict(dict)
+    self.edge_data = defaultdict(dict)
+    
+    self.graph_data = defaultdict(dict)
+    self.node = content['nodes']                                  
+    self.edge = content['edges']
+    self.node_data.update(content['node_data'])
+    self.edge_data.update(content['edge_data'])
+    self.graph_data.update(content['graph_data'])
+    
+    
+    self.node_dropdown.items = [(self.node[node_id]['name'], node_id) for node_id, content in self.node.items()]
+    self.edge_dropdown.items = [(self.edge[edge_id]['name'], edge_id) for edge_id, content in self.edge.items()]
+    self.filename = self.model_name_dd.selected_value
+    self.redraw_graph()
+    
+
+
+
+  
+
+
 
 
 
