@@ -24,22 +24,28 @@ class front(frontTemplate):
 
   def create_decision_tree_click(self, **event_args):
     """This method is called when the button is clicked"""
+    self.sign_in_check()
     open_form(TreeGui())
 
   def create_markov_click(self, **event_args):
     """This method is called when the button is clicked"""
+    self.sign_in_check()
     open_form(MarkovGui())
 
-  def delete_click(self, **event_args):
-    """This method is called when the button is clicked"""
-    pass
 
-  def button_1_click(self, **event_args):
-    """This method is called when the button is clicked"""
-    pass
-
-
-
+  def sign_in_check(self, **event_args):
+    """Check if the person has signed in"""
+    user = anvil.users.get_user()
+    #print('user', user, user['email'])
+    if user is None:
+      c = confirm("""In order to use DecisionSupport, you need to sign in using a user name 
+                  This is because the models you make are private and can only be stored and accessed by you using your username and password. We will never sell or give out usernames.""")
+      c
+      if c:
+        anvil.users.login_with_form()
+      else:
+        open_form('front')
+      
 
 
 

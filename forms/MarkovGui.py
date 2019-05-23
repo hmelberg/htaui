@@ -52,7 +52,7 @@ class MarkovGui(MarkovGuiTemplate):
     self.node_data = defaultdict(dict)
     self.edge_data = defaultdict(dict)
     self.graph_data = defaultdict(dict)
-    self.filename = 'A new model' 
+    self.model_name = 'A new model' 
     
     self.attrs_content={}
     
@@ -67,16 +67,20 @@ class MarkovGui(MarkovGuiTemplate):
     self.cooperate=False
     
     user = anvil.users.get_user()
-    user = user['email']
+    self.user_name = user['email']
+    
     if user:
-      models = anvil.server.call('get_models', user=user)
+      models = anvil.server.call('get_models', user=self.user_name)
       model=self.pack_model()
-      name=self.filename
+      model_name=self.model_name
       #app_tables.model.add_row(user=user, name=self.filename, content_dict=model, can_edit=[user])
-      anvil.server.call('save_new_model', model=model,  name=name, user=user)
-      models.append(name)
+      anvil.server.call('save_new_model', 
+                        model=self.model_name,  
+                        name=self.user_name, 
+                        user=self.user_name)
+      models.append(model_name)
       self.model_name_dd.items=models
-      self.model_name_dd.selected_value=name
+      self.model_name_dd.selected_value=model_name
       
   def pack_model(self):
     model={}
@@ -752,9 +756,9 @@ class MarkovGui(MarkovGuiTemplate):
         for attr, value in data_from_str[node_id].items():
           node_data[node_id][attr] = value
     
-    print(node.items())
-    print(edge)
-    print(node_data)
+    #print(node.items())
+    #print(edge)
+    #print(node_data)
 
 
     
@@ -775,86 +779,44 @@ class MarkovGui(MarkovGuiTemplate):
     self.pretty_markov_graph.source=img
    
   def save_click(self,  **event_args):
-    user = anvil.users.get_user()
-    #print('user', user, user['email'])
-    if user is None:
-      c = confirm("In order to save a table, you need to sign in. Do you wish to sign in now?")
-      c
-      if c:
-        anvil.users.login_with_form()
-      else:
-        pass
-    else:
-      if self.filename is None:
+      if self.model_name is None:
         self.save_as_click()
       else:
         #make it a module function: pack_model?
-        model={}
-        model['nodes']=self.node
-        model['edges']=self.edge
-        model['node_data']=self.node_data
-        model['edge_data']=self.edge_data
-        model['graph_data']=self.graph_data
+        model=self.pack_model()
         anvil.server.call("save_existing_model", name=self.filename, user=user['email'], model=model)
 
   
   def save_as_click(self,  **event_args):
-    user = anvil.users.get_user()
-    #print('user', user, user['email'])
-    if user is None:
-      c = confirm("In order to save a table, you need to sign in. Do you wish to sign in now?")
-      c
-      if c:
-        anvil.users.login_with_form()
-      else:
-        pass
-    else:
-      #user='me'
-      t = TextBox(placeholder="Name of model")
-      alert(content=t, title="Enter the name of the model")
-      model={}
-      self.filename=t.text
-      model['nodes']=self.node
-      model['edges']=self.edge
-      model['node_data']=self.node_data
-      model['edge_data']=self.edge_data
-      model['graph_data']=self.graph_data
-      
-      anvil.server.call("save_new_model", name=t.text, user=user['email'], model=model)
+    t = TextBox(placeholder="Name of model")
+    alert(content=t, title="Enter the name of the model")
+    model=self.pack_model()
+    self.model_name=t.text    
+    anvil.server.call("save_new_model", name=t.text, user=self.user_name, model=model)
 
   def load_click(self, **event_args):
     """This method is called when the button is clicked"""
-    user = anvil.users.get_user()
-    #print('hi')
-    if not user:
-      c = confirm("In order to load a model, you need to sign in. Do you wish to sign in now?")
-      if c:
-        anvil.users.login_with_form()
-    user = anvil.users.get_user()
+    models = anvil.server.call('get_models', user=self.user_name)
+    t = DropDown(items=models)
+    c = confirm("Select model to be loaded", content=t, buttons=[('OK', 'ok'), ('Cancel', 'cancel')])
+    name=t.selected_value
+    content=anvil.server.call('load_model', user=user, name=name)
+    #self.node = defaultdict(dict).update(content['nodes'])                                  
+    #self.edge = defaultdict(dict).update(content['edges'])
+    self.node_data = defaultdict(dict)
+    self.edge_data = defaultdict(dict)
     
-    if user:
-      #print('user')
-      models = anvil.server.call('get_models', user=user)
-      t = DropDown(items=models)
-      c = confirm("Select model to be loaded", content=t, buttons=[('OK', 'ok'), ('Cancel', 'cancel')])
-      name=t.selected_value
-      content=anvil.server.call('load_model', user=user, name=name)
-      #self.node = defaultdict(dict).update(content['nodes'])                                  
-      #self.edge = defaultdict(dict).update(content['edges'])
-      self.node_data = defaultdict(dict)
-      self.edge_data = defaultdict(dict)
-      
-      self.graph_data = defaultdict(dict)
-      self.node = content['nodes']                                  
-      self.edge = content['edges']
-      self.node_data.update(content['node_data'])
-      self.edge_data.update(content['edge_data'])
-      self.graph_data.update(content['graph_data'])
-      
-      self.node_dropdown.items = [(self.node[node_id]['name'], node_id) for node_id, content in self.node.items()]
-      self.edge_dropdown.items = [(self.edge[edge_id]['name'], edge_id) for edge_id, content in self.edge.items()]
-      self.filename = name
-      self.redraw_graph()
+    self.graph_data = defaultdict(dict)
+    self.node = content['nodes']                                  
+    self.edge = content['edges']
+    self.node_data.update(content['node_data'])
+    self.edge_data.update(content['edge_data'])
+    self.graph_data.update(content['graph_data'])
+    
+    self.node_dropdown.items = [(self.node[node_id]['name'], node_id) for node_id, content in self.node.items()]
+    self.edge_dropdown.items = [(self.edge[edge_id]['name'], edge_id) for edge_id, content in self.edge.items()]
+    self.filename = name
+    self.redraw_graph()
 
   def front_page_click(self, **event_args):
     """This method is called when the link is clicked"""

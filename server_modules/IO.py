@@ -35,7 +35,7 @@ def save_existing_model(model, name, user):
 
 @anvil.server.callable  
 def get_models(user):
-  models = app_tables.model.search(can_edit=[user['email']])
+  models = app_tables.model.search(can_edit=[user])
   names=[]
   for model in models:
     names.append(model['name'])
@@ -43,8 +43,8 @@ def get_models(user):
 
 @anvil.server.callable  
 def load_model(user, name):
-  model = app_tables.model.search(user=user['email'], name=name)
+  model = app_tables.model.search(user=user, name=name)
   for m in model:
     content = m['content_dict']
-  print(user['email'], name, model)
+  #print(user['email'], name, model)
   return content

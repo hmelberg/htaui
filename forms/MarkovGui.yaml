@@ -22,7 +22,7 @@ components:
       foreground: '', visible: true, text: Model, font_size: null, font: '', spacing_above: small,
       icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
       underline: false, icon: ''}
-    name: model_name
+    name: model_name_btn
     layout_properties: {grid_position: 'LJCRIC,EBCHXR YGYOSS,KGCZRV'}
     event_bindings: {}
   - type: DropDown
