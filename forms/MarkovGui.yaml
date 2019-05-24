@@ -292,3 +292,7 @@ components:
   name: delete_node
   layout_properties: {grid_position: 'LJCRIC,EBCHXR NUMRJQ,YMLRNQ', slot: title}
   event_bindings: {click: delete_node_click}
+- type: Timer
+  properties: {interval: 2}
+  name: check_for_changes
+  event_bindings: {tick: check_for_changes_tick}

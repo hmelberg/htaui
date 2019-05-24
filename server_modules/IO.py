@@ -8,7 +8,8 @@ import anvil.users
 import anvil.server
 
 import pickle
-from datetime import datetime
+#from datetime import datetime
+import time
 
 
 # This is a server module. It runs on the Anvil server,
@@ -27,18 +28,23 @@ from datetime import datetime
 @anvil.server.callable
 def save_new_model(model, name, user):
   app_tables.model.add_row(user=user, 
-                           name=name,content_dict=model, 
+                           name=name,
+                           content_dict=model, 
                            can_edit=[user], 
-                           timestamp=datetime.now())
+                           timestamp=time.time(),
+                           last_changed = {user : time.time()})
   
 @anvil.server.callable
 def save_existing_model(model, name, user):
   existing = app_tables.model.get(can_edit=[user], name=name)
+  last_changed = existing['last_changed']
+  last_changed[user]=time.time()
   
   existing.update(user=user, 
                   name=name,
                   content_dict=model, 
-                  timestamp=datetime.now())
+                  timestamp=time.time(),
+                  last_changed=last_changed)
 
 @anvil.server.callable  
 def get_models(user):
@@ -54,4 +60,24 @@ def load_model(user, name):
   for m in model:
     content = m['content_dict']
   #print(user['email'], name, model)
+  return content
+
+@anvil.server.callable
+def get_last_change(name, user):
+  content=None
+  existing = app_tables.model.get(can_edit=[user], name=name)
+#   # 'jane_smith' is a Row object from the 'people' table
+
+  
+#   janes_id = jane_smith.get_id()
+
+#   r = app_tables.people.get_by_id(janes_id)
+
+#   # r and jane_smith are equal, as they both
+#   # point to the same row.
+#   # (jane_smith == r)
+
+  #has the model been updatet (by others) after your own last update?
+  if existing['timestamp']>existing['last_changed'][self.user_name]:
+    content=self.load_model(user=user, name=name)
   return content

@@ -64,7 +64,7 @@ class MarkovGui(MarkovGuiTemplate):
     self.mouse_x=None
     self.mouse_y=None
     
-    self.cooperate=False
+    self.cooperation=False
     
     user = anvil.users.get_user()
     self.user_name = user['email']
@@ -75,8 +75,8 @@ class MarkovGui(MarkovGuiTemplate):
       model_name=self.model_name
       #app_tables.model.add_row(user=user, name=self.filename, content_dict=model, can_edit=[user])
       anvil.server.call('save_new_model', 
-                        model=self.model_name,  
-                        name=self.user_name, 
+                        model=model,  
+                        name=self.model_name, 
                         user=self.user_name)
       models.append(model_name)
       self.model_name_dd.items=models
@@ -220,9 +220,7 @@ class MarkovGui(MarkovGuiTemplate):
       self.node[node_id]={}  
       self.node[node_id]['x']=self.up_x
       self.node[node_id]['y']=self.up_y
-#       name = TextBox(placeholder='Name')
-#       alert('Type name of node', buttons=[('OK', 'ok')], content=name)
-#       name=name.text
+
       
       self.node[node_id]['name']=node_id
 #       self.redraw_graph()
@@ -235,6 +233,9 @@ class MarkovGui(MarkovGuiTemplate):
       self.down_node=node_id
       self.object_name.focus()
       self.redraw_graph()
+      
+      if self.cooperation:
+        self.save_click()
     
     # select node - then select what to do with it
     elif (self.down_node!='air') and (self.up_node!='air') and (moved<4) and (self.down_node==self.up_node) and (down_up_delta_time<500000):
@@ -248,18 +249,21 @@ class MarkovGui(MarkovGuiTemplate):
     
     # long click on same node is delete (ask for confirmation?)
     elif (self.down_node!='air') and (self.up_node==self.down_node) and (moved<6) and (down_up_delta_time>500000):
-      print('delete')
+      #print('delete')
       self.delete_node_click()
+      if self.cooperation:
+        self.save_click()
       
     # long click on same edge is delete (ask for confirmation?)
     elif (self.down_edge!='air') and (moved<6) and (down_up_delta_time>500000):
-      print('delete')
+      #print('delete')
       self.delete_edge_click()
-      
+      if self.cooperation:
+        self.save_click()
     # create self reference
     # click on node, move 
     elif (self.down_node!='air') and (moved>10) and (self.down_node==self.up_node):
-      print('self reference', x, y,self.down_node)
+      #print('self reference', x, y,self.down_node)
       self.draw_self_reference(self.down_node)
       edge_id= self.down_node +','+ self.down_node
       self.edge[edge_id]={}
@@ -297,7 +301,10 @@ class MarkovGui(MarkovGuiTemplate):
       self.edge[edge_id]['end_node_name'] = up_node_name
       self.edge_dropdown.items=[(self.edge[edge]['name'],edge) for edge in self.edge.keys()] 
       self.redraw_graph()
-     
+      
+      if self.cooperation:
+        self.save_click() 
+    
     # if let go in free space, move node (and its edges ... or maybe just not allow node moving?)
     elif (self.down_node !='air') and (up_node=='air'):
       self.node[self.down_node]['x'] = up_x
@@ -759,8 +766,7 @@ class MarkovGui(MarkovGuiTemplate):
     #print(node.items())
     #print(edge)
     #print(node_data)
-
-
+    
     self.node = node
     self.edge = edge
     self.node_data = node_data
@@ -779,18 +785,20 @@ class MarkovGui(MarkovGuiTemplate):
    
   def save_click(self,  **event_args):
       model=self.pack_model()
-      anvil.server.call("save_existing_model", 
+      anvil.server.call("save_existing_model",
+                        model=model,
                         name=self.model_name, 
-                        user=self.user_name, 
-                        model=model)
-
-  
+                        user=self.user_name)
+      
   def save_as_click(self,  **event_args):
     t = TextBox(placeholder="Name of model")
     alert(content=t, title="Enter the name of the model")
     model=self.pack_model()
     self.model_name=t.text    
-    anvil.server.call("save_new_model", name=t.text, user=self.user_name, model=model)
+    anvil.server.call("save_new_model",
+                      model=model,
+                      name=t.text, 
+                      user=self.user_name)
 
   def load_click(self, **event_args):
     """This method is called when the button is clicked"""
@@ -813,7 +821,7 @@ class MarkovGui(MarkovGuiTemplate):
     
     self.node_dropdown.items = [(self.node[node_id]['name'], node_id) for node_id, content in self.node.items()]
     self.edge_dropdown.items = [(self.edge[edge_id]['name'], edge_id) for edge_id, content in self.edge.items()]
-    self.filename = name
+    self.model_name = name
     self.redraw_graph()
 
   def front_page_click(self, **event_args):
@@ -866,6 +874,29 @@ class MarkovGui(MarkovGuiTemplate):
     self.filename = self.model_name_dd.selected_value
     self.redraw_graph()
     
+
+  def check_for_changes_tick(self, **event_args):
+    """This method is called Every [interval] seconds. Does not trigger if [interval] is 0."""
+    content = anvil.server.call('get_last_change', 
+                      user=self.user_name, 
+                      name=self.model_name)
+    if content:
+      self.node_data = defaultdict(dict)
+      self.edge_data = defaultdict(dict) 
+      self.graph_data = defaultdict(dict)
+      
+      self.node = content['nodes']                                  
+      self.edge = content['edges']
+      self.node_data.update(content['node_data'])
+      self.edge_data.update(content['edge_data'])
+      self.graph_data.update(content['graph_data'])
+      
+      self.node_dropdown.items = [(self.node[node_id]['name'], node_id) for node_id, content in self.node.items()]
+      self.edge_dropdown.items = [(self.edge[edge_id]['name'], edge_id) for edge_id, content in self.edge.items()]
+      #self.filename = name
+      self.redraw_graph()
+      
+
 
 
 
