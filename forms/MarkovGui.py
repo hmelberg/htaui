@@ -52,7 +52,9 @@ class MarkovGui(MarkovGuiTemplate):
     self.node_data = defaultdict(dict)
     self.edge_data = defaultdict(dict)
     self.graph_data = defaultdict(dict)
-    self.model_name = 'A new model' 
+    
+    self.model_name = 'A new model'
+    self.model_version = 'A new version' 
     
     self.attrs_content={}
     
