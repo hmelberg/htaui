@@ -61,11 +61,32 @@ def get_versions(user, model_name):
   
   names=[]
   for version in versions:
-    text = version['version'] + '(' + time.localtime(version['timestamp']+')')
+    text = version['version'] + ' (' + time.localtime(version['timestamp']+')')
     names.append(text)
   names.sort(key=lambda name: name.rsplit('(',1))
   return names
 
+@anvil.server.callable  
+def get_version2id_dict(user, model_name):
+  versions = app_tables.model.search(can_edit=[user], name=model_name)
+  
+  items={}
+  for version in versions:
+    text = version['version'] + ' (' + time.ctime(version['timestamp']+')')
+    items[text] = version.get_id()
+    # todo: sort by timestamp
+  return items
+
+@anvil.server.callable  
+def get_version2id_list(user, model_name):
+  versions = app_tables.model.search(can_edit=[user], name=model_name)
+  
+  items=[]
+  for version in versions:
+    text = version['version'] + ' (' + time.ctime(version['timestamp']+')')
+    items.append((text,version.get_id()))
+    # todo: sort by timestamp
+  return items
 
 @anvil.server.callable  
 def get_row_id(user, model_name, version):
@@ -108,19 +129,8 @@ def get_last_change(name, user):
   content=None
   existing = app_tables.model.get(can_edit=[user], name=name)
   
-    
-#   # 'jane_smith' is a Row object from the 'people' table
 
-  
-#   janes_id = jane_smith.get_id()
-
-#   r = app_tables.people.get_by_id(janes_id)
-
-#   # r and jane_smith are equal, as they both
-#   # point to the same row.
-#   # (jane_smith == r)
-
-  #has the model been updatet (by others) after your own last update?
+  #has the model been updated (by others) after your own last update?
   if existing['timestamp']>existing['last_changed'][user]:
     content=self.load_model(user=user, name=name)
   return content

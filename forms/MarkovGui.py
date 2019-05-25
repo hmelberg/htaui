@@ -13,6 +13,8 @@ from collections import defaultdict
 import math
 from datetime import datetime, timedelta
 import random
+import time
+
 
 # colors
 color_node = "#838b8b"
@@ -97,8 +99,11 @@ class MarkovGui(MarkovGuiTemplate):
                                          user=self.user_name, 
                                          model_name=self.model_name, 
                                          version=self.model_version)
+        text = self.model_version + ' (' + time.ctime(time.time()) + ')' 
+        
+        self.model_versions_dd.items = [(text, self.model_id)]
       else:
-        open_form(MarkovGui)
+        open_form('front')
     
     model=self.pack_model()
     model_name=self.model_name
@@ -893,7 +898,7 @@ class MarkovGui(MarkovGuiTemplate):
                               user=user_name, 
                               name=model_name)
     
-    versions = anvil.server.call('get_versions', 
+    versions = anvil.server.call('get_version2id_list', 
                                  user=user_name,
                                  name=model_name)
     
