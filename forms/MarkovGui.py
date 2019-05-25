@@ -899,8 +899,13 @@ class MarkovGui(MarkovGuiTemplate):
     
     self.model_versions_dd.items = versions
     
-    self.model_version = self.model_versions_dd.selected_value
+    model_version_id = self.model_versions_dd.selected_value
     
+#     for version in self.model_versions_dd.items:
+#       if version[1]== model_version_id:
+#         model_version_name=version[0]
+#         break
+   
     self.node_data = defaultdict(dict)
     self.edge_data = defaultdict(dict)
     
@@ -969,6 +974,11 @@ class MarkovGui(MarkovGuiTemplate):
     """This method is called when the button is clicked"""
     self.down_object = 'model'
     self.make_attrs_gui()
+
+  def model_versions_dd_change(self, **event_args):
+    """This method is called when an item is selected"""
+    pass
+
 
 
 
