@@ -11,7 +11,7 @@ import anvil.users
 
 from collections import defaultdict
 import math
-from datetime import datetime, timedelta
+#from datetime import datetime, timedelta
 import random
 import time
 
@@ -228,10 +228,11 @@ class MarkovGui(MarkovGuiTemplate):
     
     # clicked on edge
     if self.down_object=='edge' and (down_up_delta_time<500000):
-      self.node_dropdown.border=color_unfocus
       
+      self.node_dropdown.border=color_unfocus
       self.make_attrs_gui()
       self.edge_dropdown.selected_value=self.down_edge
+      
       self.redraw_graph()
       self.draw_edge(self.down_edge, fill_color=color_selected)
        
@@ -558,10 +559,23 @@ class MarkovGui(MarkovGuiTemplate):
     del self.node[self.down_node]
     # remove all edges that point to or from the deleted node
     self.edge = {edge_id:attrs for edge_id, attrs in self.edge.items() if self.down_node not in edge_id}
+    self.fill_node_edge_dd()
     self.redraw_graph()
+
+  def fill_node_dd(self):
+    self.node_dropdown.items =[(content['name'], node) for node, content in self.node.items()]
+       
+  def fill_edge_dd(self):
+    self.edge_dropdown.items =[(content['name'], edge) for edge, content in self.edge.items()]
+  
+  def fill_node_edge_dd(self):
+    self.node_dropdown.items =[(content['name'], node) for node, content in self.node.items()]
+    self.edge_dropdown.items =[(content['name'], edge) for edge, content in self.edge.items()]
+                         
   
   def delete_edge_click(self, **event_args):
     del self.edge[self.down_edge]
+    self.fill_edge_dd()
     self.redraw_graph()
 
   def node_attribute_value_pressed_enter(self, **event_args):
@@ -608,20 +622,6 @@ class MarkovGui(MarkovGuiTemplate):
       self.radius=self.radius*(1+z)
       self.redraw_graph()
   
-#   def zoom_in_click(self, **event_args):
-#       z=-0.1  
-#       for node in self.node.keys():
-#         self.node[node]['x'] = (1+z)*self.node[node]['x'] -(z*self.down_x) 
-#         self.node[node]['y'] = (1+z)*self.node[node]['y'] -(z*self.down_y) 
-    
-#       self.redraw_graph()
-
-#   def zoom_out_click(self, **event_args):
-#       z=0.1 
-#       for node in self.node.keys():
-#         self.node[node]['x'] = (1+z)*self.node[node]['x'] -(z*self.down_x) 
-#         self.node[node]['y'] = (1+z)*self.node[node]['y'] -(z*self.down_y)
-#       self.redraw_graph()
 
   def object_name_pressed_enter(self, **event_args):
     """
@@ -695,23 +695,7 @@ class MarkovGui(MarkovGuiTemplate):
   def graph2string_click(self, indent=4, **event_args):
     """This method is called when the button is clicked"""
     
-    # may use set
-#     nodes_with_children = [node[0] for node in self.edge.keys() if node[0]!= node[1]]
-    
-#     nodes_wo_children = [node for node in self.node.keys() if (node not in nodes_with_children)]
-    
-#     nodes_with_parents = [node[1] for node in self.edge.keys()]
-#     nodes_wo_parents = [node for node in self.node.keys() if node not in nodes_with_parents]
-#     root_nodes = [node for node in self.node.keys() if node not in parent.keys()]
-    # dict comprension not work in skulpt(?), so for-next loop instead
-    
-   
-#     name={}
-   
-#     for node_id in self.node.keys():
-#       name[node_id] = self.node[node]['name']
-    
-    # maybe do not ned to copy here
+    # maybe do not need to copy here
     node_data=self.node_data
     nodes = self.node.keys()
     
@@ -979,7 +963,7 @@ class MarkovGui(MarkovGuiTemplate):
                       version = self.model_version)
       self.model_versions_dd.items = anvil.server.call('get_version2id_list', 
                                                  user=self.user_name, 
-                                                 name=self.model_name)
+                                                 model_name=self.model_name)
       self.model_versions_dd.selected_value = self.model_version
       self.model_id = anvil.server.call('get_row_id', 
                                          user=self.user_name, 
