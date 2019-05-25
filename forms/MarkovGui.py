@@ -814,7 +814,8 @@ class MarkovGui(MarkovGuiTemplate):
       anvil.server.call("save_existing_model",
                         model=model,
                         name=self.model_name, 
-                        user=self.user_name)
+                        user=self.user_name,
+                        version=self.model_version)
       
   def save_as_click(self,  **event_args):
     t = TextBox(placeholder="Name of model")
@@ -824,7 +825,8 @@ class MarkovGui(MarkovGuiTemplate):
     anvil.server.call("save_new_model",
                       model=model,
                       name=t.text, 
-                      user=self.user_name)
+                      user=self.user_name,
+                      version = self.model_version)
 
   def load_click(self, **event_args):
     """This method is called when the button is clicked"""
@@ -962,6 +964,27 @@ class MarkovGui(MarkovGuiTemplate):
 #     self.edge_dropdown.items = [(self.edge[edge_id]['name'], edge_id) for edge_id, content in self.edge.items()]
 #     self.model_name = name
 #     self.redraw_graph()
+
+  def save_new_version_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    t = TextBox(placeholder="Name of this version")
+    c= confirm(content=t, title="Enter the name of this version of the model")
+    if c:
+      model=self.pack_model()
+      self.model_version=t.text    
+      anvil.server.call("save_new_model",
+                      model=model,
+                      name=t.text, 
+                      user=self.user_name,
+                      version = self.model_version)
+      self.model_versions_dd.items = anvil.server.call('get_version2id_list', 
+                                                 user=self.user_name, 
+                                                 name=self.model_name)
+      self.model_versions_dd.selected_value = self.model_version
+      self.model_id = anvil.server.call('get_row_id', 
+                                         user=self.user_name, 
+                                         name=self.model_name,
+                                         version = self.model_version)
 
 
 

@@ -36,7 +36,7 @@ def save_new_model(model, name, user, version):
                            last_changed = {user : time.time()})
   
 @anvil.server.callable
-def save_existing_model(model, name, user):
+def save_existing_model(model, name, user, version):
   existing = app_tables.model.get(can_edit=[user], name=name)
   last_changed = existing['last_changed']
   last_changed[user]=time.time()
@@ -45,7 +45,8 @@ def save_existing_model(model, name, user):
                   name=name,
                   content_dict=model, 
                   timestamp=time.time(),
-                  last_changed=last_changed)
+                  last_changed=last_changed,
+                  version=version)
 
 @anvil.server.callable  
 def get_models(user):
