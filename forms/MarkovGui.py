@@ -73,6 +73,7 @@ class MarkovGui(MarkovGuiTemplate):
     self.user_name = user['email']
     
     models = anvil.server.call('get_models', user=self.user_name)
+    
     model=self.pack_model()
     model_name=self.model_name
     #app_tables.model.add_row(user=user, name=self.filename, content_dict=model, can_edit=[user])
@@ -826,6 +827,9 @@ class MarkovGui(MarkovGuiTemplate):
     self.model_name = name
     self.redraw_graph()
 
+ 
+    
+    
   def front_page_click(self, **event_args):
     """This method is called when the link is clicked"""
     open_form('front')
@@ -912,6 +916,30 @@ class MarkovGui(MarkovGuiTemplate):
       #self.filename = name
       self.redraw_graph()
       
+
+  def new_model_btn_click(self, **event_args):
+    open_form('MarkovGui')
+#     """This method is called when the button is clicked"""
+#     t = TextBox()
+#     c = confirm("Name of the model", content=t, buttons=[('OK', 'ok'), ('Cancel', 'cancel')])
+
+#     #self.node = defaultdict(dict).update(content['nodes'])                                  
+#     #self.edge = defaultdict(dict).update(content['edges'])
+#     self.node_data = defaultdict(dict)
+#     self.edge_data = defaultdict(dict)
+    
+#     self.graph_data = defaultdict(dict)
+#     self.node = content['nodes']                                  
+#     self.edge = content['edges']
+#     self.node_data.update(content['node_data'])
+#     self.edge_data.update(content['edge_data'])
+#     self.graph_data.update(content['graph_data'])
+    
+#     self.node_dropdown.items = [(self.node[node_id]['name'], node_id) for node_id, content in self.node.items()]
+#     self.edge_dropdown.items = [(self.edge[edge_id]['name'], edge_id) for edge_id, content in self.edge.items()]
+#     self.model_name = name
+#     self.redraw_graph()
+
 
 
 

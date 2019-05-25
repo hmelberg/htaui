@@ -69,7 +69,10 @@ def get_versions(user, model_name):
 @anvil.server.callable  
 def get_row_id(user, model, version):
   versions = app_tables.model.search(can_edit=[user], name=model_name, versions = version)
+  version=versions[0]
+  print(versions[0])
   row_id = versions[0].get_id()
+  print(row_id)
   return row_id
 
 
