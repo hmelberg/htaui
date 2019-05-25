@@ -73,8 +73,7 @@ class MarkovGui(MarkovGuiTemplate):
     
     user = anvil.users.get_user()
     self.user_name = user['email']
-    
-    models = anvil.server.call('get_models', user=self.user_name)
+   
     
     if model_id:
       self.load_click(model_id=model_id)
@@ -105,13 +104,9 @@ class MarkovGui(MarkovGuiTemplate):
       else:
         open_form('front')
     
-    model=self.pack_model()
-    model_name=self.model_name
-    #app_tables.model.add_row(user=user, name=self.filename, content_dict=model, can_edit=[user])
-    
-    models.append(model_name)
+    models = anvil.server.call('get_models', user=self.user_name)
     self.model_name_dd.items=models
-    self.model_name_dd.selected_value=model_name
+    self.model_name_dd.selected_value=self.model_name
       
   def pack_model(self):
     model={}
@@ -900,11 +895,11 @@ class MarkovGui(MarkovGuiTemplate):
     
     versions = anvil.server.call('get_version2id_list', 
                                  user=user_name,
-                                 name=model_name)
+                                 model_name=model_name)
     
-    self.model_version_dd.items = versions
+    self.model_versions_dd.items = versions
     
-    self.model_version = self.model_version_dd.selected_value
+    self.model_version = self.model_versions_dd.selected_value
     
     self.node_data = defaultdict(dict)
     self.edge_data = defaultdict(dict)

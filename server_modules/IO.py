@@ -61,9 +61,10 @@ def get_versions(user, model_name):
   
   names=[]
   for version in versions:
-    text = version['version'] + ' (' + time.localtime(version['timestamp']+')')
+    text = version['version'] + ' (' + time.ctime(version['timestamp']) +')'
     names.append(text)
   names.sort(key=lambda name: name.rsplit('(',1))
+  names = [name.rsplit('(', 1) for name in names]
   return names
 
 @anvil.server.callable  
@@ -72,7 +73,7 @@ def get_version2id_dict(user, model_name):
   
   items={}
   for version in versions:
-    text = version['version'] + ' (' + time.ctime(version['timestamp']+')')
+    text = version['version'] + ' (' + time.ctime(version['timestamp'])+')'
     items[text] = version.get_id()
     # todo: sort by timestamp
   return items
@@ -83,9 +84,9 @@ def get_version2id_list(user, model_name):
   
   items=[]
   for version in versions:
-    text = version['version'] + ' (' + time.ctime(version['timestamp']+')')
+    text = version['version'] + ' (' + time.ctime(version['timestamp'])+')'
     items.append((text,version.get_id()))
-    # todo: sort by timestamp
+    items.sort(key = lambda v: v[0].rsplit('(',1))
   return items
 
 @anvil.server.callable  
@@ -108,11 +109,10 @@ def load_model(user, name):
 
 @anvil.server.callable  
 def load_latest_model(user, name):
-  model = app_tables.model.search(user=user, name=name)
-  versions = get_versions(user=user, model_name=name)
-  version = versions[0]
-  content = version['content_dict']
-  #print(user['email'], name, model)
+  versions = get_version2id_list(user=user, model_name=name)
+  row_id = versions[0][1]
+  content=load_model_by_row_id(row_id)
+
   return content
 
 
