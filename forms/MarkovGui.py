@@ -53,8 +53,9 @@ class MarkovGui(MarkovGuiTemplate):
     self.edge_data = defaultdict(dict)
     self.graph_data = defaultdict(dict)
     
-    self.model_name = 'A new model'
-    self.model_version = 'A new version' 
+    self.model_name = "Give me a name"
+    self.model_version = "Give me a version description" 
+    self.model_id = None
     
     self.attrs_content={}
     
@@ -71,18 +72,17 @@ class MarkovGui(MarkovGuiTemplate):
     user = anvil.users.get_user()
     self.user_name = user['email']
     
-    if user:
-      models = anvil.server.call('get_models', user=self.user_name)
-      model=self.pack_model()
-      model_name=self.model_name
-      #app_tables.model.add_row(user=user, name=self.filename, content_dict=model, can_edit=[user])
-      anvil.server.call('save_new_model', 
-                        model=model,  
-                        name=self.model_name, 
-                        user=self.user_name)
-      models.append(model_name)
-      self.model_name_dd.items=models
-      self.model_name_dd.selected_value=model_name
+    models = anvil.server.call('get_models', user=self.user_name)
+    model=self.pack_model()
+    model_name=self.model_name
+    #app_tables.model.add_row(user=user, name=self.filename, content_dict=model, can_edit=[user])
+    anvil.server.call('save_new_model', 
+                      model=model,  
+                      name=self.model_name, 
+                      user=self.user_name)
+    models.append(model_name)
+    self.model_name_dd.items=models
+    self.model_name_dd.selected_value=model_name
       
   def pack_model(self):
     model={}
@@ -858,8 +858,22 @@ class MarkovGui(MarkovGuiTemplate):
 
   def model_name_dd_change(self, **event_args):
     """This method is called when an item is selected"""
-    user = anvil.users.get_user()
-    content=anvil.server.call('load_model', user=user, name=self.model_name_dd.selected_value)
+    user_name = self.user_name
+    model_name=self.model_name_dd.selected_value
+    self.model_name = self.model_name_dd.selected_value
+    
+    content=anvil.server.call('load_latest_model', 
+                              user=user_name, 
+                              name=model_name)
+    
+    versions = anvil.server.call('get_versions', 
+                                 user=user_name,
+                                 name=model_name)
+    
+    self.model_version_dd.items = versions
+    
+    self.model_version = self.model_version_dd.selected_value
+    
     self.node_data = defaultdict(dict)
     self.edge_data = defaultdict(dict)
     
@@ -873,7 +887,7 @@ class MarkovGui(MarkovGuiTemplate):
     
     self.node_dropdown.items = [(self.node[node_id]['name'], node_id) for node_id, content in self.node.items()]
     self.edge_dropdown.items = [(self.edge[edge_id]['name'], edge_id) for edge_id, content in self.edge.items()]
-    self.filename = self.model_name_dd.selected_value
+    
     self.redraw_graph()
     
 
@@ -898,6 +912,8 @@ class MarkovGui(MarkovGuiTemplate):
       #self.filename = name
       self.redraw_graph()
       
+
+
 
 
 

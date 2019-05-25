@@ -55,6 +55,25 @@ def get_models(user):
   return names     
 
 @anvil.server.callable  
+def get_versions(user, model_name):
+  versions = app_tables.model.search(can_edit=[user], name=model_name)
+  
+  names=[]
+  for version in versions:
+    text = version['version'] + '(' + time.localtime(version['timestamp']+')')
+    names.append(text)
+  names.sort(key=lambda name: name.rsplit('(',1))
+  return names
+
+
+@anvil.server.callable  
+def get_row_id(user, model, version):
+  versions = app_tables.model.search(can_edit=[user], name=model_name, versions = version)
+  row_id = versions[0].get_id()
+  return row_id
+
+
+@anvil.server.callable  
 def load_model(user, name):
   model = app_tables.model.search(user=user, name=name)
   for m in model:
@@ -62,10 +81,30 @@ def load_model(user, name):
   #print(user['email'], name, model)
   return content
 
+@anvil.server.callable  
+def load_latest_model(user, name):
+  model = app_tables.model.search(user=user, name=name)
+  versions = get_versions(user=user, model_name=name)
+  version = versions[0]
+  content = version['content_dict']
+  #print(user['email'], name, model)
+  return content
+
+
+
+@anvil.server.callable  
+def load_model_by_row_id(row_id):
+  model = app_tables.model.get_by_id(row_id)
+  content = model['content_dict']
+  return content
+
+
 @anvil.server.callable
 def get_last_change(name, user):
   content=None
   existing = app_tables.model.get(can_edit=[user], name=name)
+  
+    
 #   # 'jane_smith' is a Row object from the 'people' table
 
   
