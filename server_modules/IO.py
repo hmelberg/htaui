@@ -117,6 +117,6 @@ def get_last_change(name, user):
 #   # (jane_smith == r)
 
   #has the model been updatet (by others) after your own last update?
-  if existing['timestamp']>existing['last_changed'][self.user_name]:
+  if existing['timestamp']>existing['last_changed'][user]:
     content=self.load_model(user=user, name=name)
   return content
