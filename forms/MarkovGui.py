@@ -24,7 +24,7 @@ color_text = '#000000' # black
 
 
 class MarkovGui(MarkovGuiTemplate):
-  def __init__(self, **properties):
+  def __init__(self, model_id=None, **properties):
     self.init_components(**properties)
     
     self.down_x=None
@@ -42,20 +42,16 @@ class MarkovGui(MarkovGuiTemplate):
     self.up_x=None
     self.up_y=None
     self.up_node=None
-    seld_up_edge=None
+    self_up_edge=None
     self.up_time=None
     self.up_object=None
-
+    
     self.node = defaultdict(dict)
     self.edge = defaultdict(dict)
     
     self.node_data = defaultdict(dict)
     self.edge_data = defaultdict(dict)
     self.graph_data = defaultdict(dict)
-    
-    self.model_name = "Give me a name"
-    self.model_version = "Give me a version description" 
-    self.model_id = None
     
     self.attrs_content={}
     
@@ -69,10 +65,39 @@ class MarkovGui(MarkovGuiTemplate):
     
     self.cooperation=False
     
+    self.model_name = None
+    self.model_version = None 
+    self.model_id = None
+    
     user = anvil.users.get_user()
     self.user_name = user['email']
     
     models = anvil.server.call('get_models', user=self.user_name)
+    
+    if model_id:
+      self.load_click(model_id=model_id)
+    else:      
+      name= TextBox(placeholder="Name of model")
+      c = confirm(content=name, 
+                  title="Enter the name of the model",    
+                  buttons=[("OK", "OK"),("Cancel", "Cancel")])
+      # todo: check that name is not taken already
+      if c=='OK':
+        model=self.pack_model()
+        self.model_name=name.text    
+        self.model_version = 'First version'
+        anvil.server.call("save_new_model",
+                          model=model,
+                          name=name.text, 
+                          user=self.user_name)
+        self.model_name = self.model_name
+        self.model_version = "First version" 
+        self.model_id =anvil.server.call('get_row_id', 
+                                         user=self.user_name, 
+                                         model_name=self.model_name, 
+                                         version=self.model_version)
+      else:
+        open_form(MarkovGui)
     
     model=self.pack_model()
     model_name=self.model_name
