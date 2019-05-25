@@ -89,7 +89,8 @@ class MarkovGui(MarkovGuiTemplate):
         anvil.server.call("save_new_model",
                           model=model,
                           name=name.text, 
-                          user=self.user_name)
+                          user=self.user_name,
+                          version=self.model_version)
         self.model_name = self.model_name
         self.model_version = "First version" 
         self.model_id =anvil.server.call('get_row_id', 
@@ -102,10 +103,7 @@ class MarkovGui(MarkovGuiTemplate):
     model=self.pack_model()
     model_name=self.model_name
     #app_tables.model.add_row(user=user, name=self.filename, content_dict=model, can_edit=[user])
-    anvil.server.call('save_new_model', 
-                      model=model,  
-                      name=self.model_name, 
-                      user=self.user_name)
+    
     models.append(model_name)
     self.model_name_dd.items=models
     self.model_name_dd.selected_value=model_name
