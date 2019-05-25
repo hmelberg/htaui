@@ -11,7 +11,7 @@ import anvil.users
 
 from collections import defaultdict
 import math
-#from datetime import datetime, timedelta
+from datetime import datetime, timedelta
 import random
 import time
 
@@ -79,6 +79,7 @@ class MarkovGui(MarkovGuiTemplate):
       self.load_click(model_id=model_id)
     else:      
       name= TextBox(placeholder="Name of model")
+      
       c = confirm(content=name, 
                   title="Enter the name of the model",    
                   buttons=[("OK", "OK"),("Cancel", "Cancel")])
@@ -233,6 +234,11 @@ class MarkovGui(MarkovGuiTemplate):
       self.make_attrs_gui()
       self.edge_dropdown.selected_value=self.down_edge
       
+      new_edge=self.edge_dropdown.selected_value
+  
+      self.make_attrs_gui()
+      self.object_name.placeholder = self.edge[self.down_edge]['name']
+
       self.redraw_graph()
       self.draw_edge(self.down_edge, fill_color=color_selected)
        
