@@ -529,8 +529,12 @@ class MarkovGui(MarkovGuiTemplate):
 
     if self.down_object=='edge':
       attrdict = self.edge_data[self.down_edge]
-    else:
+    elif self.down_object =='node':
       attrdict = self.node_data[self.down_node]
+    elif self.down_object == 'model':
+      attrdict = self.graph_data['model_attrs']
+    elif self.down_object == 'version':
+      attrdict = self.graph_data['version_attrs']
     
     for attr, content in attrdict.items():
       attrs_name[attr] = Label(text=attr)
@@ -589,6 +593,10 @@ class MarkovGui(MarkovGuiTemplate):
       self.node_data[self.down_node][self.node_attribute_name.text]=self.node_attribute_value.text
     elif self.down_object=='edge':
       self.edge_data[self.down_edge][self.node_attribute_name.text]=self.node_attribute_value.text
+    elif self.down_object=='model':
+      self.graph_data['model_attrs'][self.node_attribute_name.text]=self.node_attribute_value.text
+    elif self.down_object=='version':
+      self.graph_data['version_attrs'][self.node_attribute_name.text]=self.node_attribute_value.text
     self.make_attrs_gui()
     self.node_attribute_value.text=None
    
@@ -934,26 +942,7 @@ class MarkovGui(MarkovGuiTemplate):
 
   def new_model_btn_click(self, **event_args):
     open_form('MarkovGui')
-#     """This method is called when the button is clicked"""
-#     t = TextBox()
-#     c = confirm("Name of the model", content=t, buttons=[('OK', 'ok'), ('Cancel', 'cancel')])
 
-#     #self.node = defaultdict(dict).update(content['nodes'])                                  
-#     #self.edge = defaultdict(dict).update(content['edges'])
-#     self.node_data = defaultdict(dict)
-#     self.edge_data = defaultdict(dict)
-    
-#     self.graph_data = defaultdict(dict)
-#     self.node = content['nodes']                                  
-#     self.edge = content['edges']
-#     self.node_data.update(content['node_data'])
-#     self.edge_data.update(content['edge_data'])
-#     self.graph_data.update(content['graph_data'])
-    
-#     self.node_dropdown.items = [(self.node[node_id]['name'], node_id) for node_id, content in self.node.items()]
-#     self.edge_dropdown.items = [(self.edge[edge_id]['name'], edge_id) for edge_id, content in self.edge.items()]
-#     self.model_name = name
-#     self.redraw_graph()
 
   def save_new_version_click(self, **event_args):
     """This method is called when the button is clicked"""
@@ -975,6 +964,12 @@ class MarkovGui(MarkovGuiTemplate):
                                          user=self.user_name, 
                                          name=self.model_name,
                                          version = self.model_version)
+
+  def model_name_btn_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    self.down_object = 'model'
+    self.make_attrs_gui()
+
 
 
 

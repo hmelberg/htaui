@@ -24,7 +24,7 @@ components:
       underline: false, icon: ''}
     name: model_name_btn
     layout_properties: {grid_position: 'LJCRIC,EBCHXR YGYOSS,KGCZRV'}
-    event_bindings: {}
+    event_bindings: {click: model_name_btn_click}
   - type: DropDown
     properties: {}
     name: model_name_dd
