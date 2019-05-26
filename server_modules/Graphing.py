@@ -167,29 +167,29 @@ def get_coordinates(edges=None, orientation='horizontal'):
   
   
   
-@anvil.server.callable  
-def coortest():
-    G = nx.DiGraph()
+# @anvil.server.callable  
+# def coortest():
+#     G = nx.DiGraph()
     
-    from networkx.drawing.nx_agraph import  graphviz_layout
-    #from networkx.nx_agraph.write_dot import write_dot
-    G.add_edge("Portugal", "Spain")
-    G.add_edge("Spain","France")
-    G.add_edge("France","Belgium")
-    G.add_edge("France","Germany")
-    G.add_edge("France","Italy")
-    G.add_edge("Belgium","Netherlands")
+#     from networkx.drawing.nx_agraph import  graphviz_layout
+#     #from networkx.nx_agraph.write_dot import write_dot
+#     G.add_edge("Portugal", "Spain")
+#     G.add_edge("Spain","France")
+#     G.add_edge("France","Belgium")
+#     G.add_edge("France","Germany")
+#     G.add_edge("France","Italy")
+#     G.add_edge("Belgium","Netherlands")
 
-    #write_dot(G,'test.dot')
-    #nx.write_dot(G)
-    #pos = nx.pygraphviz_layout(G, prog = 'dot')
-    #print(pos)
-    #a = nx.agraph.graphviz_layout(G)
+#     #write_dot(G,'test.dot')
+#     #nx.write_dot(G)
+#     #pos = nx.pygraphviz_layout(G, prog = 'dot')
+#     #print(pos)
+#     #a = nx.agraph.graphviz_layout(G)
     
-    pos=graphviz_layout(G, prog='dot')
-#     from networkx.drawing.nx_pydot import write_dot
-#     pos = nx.nx_pydot.graphviz_layout(G)
-    print(pos)
+#     pos=graphviz_layout(G, prog='dot')
+# #     from networkx.drawing.nx_pydot import write_dot
+# #     pos = nx.nx_pydot.graphviz_layout(G)
+#     print(pos)
 
 # f = Digraph('finite_state_machine', filename='fsm.gv')
 # f.attr(rankdir='LR', size='8,5')
