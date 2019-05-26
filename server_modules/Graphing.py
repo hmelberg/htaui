@@ -7,20 +7,25 @@ from anvil.tables import app_tables
 import anvil.users
 import anvil.server
 
+import pygraphviz as pgv
+
 
 import networkx as nx
 
-import matplotlib.pyplot as plt
+#import matplotlib.pyplot as plt
 import anvil.mpl_util
 
 
 import anvil.media
+from networkx.drawing.nx_agraph import  graphviz_layout
+from networkx.drawing.nx_agraph import from_agraph
+#nx.nx_agraph.
+#from networkx.drawing import  pydot_layout
 
-
-import numpy as np
-import matplotlib.pyplot as plt
+#import numpy as np
+#import matplotlib.pyplot as plt
 from graphviz import Digraph
-import graphviz as gv
+#import graphviz as gv
 #from graphviz import draw_graph
 from io import BytesIO
 import io
@@ -114,7 +119,7 @@ def to_nx(nodes=None, edges=None, node_data=None,
 @anvil.server.callable
 def drawdag(nodes=None, edges=None, node_data=None, 
             edge_data=None, graph_data=None, orientation='horizontal',
-           label='p'):
+           label='p', pos=False):
 
 
 # https://llimllib.github.io/pymag-trees/
@@ -139,19 +144,70 @@ def drawdag(nodes=None, edges=None, node_data=None,
     #dot.attr(fontsize=18)
     dot.node(start_node, start_node_name)
     dot.node(end_node, end_node_name)
-  print(dot)
-  data = BytesIO()
-  data.write(dot.pipe())
-  data.seek(0)
+  #print(dot)
+  if pos:
+    G= from_agraph(dot)
+    pos = graphviz_layout(G, prog='dot')
+    print(pos)
+    return pos
+  else:
+    data = BytesIO()
+    data.write(dot.pipe())
+    data.seek(0)
+    
+    return anvil.BlobMedia("image/png", data.read(), name="image.png")
+
+
   
-  return anvil.BlobMedia("image/png", data.read(), name="image.png")
+@anvil.server.callable
+def get_pos(nodes=None, edges=None, node_data=None, 
+            edge_data=None, graph_data=None, orientation='horizontal',
+           label='p'):
+    
+  dot = nx.DiGraph()
+    
+    #from networkx.drawing.nx_agraph import  graphviz_layout
+    #from networkx.drawing.nx_pydot import write_dot
+    
+    #pos = nx.nx_agraph.graphviz_layout(G)
+    #nx.draw(G, pos=pos)
+    #write_dot(G, 'file.dot'
+    #from networkx.nx_agraph.write_dot import write_dot
+#     G.add_edge("Portugal", "Spain")
+#     G.add_edge("Spain","France")
+#     G.add_edge("France","Belgium")
+#     G.add_edge("France","Germany")
+#     G.add_edge("France","Italy")
+#     G.add_edge("Belgium","Netherlands")
+    
+#     pos = nx.nx_agraph.graphviz_layout(G)
+#     print(pos)
+    
+#   dot=pgv.AGraph()
+  
+  #for node in nodes.keys():
+  #  dot.node(node, nodes[node]['name'])
+#   if orientation=='horizontal':
+#     dot.attr(rankdir='LR')
+  #dot.attr(splines="ortho")
+  for edge, content in edges.items():
+    start_node, end_node = edge.split(',')
+    #start_node_name, end_node_name = content['name'].split(' to ')
+    #dot.attr(fontsize=10)
+    dot.add_edge(start_node, end_node)
+    #dot.attr(fontsize=18)
+  #print(dot)
+  pos = graphviz_layout(dot, prog='dot')
+  print(pos)
+  return pos
 
-
+  
+  
 
 
 @anvil.server.callable
 def get_coordinates(edges=None, orientation='horizontal'):
-  G = nx.Graph()
+  G=pgv.AGraph()
 
   for edge, content in edges.items():
     start_node, end_node = edge.split(',')
@@ -167,24 +223,30 @@ def get_coordinates(edges=None, orientation='horizontal'):
   
   
   
-# @anvil.server.callable  
-# def coortest():
-#     G = nx.DiGraph()
+@anvil.server.callable  
+def coortest():
+    G = nx.DiGraph()
     
-#     from networkx.drawing.nx_agraph import  graphviz_layout
-#     #from networkx.nx_agraph.write_dot import write_dot
-#     G.add_edge("Portugal", "Spain")
-#     G.add_edge("Spain","France")
-#     G.add_edge("France","Belgium")
-#     G.add_edge("France","Germany")
-#     G.add_edge("France","Italy")
-#     G.add_edge("Belgium","Netherlands")
-
-#     #write_dot(G,'test.dot')
-#     #nx.write_dot(G)
-#     #pos = nx.pygraphviz_layout(G, prog = 'dot')
-#     #print(pos)
-#     #a = nx.agraph.graphviz_layout(G)
+    from networkx.drawing.nx_agraph import  graphviz_layout
+    from networkx.drawing.nx_pydot import write_dot
+    #pos = nx.nx_agraph.graphviz_layout(G)
+    #nx.draw(G, pos=pos)
+    #write_dot(G, 'file.dot'
+    #from networkx.nx_agraph.write_dot import write_dot
+    G.add_edge("Portugal", "Spain")
+    G.add_edge("Spain","France")
+    G.add_edge("France","Belgium")
+    G.add_edge("France","Germany")
+    G.add_edge("France","Italy")
+    G.add_edge("Belgium","Netherlands")
+    
+    pos = nx.nx_agraph.graphviz_layout(G)
+    print(pos)
+    #write_dot(G,'test.dot')
+    #nx.write_dot(G)
+    #pos = nx.pygraphviz_layout(G, prog = 'dot')
+    #print(pos)
+    #a = nx.agraph.graphviz_layout(G)
     
 #     pos=graphviz_layout(G, prog='dot')
 # #     from networkx.drawing.nx_pydot import write_dot

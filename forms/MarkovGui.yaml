@@ -249,6 +249,7 @@ components:
       underline: false, icon: ''}
     name: layout
     layout_properties: {grid_position: 'ZYEFLE,ANCYOO'}
+    event_bindings: {click: layout_click}
   - type: Button
     properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
       foreground: '', visible: true, text: save, font_size: null, font: '', spacing_above: small,

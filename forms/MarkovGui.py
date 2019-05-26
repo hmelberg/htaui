@@ -464,27 +464,39 @@ class MarkovGui(MarkovGuiTemplate):
       center_length = math.sqrt(dy**2 + dx**2)
       edge_length = center_length - (self.radius+1)
       # nodes on same x position would get division by zero
-      if x2-x1==0:
+      if x2==x1:
         b=0
+        print('b')
       else:
         b = (y2-y1)/(x2-x1)
+        
       if x2>x1:
-        x2=x1+edge_length*math.sqrt(1/(1+b**2))
+        x2 = x1+edge_length*math.sqrt(1/(1+b**2))
         x1 = x1 + self.radius*math.sqrt(1/(1+b**2))
-      else:
-        x2=x1-edge_length*math.sqrt(1/(1+b**2))
+      if x2<x1:
+        x2 = x1-edge_length*math.sqrt(1/(1+b**2))
         x1 = x1 - self.radius*math.sqrt(1/(1+b**2))
+      
       if (y2>y1) and (x2>x1):
-        y2=y1+edge_length*b*math.sqrt(1/(1+b**2))
+        y2 = y1+edge_length*b*math.sqrt(1/(1+b**2))
         y1 = y1 + self.radius*b*math.sqrt(1/(1+b**2))
 
       elif (y2>y1) and (x2<x1):
-        y2=y1-edge_length*b*math.sqrt(1/(1+b**2))
+        y2 = y1-edge_length*b*math.sqrt(1/(1+b**2))
         y1 = y1 - self.radius*b*math.sqrt(1/(1+b**2))
 
       elif (y2<y1) and (x2>x1):
-        y2=y1+edge_length*b*math.sqrt(1/(1+b**2))
+        y2 = y1+edge_length*b*math.sqrt(1/(1+b**2))
         y1 = y1 + self.radius*b*math.sqrt(1/(1+b**2))
+      
+      elif (y1<y2) and (x1==x2):
+        y1 = y1 + self.radius
+        y2 = y2 - self.radius
+        print('hei')
+      
+      elif (y1>y2) and (x1==x2):
+        y1 = y1 - self.radius
+        y2 = y2 + self.radius
 
       else:
         y2=y1-edge_length*b*math.sqrt(1/(1+b**2))
@@ -1030,6 +1042,21 @@ class MarkovGui(MarkovGuiTemplate):
     """This method is called when an item is selected"""
     #open_form('MarkovGui', model_id=self.model_versions_dd.selected_value)
     self.load_click(model_id = self.model_versions_dd.selected_value)
+
+  def layout_click(self, **event_args):
+    pos = anvil.server.call('get_pos', 
+                                nodes=self.node, 
+                                edges=self.edge, 
+                                edge_data=self.edge_data, 
+                                node_data=self.node_data, 
+                                orientation='vertical')
+    for node, xy in pos.items():
+        self.node[node]['x'] = xy[0]
+        self.node[node]['y'] = 400-xy[1]
+    self.redraw_graph()
+        
+   
+
 
 
 
