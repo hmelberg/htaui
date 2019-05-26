@@ -1054,31 +1054,11 @@ class MarkovGui(MarkovGuiTemplate):
         self.node[node]['x'] = xy[0]
         self.node[node]['y'] = 400-xy[1]
     self.redraw_graph()
-        
-   
 
-
-
-
-
-
-
-
-
-
-  
-
-
-
-
-
-
-
-
-
-
-
-
+  def simulate_btn_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    pykov_dict = make_pykov_dict_from_edges(edges=None, attr='p')
+    results = anvil.server_call('simulate', start_state=None)
 
   
 # Based on https://maprantala.com/2010/05/16/measuring-distance-from-a-point-to-a-line-segment/
