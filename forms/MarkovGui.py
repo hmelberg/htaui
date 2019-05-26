@@ -86,7 +86,7 @@ class MarkovGui(MarkovGuiTemplate):
 #       if c=='New':
         model=self.pack_model()
         self.model_name='No name model'    
-        self.model_version = 'First version' ' (' + time.ctime(time.time()) + ')' 
+        self.model_version = 'Version from ' + time.ctime(time.time()) 
         anvil.server.call("save_new_model",
                           model=model,
                           name=self.model_name, 
@@ -106,6 +106,7 @@ class MarkovGui(MarkovGuiTemplate):
     models = anvil.server.call('get_models', user=self.user_name)
     self.model_name_dd.items=models
     self.model_name_dd.selected_value=self.model_name
+    self.redraw_graph()
       
   def pack_model(self):
     model={}
@@ -884,7 +885,8 @@ class MarkovGui(MarkovGuiTemplate):
     self.graph_data.update(content['graph_data'])
     
     self.fill_node_edge_dd()
-  
+    self.model_versions_dd.selected_value = self.model_id
+
     self.redraw_graph()
 
     
@@ -1026,6 +1028,7 @@ class MarkovGui(MarkovGuiTemplate):
 
   def model_versions_dd_change(self, **event_args):
     """This method is called when an item is selected"""
+    #open_form('MarkovGui', model_id=self.model_versions_dd.selected_value)
     self.load_click(model_id = self.model_versions_dd.selected_value)
 
 

@@ -67,6 +67,7 @@ def get_versions(user, model_name):
     text = version['version'] + ' (' + time.ctime(version['timestamp']) +')'
     names.append(text)
   names.sort(key=lambda name: name.rsplit('(',1))
+  names.reverse()
   names = [name.rsplit('(', 1) for name in names]
   return names
 
@@ -90,6 +91,7 @@ def get_version2id_list(user, model_name):
     text = version['version'] + ' (' + time.ctime(version['timestamp'])+')'
     items.append((text,version.get_id()))
     items.sort(key = lambda v: v[0].rsplit('(',1))
+    items.reverse()
   return items
 
 @anvil.server.callable  
