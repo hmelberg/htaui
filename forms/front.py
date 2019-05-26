@@ -47,6 +47,11 @@ class front(frontTemplate):
         open_form('front')
       
 
+  def button_1_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    anvil.server.call('coortest')
+
+
 
 
 

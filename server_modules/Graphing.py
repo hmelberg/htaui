@@ -7,20 +7,7 @@ from anvil.tables import app_tables
 import anvil.users
 import anvil.server
 
-# This is a server module. It runs on the Anvil server,
-# rather than in the user's browser.
-#
-# To allow anvil.server.call() to call functions here, we mark
-# them with @anvil.server.callable.
-# Here is an example - you can replace it with your own:
-#
-# @anvil.server.callable
-# def say_hello(name):
-#   print("Hello, " + name + "!")
-#   return 42
-#
 
-#import statsmodels.api as sm
 import networkx as nx
 
 import matplotlib.pyplot as plt
@@ -39,6 +26,22 @@ from io import BytesIO
 import io
 
 from networkx.drawing.nx_pydot import write_dot
+
+
+# This is a server module. It runs on the Anvil server,
+# rather than in the user's browser.
+#
+# To allow anvil.server.call() to call functions here, we mark
+# them with @anvil.server.callable.
+# Here is an example - you can replace it with your own:
+#
+# @anvil.server.callable
+# def say_hello(name):
+#   print("Hello, " + name + "!")
+#   return 42
+#
+
+#import statsmodels.api as sm
 
 
 
@@ -117,6 +120,7 @@ def drawdag(nodes=None, edges=None, node_data=None,
 # https://llimllib.github.io/pymag-trees/
 
   dot = Digraph(format='png')
+  
   #for node in nodes.keys():
   #  dot.node(node, nodes[node]['name'])
   if orientation=='horizontal':
@@ -135,12 +139,11 @@ def drawdag(nodes=None, edges=None, node_data=None,
     #dot.attr(fontsize=18)
     dot.node(start_node, start_node_name)
     dot.node(end_node, end_node_name)
-
+  print(dot)
   data = BytesIO()
   data.write(dot.pipe())
   data.seek(0)
   
-
   return anvil.BlobMedia("image/png", data.read(), name="image.png")
 
 
@@ -162,6 +165,32 @@ def get_coordinates(edges=None, orientation='horizontal'):
 
   return pos
   
+  
+  
+@anvil.server.callable  
+def coortest():
+    G = nx.DiGraph()
+    
+    from networkx.drawing.nx_agraph import  graphviz_layout
+    #from networkx.nx_agraph.write_dot import write_dot
+    G.add_edge("Portugal", "Spain")
+    G.add_edge("Spain","France")
+    G.add_edge("France","Belgium")
+    G.add_edge("France","Germany")
+    G.add_edge("France","Italy")
+    G.add_edge("Belgium","Netherlands")
+
+    #write_dot(G,'test.dot')
+    #nx.write_dot(G)
+    #pos = nx.pygraphviz_layout(G, prog = 'dot')
+    #print(pos)
+    #a = nx.agraph.graphviz_layout(G)
+    
+    pos=graphviz_layout(G, prog='dot')
+#     from networkx.drawing.nx_pydot import write_dot
+#     pos = nx.nx_pydot.graphviz_layout(G)
+    print(pos)
+
 # f = Digraph('finite_state_machine', filename='fsm.gv')
 # f.attr(rankdir='LR', size='8,5')
 
