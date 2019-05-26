@@ -54,6 +54,8 @@ def get_models(user):
   names=[]
   for model in models:
     names.append(model['name'])
+  names=set(names)
+  names=list(names)
   return names     
 
 @anvil.server.callable  
