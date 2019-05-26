@@ -93,9 +93,10 @@ def get_version2id_list(user, model_name):
 @anvil.server.callable  
 def get_row_id(user, model_name, version):
   versions = app_tables.model.search(can_edit=[user], name=model_name, version = version)
+  print(versions)
   version=versions[0]
-  print(versions[0])
-  row_id = versions[0].get_id()
+  print(version)
+  row_id = version.get_id()
   print(row_id)
   return row_id
 
@@ -106,6 +107,21 @@ def load_model(user, name):
   for m in model:
     content = m['content_dict']
   #print(user['email'], name, model)
+  return content
+
+# @anvil.server.callable  
+# def load_latest_row_by_name(user, name):
+#   model = app_tables.model.search(user=user, name=name)
+#   for m in model:
+#     content = m['content_dict']
+#   #print(user['email'], name, model)
+#   return content
+
+@anvil.server.callable  
+def load_latest_row_by_name(user, name):
+  versions = get_version2id_list(user=user, model_name=name)
+  row_id = versions[0][1]
+  content=load_row_by_id(row_id)
   return content
 
 @anvil.server.callable  
@@ -124,6 +140,10 @@ def load_model_by_row_id(row_id):
   content = model['content_dict']
   return content
 
+@anvil.server.callable  
+def load_row_by_id(row_id):
+  model = app_tables.model.get_by_id(row_id)
+  return model
 
 @anvil.server.callable
 def get_last_change(row_id):

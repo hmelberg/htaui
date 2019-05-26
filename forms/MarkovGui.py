@@ -92,7 +92,6 @@ class MarkovGui(MarkovGuiTemplate):
                           name=self.model_name, 
                           user=self.user_name,
                           version=self.model_version)
-        self.model_name = self.model_name
         self.model_version = "First version" 
         self.model_id =anvil.server.call('get_row_id', 
                                          user=self.user_name, 
@@ -836,15 +835,39 @@ class MarkovGui(MarkovGuiTemplate):
                       user=self.user_name,
                       version = self.model_version)
 
-  def load_click(self, **event_args):
+  def load_click(self, model_id=None, **event_args):
     """This method is called when the button is clicked"""
-    models = anvil.server.call('get_models', user=self.user_name)
-    t = DropDown(items=models)
-    c = confirm("Select model to be loaded", content=t, buttons=[('OK', 'ok'), ('Cancel', 'cancel')])
-    name=t.selected_value
-    content=anvil.server.call('load_model', user=user, name=name)
-    #self.node = defaultdict(dict).update(content['nodes'])                                  
-    #self.edge = defaultdict(dict).update(content['edges'])
+    if model_id is None:
+      models = anvil.server.call('get_models', user=self.user_name)
+      t = DropDown(items=models)
+      c = confirm("Select model to be loaded", content=t, buttons=[('OK', 'ok'), ('Cancel', 'cancel')])
+      name=t.selected_value
+      model=anvil.server.call('load_latest_row_by_name', 
+                              user=self.user_name, 
+                              name=name)
+    else:
+      model=anvil.server.call('load_row_by_id', row_id=model_id)
+      
+    content=model['content_dict']
+    self.model_name = model['name']
+    self.model_version = model['version']
+    self.model_id = model.get_id()
+    
+    user_name = self.user_name
+    model_name=self.model_name
+    
+    self.model_name_dd.selected_value = self.model_name
+    
+    versions = anvil.server.call('get_version2id_list', 
+                                 user=user_name,
+                                 model_name=model_name)
+    
+    self.model_versions_dd.items = versions
+    #self.model_versions_dd.selected_value = versions[0]
+    print('version', versions[0])
+    #self.model_id = versions[0][1]
+    
+    
     self.node_data = defaultdict(dict)
     self.edge_data = defaultdict(dict)
     
@@ -856,9 +879,7 @@ class MarkovGui(MarkovGuiTemplate):
     self.graph_data.update(content['graph_data'])
     
     self.fill_node_edge_dd()
-    #self.node_dropdown.items = [(self.node[node_id]['name'], node_id) for node_id, content in self.node.items()]
-    #self.edge_dropdown.items = [(self.edge[edge_id]['name'], edge_id) for edge_id, content in self.edge.items()]
-    
+  
     self.model_name = name
     self.redraw_graph()
 
@@ -963,23 +984,30 @@ class MarkovGui(MarkovGuiTemplate):
   def save_new_version_click(self, **event_args):
     """This method is called when the button is clicked"""
     t = TextBox(placeholder="Name of this version")
-    c= confirm(content=t, title="Enter the name of this version of the model")
-    if c:
+    c= confirm(content=t, 
+               title="Enter the name of this version of the model",
+               buttons=[('OK', 'OK'), ('Cancel','Cancel')])
+    if c=='OK':
       model=self.pack_model()
       self.model_version=t.text    
+      
       anvil.server.call("save_new_model",
                       model=model,
-                      name=t.text, 
+                      name=self.model_name, 
                       user=self.user_name,
                       version = self.model_version)
+      
       self.model_versions_dd.items = anvil.server.call('get_version2id_list', 
                                                  user=self.user_name, 
                                                  model_name=self.model_name)
-      self.model_versions_dd.selected_value = self.model_version
+      
+      
+      
       self.model_id = anvil.server.call('get_row_id', 
                                          user=self.user_name, 
-                                         name=self.model_name,
+                                         model_name=self.model_name,
                                          version = self.model_version)
+      self.model_versions_dd.selected_value = self.model_id
 
   def model_name_btn_click(self, **event_args):
     """This method is called when the button is clicked"""
