@@ -74,23 +74,22 @@ class MarkovGui(MarkovGuiTemplate):
     user = anvil.users.get_user()
     self.user_name = user['email']
    
-    
     if model_id:
       self.load_click(model_id=model_id)
     else:      
-      name= TextBox(placeholder="Name of model")
-      
-      c = confirm(content=name, 
-                  title="Enter the name of the model",    
-                  buttons=[("OK", "OK"),("Cancel", "Cancel")])
-      # todo: check that name is not taken already
-      if c=='OK':
+#       name= TextBox(placeholder="Enter the name of the model")
+#       existing = DropDown(items=models)
+#       c = confirm(content=[existing,name], 
+#                   title="Select existing models or type name of new model",    
+#                   buttons=[("New", "New"),("Load", "Load"), ('Cancel', 'Cancel')])
+#       # todo: check that name is not taken already
+#       if c=='New':
         model=self.pack_model()
-        self.model_name=name.text    
+        self.model_name='No name model ' + time.ctime(time.time())    
         self.model_version = 'First version'
         anvil.server.call("save_new_model",
                           model=model,
-                          name=name.text, 
+                          name=self.model_name, 
                           user=self.user_name,
                           version=self.model_version)
         self.model_name = self.model_name
@@ -102,8 +101,7 @@ class MarkovGui(MarkovGuiTemplate):
         text = self.model_version + ' (' + time.ctime(time.time()) + ')' 
         
         self.model_versions_dd.items = [(text, self.model_id)]
-      else:
-        open_form('front')
+
     
     models = anvil.server.call('get_models', user=self.user_name)
     self.model_name_dd.items=models
@@ -175,7 +173,7 @@ class MarkovGui(MarkovGuiTemplate):
         distance=math.sqrt(distance)
         if distance<self.radius/2:
           answer=edge
-          print('clicked on self-edge')
+          #print('clicked on self-edge')
           break
     return answer
   
@@ -230,12 +228,9 @@ class MarkovGui(MarkovGuiTemplate):
     # clicked on edge
     if self.down_object=='edge' and (down_up_delta_time<500000):
       
-      self.node_dropdown.border=color_unfocus
-      self.make_attrs_gui()
+      #self.node_dropdown.border=color_unfocus
+      #self.make_attrs_gui()
       self.edge_dropdown.selected_value=self.down_edge
-      
-      new_edge=self.edge_dropdown.selected_value
-  
       self.make_attrs_gui()
       self.object_name.placeholder = self.edge[self.down_edge]['name']
 
@@ -256,12 +251,12 @@ class MarkovGui(MarkovGuiTemplate):
 
       
       self.node[node_id]['name']=node_id
-#       self.redraw_graph()
      
-      items=[ (self.node[node_id]['name'], node_id) for node_id in self.node.keys()] # maybe possible to just append?
-      self.node_dropdown.items=items
-      self.object_name.placeholder=self.node[node_id]['name']
+      self.fill_node_dd()
       self.node_dropdown.selected_value = node_id
+
+      self.object_name.placeholder=self.node[node_id]['name']
+      
       self.draw_circle(self.node[node_id]['x'], self.node[node_id]['y'], r=self.radius, fill_color=color_selected)
       self.down_node=node_id
       self.object_name.focus()
@@ -278,7 +273,7 @@ class MarkovGui(MarkovGuiTemplate):
       x, y = self.xy(self.down_node)
       self.redraw_graph()
       self.draw_node(self.down_node, fill_color =color_selected )
-      print('selected', x, y,self.down_node)
+      #print('selected', x, y,self.down_node)
     
     # long click on same node is delete (ask for confirmation?)
     elif (self.down_node!='air') and (self.up_node==self.down_node) and (moved<6) and (down_up_delta_time>500000):
@@ -293,6 +288,7 @@ class MarkovGui(MarkovGuiTemplate):
       self.delete_edge_click()
       if self.cooperation:
         self.save_click()
+        
     # create self reference
     # click on node, move 
     elif (self.down_node!='air') and (moved>10) and (self.down_node==self.up_node):
@@ -307,7 +303,10 @@ class MarkovGui(MarkovGuiTemplate):
       self.edge[edge_id]['end_node'] = self.down_node
       self.edge[edge_id]['start_node_name'] = node_name
       self.edge[edge_id]['end_node_name'] = node_name
-      self.edge_dropdown.items=[(self.edge[edge]['name'],edge) for edge in self.edge.keys()] 
+      
+      self.fill_edge_dd()
+      self.edge_dropdown.selected_value = edge_id      
+      
       self.redraw_graph()
       
     #panning
@@ -332,7 +331,10 @@ class MarkovGui(MarkovGuiTemplate):
       self.edge[edge_id]['end_node'] = self.up_node
       self.edge[edge_id]['start_node_name'] = down_node_name
       self.edge[edge_id]['end_node_name'] = up_node_name
-      self.edge_dropdown.items=[(self.edge[edge]['name'],edge) for edge in self.edge.keys()] 
+      
+      self.fill_edge_dd()
+      self.edge_dropdown.selected_value = edge_id   
+      
       self.redraw_graph()
       
       if self.cooperation:
@@ -422,7 +424,7 @@ class MarkovGui(MarkovGuiTemplate):
     c.begin_path()
     c.arc(x, y, r, 1 *3.1418 , 0.5 * 3.1418)
     
-    # try to draw arrow
+    # todo:try to draw arrow
     # one end of self-reference circle
 #     x=x-self.radius-(self.radius/3)
 #     #y=y+self.radius-(self.radius/3)
@@ -483,8 +485,6 @@ class MarkovGui(MarkovGuiTemplate):
         y2=y1-edge_length*b*math.sqrt(1/(1+b**2))
         y1 = y1 - self.radius*b*math.sqrt(1/(1+b**2))
 
-
-        
       self.draw_line(x1,y1, x2, y2, fill_color=fill_color) 
   
   def redraw_graph(self):
@@ -515,9 +515,15 @@ class MarkovGui(MarkovGuiTemplate):
     if self.down_object=='edge':
       for attr, content in self.attrs_content.items():
             self.edge_data[self.down_edge][attr]=content.text
-    else:
+    elif self.down_object=='node':
       for attr, content in self.attrs_content.items():
             self.node_data[self.down_node][attr]=content.text
+    elif self.down_object=='model':
+      for attr, content in self.attrs_content.items():
+            self.graph_data['model_attrs'][attr]=content.text
+    elif self.down_object=='version':
+      for attr, content in self.attrs_content.items():
+            self.graph_data['version_attrs'][attr]=content.text
 
         
   def make_attrs_gui(self):
@@ -605,8 +611,8 @@ class MarkovGui(MarkovGuiTemplate):
     """This method is called when an item is selected"""
     #self.node_dropdown.selected_value=None
     self.down_object='edge'
-    self.node_dropdown.foreground = color_unfocus
-    self.edge_dropdown.foreground = color_focus
+    #self.node_dropdown.foreground = color_unfocus
+    #self.edge_dropdown.foreground = color_focus
     new_edge=self.edge_dropdown.selected_value
     self.make_attrs_gui()
     self.redraw_graph()
@@ -642,7 +648,8 @@ class MarkovGui(MarkovGuiTemplate):
     renames selected object
     """
     if self.down_object=='edge':
-      nid = self.edge_dropdown.selected_value
+      #nid = self.edge_dropdown.selected_value
+      nid = self.down_edge
 #       print(nid)
       new_name = self.object_name.text
       self.edge[nid]['name'] = self.object_name.text
@@ -652,32 +659,34 @@ class MarkovGui(MarkovGuiTemplate):
       self.edge_dropdown.items=items
       self.edge_dropdown.selected_value=nid
       
-    else:
-      self.down_object=='node'
-      nid = self.node_dropdown.selected_value
+    elif self.down_object=='node':
+      nid = self.down_node
+      #nid = self.node_dropdown.selected_value
       #print(nid)
-      old_name = self.node[self.down_node]['name']
+      old_name = self.node[nid]['name']
       new_name = self.object_name.text
       self.node[nid]['name'] = self.object_name.text
       self.object_name.text=''
-      self.object_name.placeholder=new_name
-      items=[ (self.node[node_id]['name'], node_id) for node_id in self.node.keys()] # maybe possible to just append?
-      self.node_dropdown.items=items
-      self.node_dropdown.selected_value=nid
-      # also reame edge names (automatically by default?)
+      
+      
+      # also rename edge names (automatically by default?)
       new_edge=defaultdict(dict)
       for edge, content in self.edge.items():
         start_name, end_name = content['name'].split(' to ')
+        print('start, end, old, new',start_name, end_name, old_name, new_name)
         if start_name==old_name:
           start_name = new_name
         if end_name==old_name:
           end_name=new_name
-        new_name=start_name + ' to '+end_name
+        new_edge_name=start_name + ' to '+end_name
         new_edge[edge]=content
-        new_edge[edge]['name'] = new_name
-        
-      self.edge = new_edge
-      self.edge_dropdown.items=[(content['name'], edge) for edge, content in self.edge.items()]
+        new_edge[edge]['name'] = new_edge_name
+      self.edge=new_edge
+      
+      self.object_name.placeholder=new_name
+      
+      self.fill_node_edge_dd()
+      self.node_dropdown.selected_value=nid
       
       self.redraw_graph()
       
@@ -794,10 +803,11 @@ class MarkovGui(MarkovGuiTemplate):
     self.node = node
     self.edge = edge
     self.node_data = node_data
-    node_items = [(node[node_id]['name'], node_id) for node_id in node.keys()]
-    edge_items = [(edge[edge_id]['name'], edge_id) for edge_id in edge.keys()]
-    self.node_dropdown.items=node_items
-    self.edge_dropdown.items=edge_items
+    self.fill_node_edge_dd()
+#     node_items = [(node[node_id]['name'], node_id) for node_id in node.keys()]
+#     edge_items = [(edge[edge_id]['name'], edge_id) for edge_id in edge.keys()]
+#     self.node_dropdown.items=node_items
+#     self.edge_dropdown.items=edge_items
     
     self.redraw_graph()
 
@@ -845,13 +855,13 @@ class MarkovGui(MarkovGuiTemplate):
     self.edge_data.update(content['edge_data'])
     self.graph_data.update(content['graph_data'])
     
-    self.node_dropdown.items = [(self.node[node_id]['name'], node_id) for node_id, content in self.node.items()]
-    self.edge_dropdown.items = [(self.edge[edge_id]['name'], edge_id) for edge_id, content in self.edge.items()]
+    self.fill_node_edge_dd()
+    #self.node_dropdown.items = [(self.node[node_id]['name'], node_id) for node_id, content in self.node.items()]
+    #self.edge_dropdown.items = [(self.edge[edge_id]['name'], edge_id) for edge_id, content in self.edge.items()]
+    
     self.model_name = name
     self.redraw_graph()
 
- 
-    
     
   def front_page_click(self, **event_args):
     """This method is called when the link is clicked"""
@@ -884,7 +894,6 @@ class MarkovGui(MarkovGuiTemplate):
     #app_tables.open_models.add_row(user=self.user_name, name=self.model_name, content_dict=model)
 
   def model_name_dd_change(self, **event_args):
-    """This method is called when an item is selected"""
     user_name = self.user_name
     model_name=self.model_name_dd.selected_value
     self.model_name = self.model_name_dd.selected_value
@@ -898,8 +907,11 @@ class MarkovGui(MarkovGuiTemplate):
                                  model_name=model_name)
     
     self.model_versions_dd.items = versions
+    self.model_versions_dd.selected_value = versions[0]
+    print('version', versions[0])
+    self.model_id = versions[0][1]
     
-    model_version_id = self.model_versions_dd.selected_value
+    #model_version_id = self.model_versions_dd.selected_value
     
 #     for version in self.model_versions_dd.items:
 #       if version[1]== model_version_id:
@@ -916,18 +928,17 @@ class MarkovGui(MarkovGuiTemplate):
     self.edge_data.update(content['edge_data'])
     self.graph_data.update(content['graph_data'])
     
+    self.fill_node_edge_dd()
     
-    self.node_dropdown.items = [(self.node[node_id]['name'], node_id) for node_id, content in self.node.items()]
-    self.edge_dropdown.items = [(self.edge[edge_id]['name'], edge_id) for edge_id, content in self.edge.items()]
+    #self.node_dropdown.items = [(self.node[node_id]['name'], node_id) for node_id, content in self.node.items()]
+    #self.edge_dropdown.items = [(self.edge[edge_id]['name'], edge_id) for edge_id, content in self.edge.items()]
     
     self.redraw_graph()
     
 
   def check_for_changes_tick(self, **event_args):
     """This method is called Every [interval] seconds. Does not trigger if [interval] is 0."""
-    content = anvil.server.call('get_last_change', 
-                      user=self.user_name, 
-                      name=self.model_name)
+    content = anvil.server.call('get_last_change', row_id=self.model_id)
     if content:
       self.node_data = defaultdict(dict)
       self.edge_data = defaultdict(dict) 
@@ -977,7 +988,7 @@ class MarkovGui(MarkovGuiTemplate):
 
   def model_versions_dd_change(self, **event_args):
     """This method is called when an item is selected"""
-    pass
+    self.load_click()
 
 
 

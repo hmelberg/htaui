@@ -126,11 +126,10 @@ def load_model_by_row_id(row_id):
 
 
 @anvil.server.callable
-def get_last_change(name, user):
+def get_last_change(row_id):
   content=None
-  existing = app_tables.model.get(can_edit=[user], name=name)
+  existing = app_tables.model.get_by_id(row_id)
   
-
   #has the model been updated (by others) after your own last update?
   if existing['timestamp']>existing['last_changed'][user]:
     content=self.load_model(user=user, name=name)
