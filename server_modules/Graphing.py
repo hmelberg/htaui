@@ -165,7 +165,7 @@ def get_pos(nodes=None, edges=None, node_data=None,
            label='p'):
     
   dot = nx.DiGraph()
-    
+   
     #from networkx.drawing.nx_agraph import  graphviz_layout
     #from networkx.drawing.nx_pydot import write_dot
     
@@ -198,6 +198,8 @@ def get_pos(nodes=None, edges=None, node_data=None,
     #dot.attr(fontsize=18)
   #print(dot)
   pos = graphviz_layout(dot, prog='dot')
+  if orientation=='horizontal':
+      pos = graphviz_layout(dot, prog='dot', args = {'rankdir': 'LR'})
   print(pos)
   return pos
 
