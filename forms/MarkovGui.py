@@ -504,7 +504,7 @@ class MarkovGui(MarkovGuiTemplate):
       # nodes on same x position would get division by zero
       if x2==x1:
         b=0
-        print('b')
+        #print('b')
       else:
         b = (y2-y1)/(x2-x1)
         
@@ -530,7 +530,7 @@ class MarkovGui(MarkovGuiTemplate):
       elif (y1<y2) and (x1==x2):
         y1 = y1 + self.radius
         y2 = y2 - self.radius
-        print('hei')
+        #print('hei')
       
       elif (y1>y2) and (x1==x2):
         y1 = y1 - self.radius
@@ -728,7 +728,7 @@ class MarkovGui(MarkovGuiTemplate):
       new_edge=defaultdict(dict)
       for edge, content in self.edge.items():
         start_name, end_name = content['name'].split(' to ')
-        print('start, end, old, new',start_name, end_name, old_name, new_name)
+        #print('start, end, old, new',start_name, end_name, old_name, new_name)
         if start_name==old_name:
           start_name = new_name
         if end_name==old_name:
@@ -813,8 +813,8 @@ class MarkovGui(MarkovGuiTemplate):
   def string2graph_click(self, **event_args):
     text=self.text.text
     nodes_from_str, data_from_str = anvil.server.call("_str2model", text)
-    print(nodes_from_str)
-    print(data_from_str)
+    #print(nodes_from_str)
+    #print(data_from_str)
 
     edge=defaultdict(dict)
     node=defaultdict(dict)
@@ -928,7 +928,7 @@ class MarkovGui(MarkovGuiTemplate):
     
     self.model_versions_dd.items = versions
     #self.model_versions_dd.selected_value = versions[0]
-    print('version', versions[0])
+    #print('version', versions[0])
     #self.model_id = versions[0][1]
     
     
@@ -1005,7 +1005,7 @@ class MarkovGui(MarkovGuiTemplate):
     full_text=distribution_text + '(' + parameters_text + ')'
     #print(full_text)
     self.distribution_drop_down.selected_value = "Parameters()"
-    self.make_attrs_gui()
+
     
     if self.down_object=='node':
       self.node_data[self.down_node][self.node_attribute_name.text]= full_text
@@ -1015,11 +1015,12 @@ class MarkovGui(MarkovGuiTemplate):
       self.graph_data['model_attrs'][self.node_attribute_name.text]= full_text
     elif self.down_object=='version':
       self.graph_data['version_attrs'][self.node_attribute_name.text]= full_text
-    
+      
+    self.make_attrs_gui()    
     #self.distribution_drop_down.selected_value.split('(')[1].strip(')')
     #self.parameters.visible=True
     #self.distribution_doc.text=distribution[self.distribution_drop_down.selected_value]['doc']
-    pass
+    
     
   def pdf_graph_click(self, **event_args):
     #img = anvil.server.call('drawdag', nodes=self.node, edges=self.edge, edge_data=self.edge_data, node_data=self.node_data, orientation='vertical')
@@ -1068,7 +1069,7 @@ class MarkovGui(MarkovGuiTemplate):
     
     #self.model_versions_dd.selected_value = row_content['version']
     
-    print('version', versions[0])
+    #print('version', versions[0])
     content= row_content['content_dict']
     
     #model_version_id = self.model_versions_dd.selected_value
@@ -1110,9 +1111,11 @@ class MarkovGui(MarkovGuiTemplate):
       self.edge_data.update(content['edge_data'])
       self.graph_data.update(content['graph_data'])
       
-      self.node_dropdown.items = [(self.node[node_id]['name'], node_id) for node_id, content in self.node.items()]
-      self.edge_dropdown.items = [(self.edge[edge_id]['name'], edge_id) for edge_id, content in self.edge.items()]
-      #self.filename = name
+      self.fill_node_edge_dd()
+      
+#       self.node_dropdown.items = [(self.node[node_id]['name'], node_id) for node_id, content in self.node.items()]
+#       self.edge_dropdown.items = [(self.edge[edge_id]['name'], edge_id) for edge_id, content in self.edge.items()]
+#       self.filename = name
       self.redraw_graph()
       
 
@@ -1152,6 +1155,7 @@ class MarkovGui(MarkovGuiTemplate):
     """This method is called when the button is clicked"""
     self.down_object = 'model'
     self.make_attrs_gui()
+    self.redraw_graph()
 
   def model_versions_dd_change(self, **event_args):
     """This method is called when an item is selected"""
@@ -1174,6 +1178,45 @@ class MarkovGui(MarkovGuiTemplate):
     """This method is called when the button is clicked"""
     pykov_dict = make_pykov_dict_from_edges(edges=None, attr='p')
     results = anvil.server_call('simulate', start_state=None)
+
+  def model_name_btn_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    self.down_object = 'model'
+    self.make_attrs_gui()
+    
+  def version_btn_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    self.down_object = 'version'
+    self.make_attrs_gui()
+    self.redraw_graph()
+
+
+  def node_btn_click(self, **event_args):
+    self.down_object = 'node'
+    self.down_node = self.node_dropdown.selected_value
+    self.object_name.placeholder = self.node[self.down_node]['name']  
+    self.make_attrs_gui()
+    self.redraw_graph()
+    self.draw_node(self.down_node, fill_color=color_selected)
+    
+
+  def edge_btn_click(self, **event_args):
+    self.down_object = 'edge'
+    self.down_edge = self.edge_dropdown.selected_value
+    self.object_name.placeholder = self.edge[self.down_edge]['name']  
+    self.make_attrs_gui()
+    self.redraw_graph()
+    self.draw_edge(self.down_edge, fill_color=color_selected)
+    
+
+
+
+
+
+
+
+
+
 
   
 # Based on https://maprantala.com/2010/05/16/measuring-distance-from-a-point-to-a-line-segment/
@@ -1254,7 +1297,7 @@ def __str2model(model, tabs=None):
             subtree = [node for node in all_nodes if node.startswith(row)]
             renamed = [node.replace('subtree', path) for node in subtree]
             all_nodes.extend(renamed)
-            print('hei')
+            #print('hei')
             previous_indent=indent
         else:
             if indent==0:

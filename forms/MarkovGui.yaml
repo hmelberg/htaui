@@ -38,7 +38,7 @@ components:
       italic: false, background: '', bold: false, underline: false, icon: ''}
     name: version_btn
     layout_properties: {grid_position: 'LJCRIC,EBCHXR CDFNTJ,XHNWPI'}
-    event_bindings: {}
+    event_bindings: {click: version_btn_click}
   - type: DropDown
     properties:
       role: null
@@ -65,9 +65,9 @@ components:
       foreground: '', visible: true, text: Node, font_size: null, font: '', spacing_above: small,
       icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
       underline: false, icon: ''}
-    name: button_3
+    name: node_btn
     layout_properties: {grid_position: 'LJCRIC,EBCHXR BINHAL,GMFBIY'}
-    event_bindings: {}
+    event_bindings: {click: node_btn_click}
   - type: DropDown
     properties: {}
     name: node_dropdown
@@ -79,9 +79,9 @@ components:
       foreground: '', visible: true, text: Edge, font_size: null, font: '', spacing_above: small,
       icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
       underline: false, icon: ''}
-    name: button_2
+    name: edge_btn
     layout_properties: {grid_position: 'LJCRIC,EBCHXR KKTPBM,ZWOEQG'}
-    event_bindings: {}
+    event_bindings: {click: edge_btn_click}
   - type: DropDown
     properties:
       role: null
@@ -118,6 +118,7 @@ components:
       underline: false, icon: ''}
     name: button_4
     layout_properties: {grid_position: 'LJCRIC,EBCHXR CCNOPD,ZPAHLM'}
+    event_bindings: {}
   - type: TextBox
     properties: {role: null, align: left, hide_text: false, tooltip: Enter new name to rename selected object,
       placeholder: Rename node or edge, border: '', enabled: true, foreground: '',

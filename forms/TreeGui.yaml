@@ -21,7 +21,7 @@ components:
       underline: false, icon: ''}
     name: model_name_btn
     layout_properties: {grid_position: 'LJCRIC,EBCHXR ZQGWOG,FXBWIQ'}
-    event_bindings: {}
+    event_bindings: {click: model_name_btn_click}
   - type: DropDown
     properties: {}
     name: model_name_dd
@@ -34,7 +34,7 @@ components:
       underline: false, icon: ''}
     name: model_version_btn
     layout_properties: {grid_position: 'LJCRIC,EBCHXR TUEIQD,HNNWZI'}
-    event_bindings: {}
+    event_bindings: {click: model_version_btn_click}
   - type: DropDown
     properties: {}
     name: model_versions_dd
@@ -47,6 +47,7 @@ components:
       underline: false, icon: ''}
     name: button_4
     layout_properties: {grid_position: 'LJCRIC,EBCHXR TUIQWB,PPKSKQ'}
+    event_bindings: {click: button_4_click}
   - type: TextBox
     properties: {role: null, align: left, hide_text: false, tooltip: Enter new name to rename selected object,
       placeholder: Type name, border: '', enabled: true, foreground: '', visible: true,
@@ -61,7 +62,7 @@ components:
       foreground: '', visible: true, text: Node, font_size: null, font: '', spacing_above: small,
       icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
       underline: false, icon: ''}
-    name: button_3
+    name: node_btn
     layout_properties: {grid_position: 'LJCRIC,EBCHXR NUMRJQ,UMHKPW'}
     event_bindings: {}
   - type: DropDown

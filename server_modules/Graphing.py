@@ -33,19 +33,6 @@ import io
 from networkx.drawing.nx_pydot import write_dot
 
 
-# This is a server module. It runs on the Anvil server,
-# rather than in the user's browser.
-#
-# To allow anvil.server.call() to call functions here, we mark
-# them with @anvil.server.callable.
-# Here is an example - you can replace it with your own:
-#
-# @anvil.server.callable
-# def say_hello(name):
-#   print("Hello, " + name + "!")
-#   return 42
-#
-
 #import statsmodels.api as sm
 
 
@@ -148,7 +135,7 @@ def drawdag(nodes=None, edges=None, node_data=None,
   if pos:
     G= from_agraph(dot)
     pos = graphviz_layout(G, prog='dot')
-    print(pos)
+    #print(pos)
     return pos
   else:
     data = BytesIO()
@@ -165,26 +152,7 @@ def get_pos(nodes=None, edges=None, node_data=None,
            label='p'):
     
   dot = nx.DiGraph()
-   
-    #from networkx.drawing.nx_agraph import  graphviz_layout
-    #from networkx.drawing.nx_pydot import write_dot
-    
-    #pos = nx.nx_agraph.graphviz_layout(G)
-    #nx.draw(G, pos=pos)
-    #write_dot(G, 'file.dot'
-    #from networkx.nx_agraph.write_dot import write_dot
-#     G.add_edge("Portugal", "Spain")
-#     G.add_edge("Spain","France")
-#     G.add_edge("France","Belgium")
-#     G.add_edge("France","Germany")
-#     G.add_edge("France","Italy")
-#     G.add_edge("Belgium","Netherlands")
-    
-#     pos = nx.nx_agraph.graphviz_layout(G)
-#     print(pos)
-    
-#   dot=pgv.AGraph()
-  
+
   #for node in nodes.keys():
   #  dot.node(node, nodes[node]['name'])
 #   if orientation=='horizontal':
@@ -199,8 +167,8 @@ def get_pos(nodes=None, edges=None, node_data=None,
   #print(dot)
   pos = graphviz_layout(dot, prog='dot')
   if orientation=='horizontal':
-      pos = graphviz_layout(dot, prog='dot', args = 'rankdir=LR')
-  print(pos)
+      pos = graphviz_layout(dot, prog='dot', args = '-Grankdir=LR')
+  #print(pos)
   return pos
 
   
@@ -216,7 +184,7 @@ def get_coordinates(edges=None, orientation='horizontal'):
     G.add_edge(start_node, end_node)
   #pos = graphviz_layout(G)
   pos = nx.spring_layout(G)
-  print(pos)
+  #print(pos)
   #n_france = gv.findnode(dot, "node 1")
   #pos = gv.getv(n_france, "pos")
   #print('pos', pos)
@@ -243,42 +211,4 @@ def coortest():
     G.add_edge("Belgium","Netherlands")
     
     pos = nx.nx_agraph.graphviz_layout(G)
-    print(pos)
-    #write_dot(G,'test.dot')
-    #nx.write_dot(G)
-    #pos = nx.pygraphviz_layout(G, prog = 'dot')
-    #print(pos)
-    #a = nx.agraph.graphviz_layout(G)
-    
-#     pos=graphviz_layout(G, prog='dot')
-# #     from networkx.drawing.nx_pydot import write_dot
-# #     pos = nx.nx_pydot.graphviz_layout(G)
-#     print(pos)
-
-# f = Digraph('finite_state_machine', filename='fsm.gv')
-# f.attr(rankdir='LR', size='8,5')
-
-# f.attr('node', shape='doublecircle')
-# f.node('LR_0')
-# f.node('LR_3')
-# f.node('LR_4')
-# f.node('LR_8')
-
-# f.attr('node', shape='circle')
-# f.edge('LR_0', 'LR_2', label='SS(B)')
-# f.edge('LR_0', 'LR_1', label='SS(S)')
-# f.edge('LR_1', 'LR_3', label='S($end)')
-# f.edge('LR_2', 'LR_6', label='SS(b)')
-# f.edge('LR_2', 'LR_5', label='SS(a)')
-# f.edge('LR_2', 'LR_4', label='S(A)')
-# f.edge('LR_5', 'LR_7', label='S(b)')
-# f.edge('LR_5', 'LR_5', label='S(a)')
-# f.edge('LR_6', 'LR_6', label='S(b)')
-# f.edge('LR_6', 'LR_5', label='S(a)')
-# f.edge('LR_7', 'LR_8', label='S(b)')
-# f.edge('LR_7', 'LR_5', label='S(a)')
-# f.edge('LR_8', 'LR_6', label='S(b)')
-# f.edge('LR_8', 'LR_5', label='S(a)')
-
-# f.view()
 

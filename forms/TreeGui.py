@@ -1203,7 +1203,7 @@ class TreeGui(TreeGuiTemplate):
     full_text=distribution_text + '(' + parameters_text + ')'
     #print(full_text)
     self.distribution_drop_down.selected_value = "Parameters()"
-    self.make_attrs_gui()
+    
     
     if self.down_object=='node':
       self.node_data[self.down_node][self.node_attribute_name.text]= full_text
@@ -1214,7 +1214,7 @@ class TreeGui(TreeGuiTemplate):
     elif self.down_object=='version':
       self.graph_data['version_attrs'][self.node_attribute_name.text]= full_text
   
-  
+    self.make_attrs_gui()
   
   def node_positions(self):
     parent=defaultdict()
@@ -1452,6 +1452,21 @@ class TreeGui(TreeGuiTemplate):
         self.node[node]['x'] = xy[0]
         self.node[node]['y'] = 400-xy[1]
     self.redraw_graph()
+
+  def model_name_btn_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    self.down_object = 'model'
+    self.make_attrs_gui()
+
+  def model_version_btn_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    self.down_object = 'version'
+    self.make_attrs_gui()
+
+
+
+
+
 
 
 
