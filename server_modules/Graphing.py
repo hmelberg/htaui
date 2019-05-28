@@ -199,7 +199,7 @@ def get_pos(nodes=None, edges=None, node_data=None,
   #print(dot)
   pos = graphviz_layout(dot, prog='dot')
   if orientation=='horizontal':
-      pos = graphviz_layout(dot, prog='dot', args = {'rankdir': 'LR'})
+      pos = graphviz_layout(dot, prog='dot', args = 'rankdir=LR')
   print(pos)
   return pos
 
