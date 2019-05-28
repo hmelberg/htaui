@@ -1,0 +1,354 @@
+components:
+- type: ColumnPanel
+  properties: {role: null, tooltip: '', border: '', foreground: '', visible: true,
+    wrap_on: mobile, col_spacing: small, spacing_above: small, col_widths: '{"EBCHXR":13,"UDUFJE":25,"YHTGCP":20,"ZRHVRJ":40,"ZPAHLM":20,"DRFVSJ":28,"GPAUUF":12,"KGCZRV":22,"RGSFEY":42,"XHNWPI":20,"DKUXAH":40,"GMFBIY":20,"DFEKOC":40,"ZWOEQG":20,"RBLGAJ":40}',
+    spacing_below: small, background: ''}
+  name: content_panel
+  layout_properties: {slot: default}
+  components:
+  - type: Canvas
+    properties: {role: null, height: '500', tooltip: Click here to create nodes in a tree structure,
+      border: '', foreground: '', visible: true, spacing_above: none, spacing_below: none,
+      background: 'theme:Gray 100'}
+    name: graph
+    layout_properties: {grid_position: 'LJCRIC,UDUFJE'}
+    event_bindings: {mouse_move: graph_mouse_move, mouse_down: graph_mouse_down, mouse_up: graph_mouse_up}
+  - type: Button
+    properties: {role: null, align: left, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: Model, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
+    name: model_name_btn
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR YGYOSS,KGCZRV'}
+    event_bindings: {click: model_name_btn_click}
+  - type: DropDown
+    properties: {}
+    name: model_name_dd
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR YGYOSS,RGSFEY'}
+    event_bindings: {change: model_name_dd_change}
+  - type: Button
+    properties: {role: null, align: left, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: 'Version
+
+        ', font_size: null, font: '', spacing_above: small, icon_align: left, spacing_below: small,
+      italic: false, background: '', bold: false, underline: false, icon: ''}
+    name: version_btn
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR CDFNTJ,XHNWPI'}
+    event_bindings: {}
+  - type: DropDown
+    properties:
+      role: null
+      align: full
+      tooltip: Select the version of the model you want
+      border: ''
+      enabled: true
+      foreground: ''
+      items: []
+      visible: true
+      font_size: null
+      font: ''
+      spacing_above: small
+      spacing_below: small
+      italic: false
+      background: ''
+      bold: false
+      underline: false
+    name: model_versions_dd
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR CDFNTJ,DKUXAH'}
+    event_bindings: {change: model_versions_dd_change}
+  - type: Button
+    properties: {role: null, align: left, tooltip: Select a node, border: '', enabled: true,
+      foreground: '', visible: true, text: Node, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
+    name: button_3
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR BINHAL,GMFBIY'}
+    event_bindings: {}
+  - type: DropDown
+    properties: {}
+    name: node_dropdown
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR BINHAL,DFEKOC'}
+    data_bindings: []
+    event_bindings: {change: node_dropdown_change}
+  - type: Button
+    properties: {role: null, align: left, tooltip: Select an edge, border: '', enabled: true,
+      foreground: '', visible: true, text: Edge, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
+    name: button_2
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR KKTPBM,ZWOEQG'}
+    event_bindings: {}
+  - type: DropDown
+    properties:
+      role: null
+      align: full
+      tooltip: Select an edge
+      border: ''
+      enabled: true
+      foreground: ''
+      items: []
+      visible: true
+      font_size: null
+      font: ''
+      spacing_above: small
+      spacing_below: small
+      italic: false
+      background: ''
+      bold: false
+      underline: false
+    name: edge_dropdown
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR KKTPBM,RBLGAJ'}
+    event_bindings: {change: edge_dropdown_change}
+  - type: Label
+    properties: {role: null, align: center, tooltip: '', border: '', foreground: '',
+      visible: true, text: Current Selection, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
+    name: selected_headline
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR OKAVNZ,UYJTDT'}
+    event_bindings: {}
+  - type: Button
+    properties: {role: null, align: left, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: Name, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
+    name: button_4
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR CCNOPD,ZPAHLM'}
+  - type: TextBox
+    properties: {role: null, align: left, hide_text: false, tooltip: Enter new name to rename selected object,
+      placeholder: Rename node or edge, border: '', enabled: true, foreground: '',
+      visible: true, text: '', font_size: null, font: '', spacing_above: small, type: text,
+      spacing_below: small, italic: false, background: '', bold: false, underline: false}
+    name: object_name
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR CCNOPD,DRFVSJ'}
+    data_bindings: []
+    event_bindings: {pressed_enter: object_name_pressed_enter}
+  - type: Button
+    properties: {role: null, align: center, tooltip: Delete selected node/edge, border: '',
+      enabled: true, foreground: '', visible: true, text: '', font_size: null, font: '',
+      spacing_above: none, icon_align: left, spacing_below: none, italic: false, background: '',
+      bold: false, underline: false, icon: 'fa:trash-o'}
+    name: delete
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR CCNOPD,GPAUUF'}
+    event_bindings: {click: delete_click}
+  - type: Button
+    properties: {role: null, align: left, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: Attributes, font_size: null, font: '',
+      spacing_above: small, icon_align: left, spacing_below: small, italic: false,
+      background: '', bold: false, underline: false, icon: ''}
+    name: button_1
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR BTXZSM,DEOFRV'}
+    event_bindings: {}
+  - type: Spacer
+    properties: {height: 32}
+    name: spacer_1
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR NBRARF,FKHTVT'}
+  - type: TextBox
+    properties: {role: null, align: left, hide_text: false, tooltip: '', placeholder: Name,
+      border: '', enabled: true, foreground: '', visible: true, text: '', font_size: null,
+      font: '', spacing_above: small, type: text, spacing_below: small, italic: false,
+      background: '', bold: false, underline: false}
+    name: node_attribute_name
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR NBRARF,MCFJPR'}
+    event_bindings: {}
+  - type: TextBox
+    properties: {role: null, align: left, hide_text: false, tooltip: '', placeholder: Value,
+      border: '', enabled: true, foreground: '', visible: true, text: '', font_size: null,
+      font: '', spacing_above: small, type: text, spacing_below: small, italic: false,
+      background: '', bold: false, underline: false}
+    name: node_attribute_value
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR NBRARF,PRVXLB'}
+    event_bindings: {pressed_enter: node_attribute_value_pressed_enter}
+  - type: Spacer
+    properties: {height: 32}
+    name: spacer_2
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR RECBLZ,YHTGCP'}
+  - type: GridPanel
+    properties: {}
+    name: attr_grid
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR RECBLZ,ZRHVRJ'}
+    components: []
+    event_bindings: {}
+  - type: TextArea
+    properties: {role: null, align: left, height: 492, tooltip: '', placeholder: '',
+      border: '', enabled: true, foreground: '', visible: true, text: '', font_size: null,
+      auto_expand: false, font: '', spacing_above: small, spacing_below: small, italic: false,
+      background: '', bold: false, underline: false}
+    name: text
+    layout_properties: {grid_position: 'BPCSXG,VNZOOJ'}
+    event_bindings: {}
+  - type: Image
+    properties: {height: 443.0799865722656}
+    name: pretty_markov_graph
+    layout_properties: {grid_position: 'BPCSXG,KUNUSJ'}
+    event_bindings: {}
+  event_bindings: {}
+- type: FlowPanel
+  properties: {}
+  name: navbar_links
+  layout_properties: {slot: nav-right}
+  components:
+  - type: Link
+    properties: {role: null, align: left, tooltip: '', border: '', foreground: '',
+      visible: true, text: Front page, font_size: null, wrap_on: mobile, font: '',
+      col_spacing: medium, spacing_above: small, icon_align: left, col_widths: '{}',
+      spacing_below: small, italic: false, background: '', bold: false, underline: false,
+      icon: ''}
+    name: front_page
+    layout_properties: {}
+    event_bindings: {click: front_page_click}
+    components: []
+- type: ColumnPanel
+  properties: {col_widths: '{}'}
+  name: column_panel_3
+  layout_properties: {slot: left-nav}
+  event_bindings: {}
+  components:
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: 'New Model
+
+        ', font_size: null, font: '', spacing_above: small, icon_align: left, spacing_below: small,
+      italic: false, background: '', bold: false, underline: false, icon: ''}
+    name: new_model_btn
+    layout_properties: {grid_position: 'AVSEFM,WFXFMK'}
+    event_bindings: {click: new_model_btn_click}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: Expected Value, font_size: null, font: '',
+      spacing_above: small, icon_align: left, spacing_below: small, italic: false,
+      background: '', bold: false, underline: false, icon: ''}
+    name: expected_value
+    layout_properties: {grid_position: 'KIWIUG,EJEOYB'}
+    event_bindings: {}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: Zoom Out, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
+    name: zoom_in
+    layout_properties: {grid_position: 'AEZGRA,WAYPWF'}
+    event_bindings: {click: zoom_in_click}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: 'Zoom In
+
+        ', font_size: null, font: '', spacing_above: small, icon_align: left, spacing_below: small,
+      italic: false, background: '', bold: false, underline: false, icon: ''}
+    name: zoom_out
+    layout_properties: {grid_position: 'DQEAFZ,CBZVPX'}
+    event_bindings: {click: zoom_out_click}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: layout, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
+    name: layout
+    layout_properties: {grid_position: 'ZYEFLE,ANCYOO'}
+    event_bindings: {click: layout_click}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: save, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
+    name: save
+    layout_properties: {grid_position: 'QQHBCJ,GKDGOK'}
+    event_bindings: {click: save_click}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: Save as, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
+    name: save_as
+    layout_properties: {grid_position: 'VICUFL,QPPCZH'}
+    event_bindings: {click: save_as_click}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: Save Version, font_size: null, font: '',
+      spacing_above: small, icon_align: left, spacing_below: small, italic: false,
+      background: '', bold: false, underline: false, icon: ''}
+    name: save_new_version
+    layout_properties: {grid_position: 'FIVZHW,WTIHZG'}
+    event_bindings: {click: save_new_version_click}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: Load, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
+    name: load
+    layout_properties: {grid_position: 'STQFYD,HQUVKV'}
+    event_bindings: {click: load_click}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: 'Use text
+
+        ', font_size: null, font: '', spacing_above: small, icon_align: left, spacing_below: small,
+      italic: false, background: '', bold: false, underline: false, icon: ''}
+    name: string2graph
+    layout_properties: {grid_position: 'SZWAFC,WBOKFJ'}
+    event_bindings: {click: string2graph_click}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: See text, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
+    name: graph2string
+    layout_properties: {grid_position: 'AAVMDP,MKWHGJ'}
+    event_bindings: {click: graph2string_click}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: 'Attributes
+
+        ', font_size: null, font: '', spacing_above: small, icon_align: left, spacing_below: small,
+      italic: false, background: '', bold: false, underline: false, icon: ''}
+    name: all_attr_values
+    layout_properties: {grid_position: 'QGGOUW,JCTZSV'}
+    event_bindings: {}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: Pretty Graph, font_size: null, font: '',
+      spacing_above: small, icon_align: left, spacing_below: small, italic: false,
+      background: '', bold: false, underline: false, icon: ''}
+    name: pretty_graph
+    layout_properties: {grid_position: 'CPZIRV,BQUVKR'}
+    event_bindings: {click: pretty_graph_click}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: PDF Graph, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
+    name: pdf_graph
+    layout_properties: {grid_position: 'VQLJBS,KNZGBW'}
+    event_bindings: {click: pdf_graph_click}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: cooperate, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
+    name: cooperate_btn
+    layout_properties: {grid_position: 'JMOSDA,XGUOAZ'}
+    event_bindings: {click: cooperate_click}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: Simulate, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
+    name: simulate_btn
+    layout_properties: {grid_position: 'GLDBAI,NVTOZX'}
+    event_bindings: {click: simulate_btn_click}
+- type: Button
+  properties: {role: null, align: right, tooltip: '', border: '', enabled: true, foreground: '',
+    visible: true, text: Delete, font_size: null, font: '', spacing_above: small,
+    icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+    underline: false, icon: ''}
+  name: delete_node
+  layout_properties: {grid_position: 'LJCRIC,EBCHXR NUMRJQ,YMLRNQ', slot: title}
+  event_bindings: {click: delete_node_click}
+- type: Timer
+  properties: {interval: 0}
+  name: check_for_changes
+  event_bindings: {tick: check_for_changes_tick}
+container:
+  type: HtmlTemplate
+  properties: {html: '@theme:standard-page.html'}
+  event_bindings: {}
