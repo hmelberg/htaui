@@ -15,6 +15,7 @@ from collections import defaultdict
 import math
 from datetime import datetime, timedelta
 import random
+import time
 
 # colors
 color_node = "#838b8b"
@@ -61,7 +62,7 @@ distributions=[('Distribution', 'Parameters()'),
  ('zipf', 'zipf(a)')]
 
 class TreeGui(TreeGuiTemplate):
-  def __init__(self, **properties):
+  def __init__(self,  model_id=None, **properties):
     self.init_components(**properties)
     
     self.down_x=None
@@ -119,6 +120,58 @@ class TreeGui(TreeGuiTemplate):
     
     self.node_shapes = ['square', 'circle', 'triangle']
     
+    self.cooperation=False
+    
+    self.model_name = None
+    self.model_version = None 
+    self.model_id = None
+    
+    user = anvil.users.get_user()
+    self.user_name = user['email']
+   
+    if model_id:
+      self.load_click(model_id=model_id)
+    else:      
+#       name= TextBox(placeholder="Enter the name of the model")
+#       existing = DropDown(items=models)
+#       c = confirm(content=[existing,name], 
+#                   title="Select existing models or type name of new model",    
+#                   buttons=[("New", "New"),("Load", "Load"), ('Cancel', 'Cancel')])
+#       # todo: check that name is not taken already
+#       if c=='New':
+        model=self.pack_model()
+        self.model_name='No name model'    
+        self.model_version = 'Version from ' + time.ctime(time.time()) 
+        anvil.server.call("save_new_model",
+                          model=model,
+                          name=self.model_name, 
+                          user=self.user_name,
+                          version=self.model_version)
+        
+        self.model_id =anvil.server.call('get_row_id', 
+                                         user=self.user_name, 
+                                         model_name=self.model_name, 
+                                         version=self.model_version)
+        
+        text = self.model_version
+        
+        self.model_versions_dd.items = [(text, self.model_id)]
+
+    
+    models = anvil.server.call('get_models', user=self.user_name)
+    self.model_name_dd.items=models
+    self.model_name_dd.selected_value=self.model_name
+    self.redraw_graph()
+      
+  def pack_model(self):
+    model={}
+    model['nodes']=self.node
+    model['edges']=self.edge
+    model['node_data']=self.node_data
+    model['edge_data']=self.edge_data
+    model['graph_data']=self.graph_data
+    return model 
+  
 #     # alternative approch, maybe better
 #     self.color=defaultdict(dict)
 #     self.shape=defaultdict(dict)
@@ -573,8 +626,6 @@ class TreeGui(TreeGuiTemplate):
     else:
       for attr, content in self.attrs_content.items():
             self.node_data[self.down_node][attr]=content.text
-
-        
   def make_attrs_gui(self):
     attrs_name={}
     attrs_content={}
@@ -584,8 +635,12 @@ class TreeGui(TreeGuiTemplate):
 
     if self.down_object=='edge':
       attrdict = self.edge_data[self.down_edge]
-    else:
+    elif self.down_object =='node':
       attrdict = self.node_data[self.down_node]
+    elif self.down_object == 'model':
+      attrdict = self.graph_data['model_attrs']
+    elif self.down_object == 'version':
+      attrdict = self.graph_data['version_attrs']
     
     for attr, content in attrdict.items():
       attrs_name[attr] = Label(text=attr)
@@ -596,6 +651,28 @@ class TreeGui(TreeGuiTemplate):
       self.attr_grid.add_component(attrs_content[attr], row=row, col_xs=3, width_xs=8)
       attrs_content[attr].set_event_handler("pressed_enter", self.update_attributes_click)
     self.attrs_content=attrs_content
+        
+#   def make_attrs_gui(self):
+#     attrs_name={}
+#     attrs_content={}
+#     node=self.node_dropdown.selected_value
+#     self.attr_grid.clear()
+#     i=0
+
+#     if self.down_object=='edge':
+#       attrdict = self.edge_data[self.down_edge]
+#     else:
+#       attrdict = self.node_data[self.down_node]
+    
+#     for attr, content in attrdict.items():
+#       attrs_name[attr] = Label(text=attr)
+#       attrs_content[attr] = TextBox(text=str(content))
+#       row = chr(65+i)
+#       i=i+1
+#       self.attr_grid.add_component(attrs_name[attr], row=row, col_xs=0, width_xs=2)
+#       self.attr_grid.add_component(attrs_content[attr], row=row, col_xs=3, width_xs=8)
+#       attrs_content[attr].set_event_handler("pressed_enter", self.update_attributes_click)
+#     self.attrs_content=attrs_content
         
   def node_dropdown_change(self, **event_args):
     self.down_object='node'
@@ -631,6 +708,10 @@ class TreeGui(TreeGuiTemplate):
       self.node_data[self.down_node][self.node_attribute_name.text]=self.node_attribute_value.text
     elif self.down_object=='edge':
       self.edge_data[self.down_edge][self.node_attribute_name.text]=self.node_attribute_value.text
+    elif self.down_object=='model':
+      self.graph_data['model_attrs'][self.node_attribute_name.text]=self.node_attribute_value.text
+    elif self.down_object=='version':
+      self.graph_data['version_attrs'][self.node_attribute_name.text]=self.node_attribute_value.text
     self.make_attrs_gui()
     self.node_attribute_value.text=None
    
@@ -668,14 +749,16 @@ class TreeGui(TreeGuiTemplate):
     # approximately ok, but maybe not ok enough
       self.radius=self.radius*(1+z)
       self.redraw_graph()
+
       
   def object_name_pressed_enter(self, **event_args):
     """
     renames selected object
     """
     if self.down_object=='edge':
-      nid = self.edge_dropdown.selected_value
-      #print(nid)
+      #nid = self.edge_dropdown.selected_value
+      nid = self.down_edge
+#       print(nid)
       new_name = self.object_name.text
       self.edge[nid]['name'] = self.object_name.text
       self.object_name.text=''
@@ -683,19 +766,64 @@ class TreeGui(TreeGuiTemplate):
       items=[ (self.edge[edge_id]['name'], edge_id) for edge_id in self.edge.keys()] # maybe possible to just append?
       self.edge_dropdown.items=items
       self.edge_dropdown.selected_value=nid
-
       
-    else:
-      self.down_object=='node'
-      nid = self.node_dropdown.selected_value
+    elif self.down_object=='node':
+      nid = self.down_node
+      #nid = self.node_dropdown.selected_value
+      #print(nid)
+      old_name = self.node[nid]['name']
       new_name = self.object_name.text
       self.node[nid]['name'] = self.object_name.text
       self.object_name.text=''
+      
+      
+      # also rename edge names (automatically by default?)
+      new_edge=defaultdict(dict)
+      for edge, content in self.edge.items():
+        start_name, end_name = content['name'].split(' to ')
+        print('start, end, old, new',start_name, end_name, old_name, new_name)
+        if start_name==old_name:
+          start_name = new_name
+        if end_name==old_name:
+          end_name=new_name
+        new_edge_name=start_name + ' to '+end_name
+        new_edge[edge]=content
+        new_edge[edge]['name'] = new_edge_name
+      self.edge=new_edge
+      
       self.object_name.placeholder=new_name
-      items=[ (self.node[node_id]['name'], node_id) for node_id in self.node.keys()] # maybe possible to just append?
-      self.node_dropdown.items=items
+      
+      self.fill_node_edge_dd()
       self.node_dropdown.selected_value=nid
-      self.redraw_graph() # better to just redraw node here
+      
+      self.redraw_graph()
+#   def object_name_pressed_enter(self, **event_args):
+#     """
+#     renames selected object
+#     """
+#     if self.down_object=='edge':
+#       nid = self.edge_dropdown.selected_value
+#       #print(nid)
+#       new_name = self.object_name.text
+#       self.edge[nid]['name'] = self.object_name.text
+#       self.object_name.text=''
+#       self.object_name.placeholder=new_name
+#       items=[ (self.edge[edge_id]['name'], edge_id) for edge_id in self.edge.keys()] # maybe possible to just append?
+#       self.edge_dropdown.items=items
+#       self.edge_dropdown.selected_value=nid
+
+      
+#     else:
+#       self.down_object=='node'
+#       nid = self.node_dropdown.selected_value
+#       new_name = self.object_name.text
+#       self.node[nid]['name'] = self.object_name.text
+#       self.object_name.text=''
+#       self.object_name.placeholder=new_name
+#       items=[ (self.node[node_id]['name'], node_id) for node_id in self.node.keys()] # maybe possible to just append?
+#       self.node_dropdown.items=items
+#       self.node_dropdown.selected_value=nid
+#       self.redraw_graph() # better to just redraw node here
 
 
   
@@ -925,59 +1053,92 @@ class TreeGui(TreeGuiTemplate):
     self.pretty_graph.source=img
 
   def save_click(self, **event_args):
-    """This method is called when the button is clicked"""
-    user = anvil.users.get_user()
-    #print('user', user, user['email'])
-    if user is None:
-      c = confirm("In order to save a table, you need to sign in. Do you wish to sign in now?")
-      c
-      if c:
-        anvil.users.login_with_form()
-      else:
-        pass
-    else:
-      #user='me'
-      t = TextBox(placeholder="Name of model")
-      alert(content=t, title="Enter the name of the model")
-      model={}
-      model['nodes']=self.node
-      model['edges']=self.edge
-      model['node_data']=self.node_data
-      model['edge_data']=self.edge_data
-      model['graph_data']=self.graph_data
-      
-      anvil.server.call("save_model", name=t.text, user=user['email'], model=model)
+    model=self.pack_model()
+    anvil.server.call("save_existing_model",
+                        model=model,
+                        name=self.model_name, 
+                        user=self.user_name,
+                        version=self.model_version)
+    anvil.server.call("save_model", name=t.text, user=user['email'], model=model)
 
-  def load_click(self, **event_args):
+      
+  def load_click(self, model_id=None, **event_args):
     """This method is called when the button is clicked"""
-    user = anvil.users.get_user()
-    if not user:
-      c = confirm("In order to load a model, you need to sign in. Do you wish to sign in now?")
-      if c:
-        anvil.users.login_with_form()
-    user = anvil.users.get_user()
-    
-    if user:
-      models = anvil.server.call('get_models', user=user)
+    if model_id is None:
+      models = anvil.server.call('get_models', user=self.user_name)
       t = DropDown(items=models)
       c = confirm("Select model to be loaded", content=t, buttons=[('OK', 'ok'), ('Cancel', 'cancel')])
       name=t.selected_value
-      content=anvil.server.call('load_model', user=user, name=name)
-      #self.node = defaultdict(dict).update(content['nodes'])                                  
-      #self.edge = defaultdict(dict).update(content['edges'])
-      self.node_data = defaultdict(dict)
-      self.edge_data = defaultdict(dict)
+      model=anvil.server.call('load_latest_row_by_name', 
+                              user=self.user_name, 
+                              name=name)
+    else:
+      model=anvil.server.call('load_row_by_id', row_id=model_id)
       
-      self.graph_data = defaultdict(dict)
-      self.node = content['nodes']                                  
-      self.edge = content['edges']
-      self.node_data.update(content['node_data'])
-      self.edge_data.update(content['edge_data'])
-      self.graph_data.update(content['graph_data'])
+    content=model['content_dict']
+    self.model_name = model['name']
+    self.model_version = model['version']
+    self.model_id = model.get_id()
+    
+    user_name = self.user_name
+    model_name=self.model_name
+    
+    self.model_name_dd.selected_value = self.model_name
+    
+    versions = anvil.server.call('get_version2id_list', 
+                                 user=user_name,
+                                 model_name=model_name)
+    
+    self.model_versions_dd.items = versions
+    #self.model_versions_dd.selected_value = versions[0]
+    print('version', versions[0])
+    #self.model_id = versions[0][1]
+    
+    
+    self.node_data = defaultdict(dict)
+    self.edge_data = defaultdict(dict)
+    
+    self.graph_data = defaultdict(dict)
+    self.node = content['nodes']                                  
+    self.edge = content['edges']
+    self.node_data.update(content['node_data'])
+    self.edge_data.update(content['edge_data'])
+    self.graph_data.update(content['graph_data'])
+    
+    self.fill_node_edge_dd()
+    self.model_versions_dd.selected_value = self.model_id
+
+    self.redraw_graph()
+#   def load_click(self, **event_args):
+#     """This method is called when the button is clicked"""
+#     user = anvil.users.get_user()
+#     if not user:
+#       c = confirm("In order to load a model, you need to sign in. Do you wish to sign in now?")
+#       if c:
+#         anvil.users.login_with_form()
+#     user = anvil.users.get_user()
+    
+#     if user:
+#       models = anvil.server.call('get_models', user=user)
+#       t = DropDown(items=models)
+#       c = confirm("Select model to be loaded", content=t, buttons=[('OK', 'ok'), ('Cancel', 'cancel')])
+#       name=t.selected_value
+#       content=anvil.server.call('load_model', user=user, name=name)
+#       #self.node = defaultdict(dict).update(content['nodes'])                                  
+#       #self.edge = defaultdict(dict).update(content['edges'])
+#       self.node_data = defaultdict(dict)
+#       self.edge_data = defaultdict(dict)
       
-      self.node_dropdown.items = [(self.node[node_id]['name'], node_id) for node_id, content in self.node.items()]
-      self.edge_dropdown.items = [(self.edge[edge_id]['name'], edge_id) for edge_id, content in self.edge.items()]
-      self.redraw_graph()
+#       self.graph_data = defaultdict(dict)
+#       self.node = content['nodes']                                  
+#       self.edge = content['edges']
+#       self.node_data.update(content['node_data'])
+#       self.edge_data.update(content['edge_data'])
+#       self.graph_data.update(content['graph_data'])
+      
+#       self.node_dropdown.items = [(self.node[node_id]['name'], node_id) for node_id, content in self.node.items()]
+#       self.edge_dropdown.items = [(self.edge[edge_id]['name'], edge_id) for edge_id, content in self.edge.items()]
+#       self.redraw_graph()
       
   def front_page_click(self, **event_args):
     """This method is called when the link is clicked"""
@@ -1173,6 +1334,62 @@ class TreeGui(TreeGuiTemplate):
       
           
           
+
+  def model_name_dd_change(self, **event_args):
+    user_name = self.user_name
+    model_name=self.model_name_dd.selected_value
+        
+    row_content= anvil.server.call('load_latest_row_by_name', 
+                              user=user_name, 
+                              name=model_name)
+    
+    
+    self.model_name = model_name
+    self.model_version = row_content['version']
+    self.model_id = row_content.get_id()
+    
+    versions = anvil.server.call('get_version2id_list', 
+                                 user=user_name,
+                                 model_name=model_name)
+    
+    self.model_versions_dd.items = versions
+    
+    #self.model_versions_dd.selected_value = row_content['version']
+   
+    content= row_content['content_dict']
+   
+    self.node_data = defaultdict(dict)
+    self.edge_data = defaultdict(dict)
+    
+    self.graph_data = defaultdict(dict)
+    self.node = content['nodes']                                  
+    self.edge = content['edges']
+    self.node_data.update(content['node_data'])
+    self.edge_data.update(content['edge_data'])
+    self.graph_data.update(content['graph_data'])
+    
+    self.fill_node_edge_dd()
+    
+    #self.node_dropdown.items = [(self.node[node_id]['name'], node_id) for node_id, content in self.node.items()]
+    #self.edge_dropdown.items = [(self.edge[edge_id]['name'], edge_id) for edge_id, content in self.edge.items()]
+    
+    self.redraw_graph()
+
+  def model_versions_dd_change(self, **event_args):
+    """This method is called when an item is selected"""
+    #open_form('MarkovGui', model_id=self.model_versions_dd.selected_value)
+    self.load_click(model_id = self.model_versions_dd.selected_value)
+
+  def save_as_click(self, **event_args):
+    t = TextBox(placeholder="Name of model")
+    alert(content=t, title="Enter the name of the model")
+    model=self.pack_model()
+    self.model_name=t.text    
+    anvil.server.call("save_new_model",
+                      model=model,
+                      name=t.text, 
+                      user=self.user_name,
+                      version = self.model_version)
 
   
   

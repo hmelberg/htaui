@@ -852,7 +852,15 @@ class MarkovGui(MarkovGuiTemplate):
                       name=t.text, 
                       user=self.user_name,
                       version = self.model_version)
-
+    self.model_version = ''
+    items=self.model_name_dd.items
+    items.append(t.text)
+    self.model_name_dd.items = items
+    self.model_name_dd.selected_value=t.text
+    self.model_id = None 
+    
+    
+    
   def load_click(self, model_id=None, **event_args):
     """This method is called when the button is clicked"""
     if model_id is None:
