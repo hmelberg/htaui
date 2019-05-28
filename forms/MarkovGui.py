@@ -24,6 +24,42 @@ color_unfocus = '#000000' # black text
 color_focus = '#00BFFF' # blue
 color_text = '#000000' # black 
 
+distributions=[('Distribution', 'Parameters()'),
+  ('beta', 'beta(a, b)'),
+  ('gamma', 'gamma(shape, scale'),
+  ('normal', 'normal(loc, scale)'),
+  ('triangular', 'triangular(left, mode, right)'),
+  ('uniform', 'uniform(low, high)'),
+               
+ ('binomial', 'binomial(n, p)'),
+ ('chisquare', 'chisquare(df)'),
+ ('choice', 'choice(a, replace=True, p=None)'),
+ ('dirichlet', 'dirichlet(alpha)'),
+ ('exponential', 'exponential(scale)'),
+ ('f', 'f(dfnum, dfden)'),
+ ('geometric', 'geometric(p)'),
+ ('gumbel', 'gumbel(loc, scale)'),
+ ('hypergeometric', 'hypergeometric(ngood, nbad, nsample)'),
+ ('laplace', 'laplace(loc, scale)'),
+ ('logistic', 'logistic(loc, scale)'),
+ ('lognormal', 'lognormal(mean, sigma)'),
+ ('logseries', 'logseries(p)'),
+ ('multinomial', 'multinomial(n, pvals)'),
+ ('pareto', 'pareto(a)'),
+ ('poisson', 'poisson(lam)'),
+ ('power', 'power(a)'),
+ ('rand', 'rand(d0, d1, ..., dn)'),
+ ('randint', "randint(low, high)"),
+ ('randn', 'randn(d0, d1, ..., dn)'),
+ ('random', 'random_sample()'),
+ ('ranf', 'random_sample()'),
+ ('rayleigh', 'rayleigh(scale)'),
+ ('sample', 'random_sample()'),
+ ('vonmises', 'vonmises(mu, kappa)'),
+ ('wald', 'wald(mean, scale)'),
+ ('weibull', 'weibull(a)'),
+ ('zipf', 'zipf(a)')]
+
 
 class MarkovGui(MarkovGuiTemplate):
   def __init__(self, model_id=None, **properties):
@@ -56,6 +92,8 @@ class MarkovGui(MarkovGuiTemplate):
     self.graph_data = defaultdict(dict)
     
     self.attrs_content={}
+    
+    self.distribution_drop_down.items = distributions
     
     self.zoom=1
     self.radius=20
@@ -914,6 +952,75 @@ class MarkovGui(MarkovGuiTemplate):
     """This method is called when the link is clicked"""
     open_form('front')
 
+  def distribution_drop_down_change(self, **event_args):
+    self.parameter2.visible=False
+    self.parameter3.visible=False
+    
+    parameters = self.distribution_drop_down.selected_value.split('(')[1].strip(')')
+    parameters=parameters.split(',')
+    self.parameter1.placeholder = parameters[0]
+    self.parameter1.visible=True
+
+    if len(parameters)>1:
+      self.parameter2.placeholder = parameters[1]
+      self.parameter2.visible=True
+    if len(parameters)>2:
+      self.parameter3.placeholder = parameters[2]
+      self.parameter3.visible=True
+
+  def parameter1_pressed_enter(self, **event_args):
+    """This method is called when the user presses Enter in this text box"""
+    if (self.parameter2.visible == True) and (self.parameter2.text==""):
+      self.parameter2.focus
+    else:
+      self.create_attribute()
+      
+  def parameter2_pressed_enter(self, **event_args):
+    """This method is called when the user presses Enter in this text box"""
+    if (self.parameter3.visible == True) and (self.parameter3.text==""):
+      self.parameter3.focus
+    else:
+      self.create_attribute()
+      
+  def parameter3_pressed_enter(self, **event_args):
+    """This method is called when the user presses Enter in this text box"""
+    self.create_attribute()
+      
+  def create_attribute(self):
+    distribution_text = self.distribution_drop_down.selected_value.split('(')[0].strip(')')
+    parameters_text = self.parameter1.text
+    self.parameter1.visible=False
+    self.parameter1.text=""
+     
+    if self.parameter2.visible == True:
+      parameters_text = parameters_text + ',' + self.parameter2.text
+      self.parameter2.visible=False
+      self.parameter2.text=""
+
+    if self.parameter3.visible == True:
+      parameters_text = parameters_text + ',' + self.parameter3.text
+      self.parameter3.visible=False
+      self.parameter3.text=""
+
+    full_text=distribution_text + '(' + parameters_text + ')'
+    #print(full_text)
+    self.distribution_drop_down.selected_value = "Parameters()"
+    self.make_attrs_gui()
+    
+    if self.down_object=='node':
+      self.node_data[self.down_node][self.node_attribute_name.text]= full_text
+    elif self.down_object=='edge':
+      self.edge_data[self.down_edge][self.node_attribute_name.text]= full_text
+    elif self.down_object=='model':
+      self.graph_data['model_attrs'][self.node_attribute_name.text]= full_text
+    elif self.down_object=='version':
+      self.graph_data['version_attrs'][self.node_attribute_name.text]= full_text
+    
+    #self.distribution_drop_down.selected_value.split('(')[1].strip(')')
+    #self.parameters.visible=True
+    #self.distribution_doc.text=distribution[self.distribution_drop_down.selected_value]['doc']
+    pass
+    
   def pdf_graph_click(self, **event_args):
     #img = anvil.server.call('drawdag', nodes=self.node, edges=self.edge, edge_data=self.edge_data, node_data=self.node_data, orientation='vertical')
     #self.pretty_markov_graph.source=img

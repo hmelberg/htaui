@@ -1208,7 +1208,11 @@ class TreeGui(TreeGuiTemplate):
     if self.down_object=='node':
       self.node_data[self.down_node][self.node_attribute_name.text]= full_text
     elif self.down_object=='edge':
-      self.edge_data[self.down_edge][self.node_attribute_name.text]= full_text    
+      self.edge_data[self.down_edge][self.node_attribute_name.text]= full_text
+    elif self.down_object=='model':
+      self.graph_data['model_attrs'][self.node_attribute_name.text]= full_text
+    elif self.down_object=='version':
+      self.graph_data['version_attrs'][self.node_attribute_name.text]= full_text
   
   
   
