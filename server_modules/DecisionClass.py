@@ -7,26 +7,6 @@ from anvil.tables import app_tables
 import anvil.users
 import anvil.server
 
-# This is a server module. It runs on the Anvil server,
-# rather than in the user's browser.
-#
-# To allow anvil.server.call() to call functions here, we mark
-# them with @anvil.server.callable.
-# Here is an example - you can replace it with your own:
-#
-# @anvil.server.callable
-# def say_hello(name):
-#   print("Hello, " + name + "!")
-#   return 42
-#
-
-# -*- coding: utf-8 -*-
-"""
-Created on Sun Sep 10 00:34:08 2017
-
-@author: hmelberg_adm
-"""
-#%%
 
 import pandas as pd
 import numpy as np
@@ -40,12 +20,12 @@ from collections import defaultdict
 from collections import Counter
 import functools
 import operator
+from itertools import cycle
 
-# from ete3 import Tree
-# from types import SimpleNamespace
-# from treelib import Tree, Node
-# from operator import itemgetter
-# from decimal import *
+import seaborn as sns
+
+@anvil.server.callable
+
 
 
 #%%   
@@ -59,6 +39,8 @@ class DecisionModel():
         if data:
             self.data.update(data)
         self.num=defaultdict(dict)
+        self.code=defaultdict(dict)
+        self.result=defaultdict(dict)
         
                   
     def add(self, parent, child=None, **data):
@@ -118,7 +100,7 @@ class DecisionModel():
     
     def children(self, node, short=False):
         decendants= [node_id for node_id in self.nodes if node_id.startswith(node)]
-        print(node)
+ 
         decendants.remove(node)
         if len(decendants)>0:
             count = node.count('.')+2
@@ -130,18 +112,26 @@ class DecisionModel():
             children=list()
         return children
     
-    def siblings(self, node):
-        decendants=self.decendants(node)
-        ziblings = [node.split('.',1)[0] for node in decendants]
-        return ziblings
+    def siblings(self, node, short=False, exclude_self=True):
+        decendants=self.decendants(node.rsplit('.',1)[0])
+        depth=node.count('.')
+        siblings = [node for node in decendants if node.count('.') == depth]
+        
+        # not your own sibling (or allow it, useful sometimes!)
+        if exclude_self:
+            siblings.remove(node)
+        if short:
+            siblings = [node.split('.',1)[-1] for node in siblings]
+        return siblings
     
-    def decendants(self, node):
+    def decendants(self, node, short=False):
         decendants = [node_id for node_id in self.nodes 
                       if node_id.startswith(node)]
-        
         # not a decendant of yourself
         decendants.remove(node)
         
+        if short:
+            decendants = [node.split('.',1)[-1] for node in decendants]        
         return decendants
     
     def ancestors(self, node, short=False):
@@ -149,6 +139,8 @@ class DecisionModel():
             ancestors=node.split('.')
         else:
             ancestors=self.path(node)
+        if short:
+            ancestors = [node.split('.',1)[-1] for node in ancestors]
         return ancestors
     
     def parent(self, node, short=False, level=None):
@@ -181,7 +173,7 @@ class DecisionModel():
         leaves=[node for node in decendants if self.is_leaf(node)]
         
         if short:
-            leaves=[node.rsplit('.',1)[1] for node in decendants if leaves]
+            leaves=[node.rsplit('.',1)[1] for node in leaves]
         return leaves
     
     def depth(self, node=None):
@@ -196,6 +188,17 @@ class DecisionModel():
             return False
         else:
             return True
+    
+    def unique_name(self, name):
+        mentioned = [node for node in self.nodes if name in node]
+        leading_up = [node.split(name)[0] for node in mentioned]
+        leading_up = set(leading_up)
+        if len(leading_up)>1:
+            return False        
+        elif len(leading_up) == 1:
+            return True
+        else:
+            print("Error: The specified name is not a node name")
         
     def node_data(self, node, attr=None):
         if attr:
@@ -209,6 +212,9 @@ class DecisionModel():
     
     def path_evaluated(self, node, attr, default=0):
         if self.num:
+            #for node in self.path(node):
+                #print('node, num', node)
+                #print(self.num[node])
             data = [self.num[node].get(attr, default) for node in self.path(node)]
         else:
             data=[]
@@ -219,9 +225,25 @@ class DecisionModel():
     def set_data(self, node, **data):
         self.data[node]=data
         
-    def evaluate_data(self, node=None, attr='p'):
-        self.num.update(_evaluate_data(self.data))
+    def evaluate_data(self, node=None, attr=None):
+        self.code=self.data            
+
+        self._fix_crossreferences()
+        code=self.code
+        num=_evaluate_data(code,node=node, attr=attr)
+        self.num.update(num)
     
+    def _evaluate_code(self, node=None, attr=None):
+        """
+        faster evaluation that evaluate_data 
+        assumes that all expressions and cross-references have been fixed
+        why?
+        used internally for speedups when we know the code has not been changed
+        (eg. in psa when runnning same simulation 1000 times, unnecessary 
+        to parse text to code 1000 times too)
+        """
+        self.num.update(_evaluate_data(self.code, node=node, attr=attr))
+        
     def path(self, node):
         node_ids =[node.rsplit('.',n)[0] for n in range(node.count('.')+1)]
         node_ids.reverse()
@@ -229,18 +251,18 @@ class DecisionModel():
 
     def path_ev(self, node, p='p', attr='u'):
         #nodes = self.path(node)
-        p = self.path_evaluated(node, p, default=1)
-        v = self.path_evaluated(node, attr)
+        p = self.path_evaluated(node, attr=p, default=1)
+        v = self.path_evaluated(node, attr=attr, default=0)
         
         leaf_p = functools.reduce(operator.mul, p, 1)
         leaf_v = sum(v) #reduce(operator.sum, valuelist, 1)
-        print(node, p,v,leaf_p, leaf_v)
+        #print(node, p,v,leaf_p, leaf_v)
         return leaf_p * leaf_v
     
     def expected_value(self, node, attr='u', p='p'):
         relevant_leaves = self.leaves(node=node)
-        ev_list= [self.path_ev(leaf) for leaf in relevant_leaves]
-        print(ev_list)
+        ev_list= [self.path_ev(leaf, attr=attr) for leaf in relevant_leaves]
+        #print(ev_list)
         ev_sum = sum(ev_list)
         return ev_sum
     
@@ -252,7 +274,7 @@ class DecisionModel():
             rows.append('default')
             for attr, data in self.data.default.items():
                 if attr:
-                    text = indent*level*space+attr+ '=' + str(data)
+                    text = indent*space+attr+ '=' + str(data)
                     rows.append(text)
             
         for node in self.nodes:
@@ -355,53 +377,125 @@ class DecisionModel():
         
         return newick
     
-    def psa(self, node=None, n=1000, probability='p', benefit='b', cost='c'):
-        cost={}
-        benefit={}
+    def icer_psa(self, standard, alternative, n=1000, prob='p', cost='c', 
+                     effect='u', plot=False):
+        delta_cost={}
+        delta_effect={}
+        parameters={}
+        
+        self.evaluate_data()
+        for n in range(n):
+            self._evaluate_code() 
+            dc, de = self.icer(standard=standard, alternative=alternative, prob=prob, cost=cost, effect=effect, separate=True)
+            delta_cost[n]=dc
+            delta_effect[n]=de
+            parameters[n] =  _unpack_dict(self.num)
+        self.result['icer']['delta_cost']=list(delta_cost.values())
+        self.result['icer']['delta_effect']=list(delta_effect.values())
+        #params = pd.DataFrame.from_dict(parameters)
+        self.result['psa']['parameters'] = parameters
+        
+        if plot:
+            sns.scatterplot(x=list(delta_cost.values()), y=list(delta_effect.values()))
+        return delta_cost, delta_effect
+    
+    def psa(self, node=None, n=1000, probability='p', benefit='u', cost='c', plot=False):
+        cost_result={}
+        benefit_result={}
         
         if not node:
             node=self.root()
-        
-        for n in range(n):
-            self.evaluate_data(node) # attr too?
-            cost[n]=self.expected_value(node, attr='c')
-            benefit[n]=self.expected_value(node, attr='b')
             
-        return cost, benefit
+        self.evaluate_data()
+        
+        for i in range(n):
+            self._evaluate_code() # attr too?
+            cost_result[i]=self.expected_value(node=node, attr=cost)
+            benefit_result[i]=self.expected_value(node=node, attr=benefit)
+        if plot:
+            sns.scatterplot(x=list(cost_result.values()), y=list(benefit_result.values()))
+        self.result['psa'][(node, 'cost')]=list(cost_result.values())
+        self.result['psa'][(node, 'benefit')]=list(benefit_result.values())
+        #todo: consistency in terms: benefits? effect? utility? value?
+        #also: use arrays consistently (of floats) faster, more effcient?
+        
+        return cost_result, benefit_result
     
-    def evpi_individual(self, node=None, alternative=None, n=1000, probability='p', benefit='b', cost='c'):
-        self.psa(node=node, n=n, probability=probability, benefit=benefit, cost=cost)
-        net_benefit = benefit - cost
-        if alternative:
-            self.psa(node=alternative, n=n, probability=probability, benefit=benefit, cost=cost)
-            alternative_net_benefit = benefit - cost
+    def evpi_individual(self, standard=None, alternative=None, n=1000, 
+                        probability='p', benefit='u', cost='c', qaly=500_000, 
+                        threshold=None, use_info=False):
+        # todo: convert benefit to monetary units: multiply with monetary value of a qaly
+        
+        # use information from existing simulation (psa) is use_info is True
+        if use_info:
+            costs = self.result['psa'][(standard, 'cost')]
+            benefits = self.result['psa'][(standard, 'benefit')]
+            if qaly:
+                benefits=[qaly * bene for bene in benefits]
+            # may also use numpy here
+            standard_net_benefit = [b - c for (b, c) in zip(benefits, costs)]
+            if alternative:
+                costs = self.result['psa'][(alternative, 'cost')]
+                benefits = self.result['psa'][(alternative, 'benefit')]
+                if qaly:
+                    benefits=[qaly * bene for bene in benefits]
+            # may also use numpy here
+                alternative_net_benefit = [b - c for (b, c) in zip(benefits, costs)]
+            else:
+                # may neeed to make it an array
+                alternative_net_benefit = 0
+        
+        # create results based on new simulations (the argument use_info is False)
         else:
-            alternative=0
+            costs, benefits = self.psa(node=standard, n=n, 
+                                       probability=probability, 
+                                       benefit=benefit, 
+                                       cost=cost)
+            if qaly:
+                    #print(benefits, benefits, threshold)
+                    #print(type(benefits), type(threshold))
+                    benefits=[(qaly * bene) for bene in benefits]
+            standard_net_benefit = [b - c for (b, c) in zip(benefits, costs)]
+        
+            if alternative:
+                costs, benefits = self.psa(node=alternative, n=n, probability=probability, 
+                                           benefit=benefit, cost=cost)
+                if qaly:
+                    benefits=[qaly * bene for bene in benefits]
+                alternative_net_benefit = [b - c for (b, c) in zip(benefits, costs)]
+
+            else:
+                alternative_net_benefit=[0]
             
-        yes = (net_benefit>0)    
-        n_yes = sum(yes)
+        ev_standard = sum(standard_net_benefit)/n
+        ev_alternative = sum(alternative_net_benefit)/n
+        #print(standard_net_benefit, alternative_net_benefit, ev_standard, ev_alternative)
+        # cycle is needed since alternative may be zero (a scalar of unequal list length to standard_net_benefit)
+        # todo: use arrays insteead of lists? save  time and memory!
+        max_possible = [max(x) for x in zip(standard_net_benefit, cycle(alternative_net_benefit))]
         
-        ev_yes = net_benefit/n
-        ev_no = alternative_net_benefit/n
-        difference = yes_net_benefit - alternative_net_benefit
-        max_possible = [max(x) for x in zip(yes_benefit,no_benefit)]
-        
-        if ev_yes> ev_no:
-            actual_benefit=ev_yes
+        if ev_standard> ev_alternative:
+            actual_benefit=ev_standard
         else:
-            actual_benefit=en_no
+            actual_benefit=ev_alternative
+            
+        print(max_possible, n, actual_benefit)
         
-        benefit_perfect_info = (max_possibe/n)- actual_benefit
+        benefit_perfect_info = (sum(max_possible)/n)- actual_benefit
         
         return benefit_perfect_info
     
-    def evpi_population(self, node=None, alternative=None, discount=0.04, pop_size=1000, years=10, n=1000, probability='p', benefit='b', cost='c'):
-        self.evpi_individual(node=node, n=n, probability=probability, benefit=benefit, cost=cost)
+    def evpi_population(self, standard=None, alternative=None, 
+                        discount=0.04, pop_size=1000, years=10, 
+                        n=1000, 
+                        probability='p', benefit='u', cost='c', 
+                        threshold=None, qaly=500_000):
+        individual_evpi=self.evpi_individual(standard=standard, alternative=alternative, n=n, probability=probability, benefit=benefit, cost=cost, threshold=threshold, qaly=qaly)
         evpi_population = sum([individual_evpi/(1+discount)**year for year in range(years)])
         return evpi_population
 
     def plot_psa(self, node=None, n=1000, probability='p', benefit='b', cost='c', threshold=None):
-        costs, benefits = psa(self, node=None, n=1000, probability='p', benefit='b', cost='c')
+        costs, benefits = self.psa(self, node=None, n=1000, probability='p', benefit='b', cost='c')
         img=plotly.scatterplot(x=costs, y=benefits)
         # img.line() # threshold line
         return img
@@ -411,6 +505,7 @@ class DecisionModel():
         img=plotly.scatterplot(x=costs, y=benefits)
         # img.line() # threshold line
         return img
+    
     def _calc_results(self, node=None, alternative=None, n=1000, probability='p', benefit='b', cost='c'):
         costs, benefits = self.psa(node=node, n=n, probability=probability, benefit=benefit, cost=cost)
         if alternative:
@@ -418,20 +513,20 @@ class DecisionModel():
         else:
              alt_cost, alt_benefits =0
         return costs, benefits, alt_costs, alt_benefits
+                
         
-    def results_plot_icer(self):
-      pass
-        
+    def icer(self, standard=None, alternative=None, prob='p', cost='c', effect='u', separate=False):
+        standard_cost = self.expected_value(node=standard, p=prob, attr=cost)
+        standard_effect = self.expected_value(node=standard, p=prob, attr=effect)
+        alternative_cost = self.expected_value(node=alternative, p=prob, attr=cost)
+        alternative_effect = self.expected_value(node=alternative, p=prob, attr=effect)
+        delta_cost =  alternative_cost - standard_cost
+        delta_effect =  alternative_effect - standard_effect
+        if separate:
+            return (delta_cost, delta_effect)
+        else:
+            return delta_cost/delta_effect
     
-    def results_plot_acceptability_curve(self):
-        costs, benefits = self.results['psa']
-        c_div
-        
-            
-        
-        
-    def icer():
-        pass
         
     def view():
         pass
@@ -439,10 +534,100 @@ class DecisionModel():
     def show():
         pass
     
+    def plot_acceptability_curve(self, threshold=500000):
+        accept={}
+        dc = self.result['icer']['delta_cost']
+        de = self.result['icer']['delta_effect']
+        dc=np.array(dc)
+        de=np.array(de)
+        ratio=dc/de
+        total=len(ratio)
+        x=np.linspace(1, threshold)
+        for i, thr in enumerate(x):
+            accept[i]=sum(ratio<thr)/total
+        sns.lineplot(x=x, y=list(accept.values()))
+    
+    def plot_evpi(self, standard, alternative=None, threshold_max=1000000, n=1000):
+        evpi_results = {}
+        thresholds=list(np.linspace(1,threshold_max))
+        
+        for i, threshold in enumerate(thresholds):
+            evpi_results[i]=self.evpi_population(standard, alternative, threshold=threshold, n=n)
+        sns.lineplot(x=thresholds, y=list(evpi_results.values()))
+        
     def plot(engine='toytree'):
         
         pass
+    
+    def _fix_crossreferences(self):
+        code=defaultdict(dict)
+        for node, data in self.code.items():
+            for attr, expr in data.items():
+                # no dot in refrence implies shortcut reference to neighbour or unique global
+                if '[' in expr: 
+                    if '.' not in expr:
+                        ref=expr.split("[")[1].strip("]")
+                        # is it a reference to a sibling?
+                        siblings=self.siblings(node)
+                        hit = [nod for nod in siblings if ref == nod.split('.')[-1]]
+                        #print('sib og hit', siblings, hit, ref)
+                        if len(hit)==1:
+                            expr=expr.replace(ref, hit[0])
+                        else:
+                            # is it a reference to a unique node?
+                            if self.unique_name(ref):
+                                mentions = [node for node in self.nodes if ref in node]
+                                path = mentions[0].split(ref)[0]
+                                full_path = path+'.'+ref
+                                #print('unique', attr, expr, full_path)
+                                expr=expr.replace(expr, full_path)
+                    expr=expr.replace("[", "['").replace("]","']") 
+                code[node][attr]=expr
+        self.code=code
         
+    def make_probabilistic(self, node=None, attr=None, uncertainty=0.2):
+        data_nodes=self.data
+        new_data=defaultdict(dict)
+        if node:
+            data_nodes={nod:data for nod, data in self.data.items() if node in nod}
+            
+        if attr:
+            attrlist=attr
+        else:
+            attrlist=set()
+            for node, data in data_nodes.items():
+                for attr, expr in data.items():
+                    attrlist.add(attr)
+        #print(attrlist)
+        
+        for node, data in data_nodes.items():
+            for attr, expr in data.items():
+                if attr in attrlist:
+                    #print(attr)
+                    try:
+                        num=float(expr)
+                        se=num*uncertainty
+                        #if (attr=='p') or (attr=='u'):
+                        #print('exp', expr)
+                        if (attr=='p'):
+                            # ad hoc solutons to p smaller or larger than 0
+                            # to do: more systematic solution? raise xceptions? warnings?
+                            if (num+se)>1: se=1-num
+                            if (num-se)<0: se=num
+                            new_expr = f'to_beta({expr}, {se})'
+                        elif attr =='c':
+                            if (num-se)<0: se=num
+                            new_expr = f'to_gamma({expr}, {se})'
+                        else:
+                            new_expr=expr
+                            
+                    except:
+                        #print('except', attr, node)
+                        new_expr=expr
+                
+                new_data[node][attr]=new_expr
+        return new_data
+    
 #%%
 # helper functions     
 
@@ -483,37 +668,68 @@ to_gamma="""def to_gamma(mean,sd):
     b=sd**2/mean
     return random.gamma(a,b)"""
         
-def _evaluate_data(data):
+def _evaluate_data(data, node=None, attr=None):
+    """
+    Evaluates text expressions and creates numbers when possible
+    """
     num=defaultdict(dict)    
     aeval=Interpreter()     
     aeval(to_beta)
     aeval(to_gamma)
     #data[taxi][default] = 500
     #data[node][attr] = 500
+    
     num['default']={}
-    if 'default' in data:
+    if ('default' in data) and (not node) and (not attr):
         for attr, expr in data['default'].items():
-            expr=expr.replace("[", "['").replace("]","']")
+            #print('default evals', attr, expr)
             aeval(f"{attr}={expr}")
             num['default'][attr]=aeval.symtable[attr]
-            # what is a default expr has a positional reference tht has not yet been calculated?
-            #del data['default']
+            # what if a default expr has a reference that has not yet been calculated?
+
     
+    attrset=set()
+#better to have a separate function for isolated node or attr updates?
+#    if node:
+#        data={nod:data for nod, data in data.items() if nod==node}
+#    if attr:
+#        new_data=defaultdict(dict)
+#        for nod, data in data.items():
+#            for attr, expr in data.items():
+#                if attr in data:
+#                    new_data[node][attr]=expr
+#        data=new_data
+        
+                    
     for node, attrs in data.items():
         if node != 'default':
             num[node]={}
-            attrset=set()
+            
             for attr, expr in attrs.items():
                 try:
-                    expr=expr.replace("[", "['").replace("]","']")
-                    print((f"{attr}['{node}']={expr}"))
-                    if attr not in attrset:
-                        aeval(f"{attr}=dict()")
-                        attrset.add(attr)
-                    aeval(f"{attr}['{node}']={expr}")
-                    num[node][attr]=aeval.symtable[attr][node]
+                    if expr == '(rest)':
+                        pass
+                    else:
+                        if attr not in attrset:
+                            aeval(f"{attr}=dict()")
+                            attrset.add(attr)
+                        #print('aeval', attr, node, expr)
+                        aeval(f"{attr}['{node}']={expr}")
+                        num[node][attr]=aeval.symtable[attr][node]
                 except:
+                    #print('bad exception', node, attr, expr)
                     pass
+  
+    for node, attrs in data.items():     
+        for attr, expr in attrs.items():
+            if expr=='(rest)':
+                decendants =  [nod for nod in data.keys() if nod.rsplit('.',1)[0] == node.rsplit('.',1)[0]]
+                siblings = [nod for nod in decendants if nod.count('.')==node.count('.')]
+                siblings.remove(node)
+                values = [num[nod][attr] for nod in siblings]
+                num[node][attr] = 1-sum(values)
+                    
+
                     # a text variable that cannot be made numeric
                     # print('error',expr)
     
@@ -523,8 +739,6 @@ def _evaluate_data(data):
     # problem with second sweep and keeping old variables (for some) until they are recalculatd, so new is based on old, while new new is draws again, so the relationship is invalidated?
     return num
 #%%
-
-#@anvil.server.callable
 def _str2model(model, tabs=None):
     
     rows = model.splitlines()
@@ -538,7 +752,7 @@ def _str2model(model, tabs=None):
     #delete comment rows and split rows with semicolon
     newrows=[]
     for row in rows:
-        if row.startswith('#'):
+        if row.strip().startswith('#'):
             row=''
         if ';' in row:
             indent=len(row)-len(row.lstrip())
@@ -566,9 +780,13 @@ def _str2model(model, tabs=None):
         if (row.startswith('subtree')) and (indent>0):
             subtree = [node for node in all_nodes if node.startswith(row)]
             renamed = [node.replace('subtree', path) for node in subtree]
+            structural =[node for node in renamed if '=' not in node]
             all_nodes.extend(renamed)
-            print('hei')
             previous_indent=indent
+            # a subtree of only one node (that can be followed by other nodes)
+            if len(structural)==1:
+                path=path+'.'+row.split('.')[1]
+                
         else:
             if indent==0:
                 path=row
@@ -733,7 +951,7 @@ def fix_crossref(tree):
     There may be many nodes labelled "inpatient" with a p attribute, and 
     to select the address of the one to use, the following priority is used: 
     
-    1. Root: Attribute defined in root have first priority (if it exist):
+    1. Root: Attribute defined in defaults have first priority (if it exist):
         If "inpatient" is found in the root parameters, this value will be used
         
     2. Sibling: If the attribute/node cannot be found in root, search among siblings
@@ -742,6 +960,8 @@ def fix_crossref(tree):
     
     3. Any (unique) node in the tree
         The whole tree will be searched and if a unique "inpatient" node is founds with an attribute p, this value will be used.
+    
+    (todo? 4. unique name w/o root name is also ok?)
     
     If you want to eliminate the implicit search, you may specify the precise 
     node id you want to refer to:
@@ -774,19 +994,19 @@ def fix_crossref(tree):
                 # there could be many crossrefs in an attribute text
                 crossrefs = re.findall(ref_pattern, txt)
                 siblings = {nod.tag:nod.identifier for nod in tree.siblings(nid)}
-                print(attr, txt)
+                #print(attr, txt)
                 new_code=txt
                 
                 for ref in crossrefs:
                     # is it a reference to a global constant?
                     if (attr in rootvars.keys()) and (ref in rootvars[attr].keys()):
                         code = f"['{ref}']"
-                        print('global', attr, ref, code)
+                        #print('global', attr, ref, code)
                         
                     # is it a full and precise reference?
                     elif '.' in ref:
                         code =  f"['{ref}']"
-                        print('full', attr, ref, code)
+                        #print('full', attr, ref, code)
 
                         # should check if exist and give error if don't (same for other ifs here)
                     
@@ -795,13 +1015,13 @@ def fix_crossref(tree):
                         # sibling must not only exist, it must also have the attr
                         node_id = siblings[ref]
                         code = f"['{node_id}']"
-                        print('sibling', attr, ref, code)
+                        #print('sibling', attr, ref, code)
                     
                     #is it a reference to a unique node?
                     elif (ref in nodes) and (count_tag[ref] == 1):
                         node_id = nodepath[ref]
                         code = f"['{node_id}']"
-                        print('unique', attr, ref, code)
+                        #print('unique', attr, ref, code)
 
                     else:
                         print(f"Error: {ref} does not refer to any nodes or global variables")
@@ -813,3 +1033,10 @@ def fix_crossref(tree):
     return tree
   
 #%%
+def _unpack_dict(data_nodes, attrs=['p','u','c']):
+    new_data={}
+    for node, data in data_nodes.items():
+        for attr, value in data.items():
+            if attr in attrs:
+                new_data[f"{node}.{attr}"]=value
+    return new_data 
