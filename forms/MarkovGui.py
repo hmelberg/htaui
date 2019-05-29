@@ -559,10 +559,14 @@ class MarkovGui(MarkovGuiTemplate):
   def graph_mouse_move(self, x, y, **event_args):
     node = self.node_under_mouse(x, y)
     if node=='air':
-      self.tooltip=None
+      self.graph.tooltip=None
       #self.tooltip=str(x) + ',' + str(y)
     else:
-      self.tooltip=self.node[node]['name']
+      text= self.node[node]['name'] 
+      if 'p' in self.node_data[node]:
+        text = text + ' ' +self.node_data[node]['p']
+      
+      self.graph.tooltip=text
       #self.tooltip=str(x) + ',' + str(y)
 
 

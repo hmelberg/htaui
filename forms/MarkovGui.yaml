@@ -26,7 +26,23 @@ components:
     layout_properties: {grid_position: 'LJCRIC,EBCHXR YGYOSS,KGCZRV'}
     event_bindings: {click: model_name_btn_click}
   - type: DropDown
-    properties: {}
+    properties:
+      role: null
+      align: full
+      tooltip: Select model
+      border: ''
+      enabled: true
+      foreground: ''
+      items: []
+      visible: true
+      font_size: null
+      font: ''
+      spacing_above: small
+      spacing_below: small
+      italic: false
+      background: ''
+      bold: false
+      underline: false
     name: model_name_dd
     layout_properties: {grid_position: 'LJCRIC,EBCHXR YGYOSS,RGSFEY'}
     event_bindings: {change: model_name_dd_change}
