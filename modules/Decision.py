@@ -298,8 +298,8 @@ class DecisionModel():
         data=self.data
         leaves=self.leaves(node=node)
         
-       rows = [f"{node.replace('.','___')} [label={_last_name(node)}]" for node in nodes]
-       #rows = [node.replace('.','___' + ' [label=' + _last_name(node) + ']' for node in nodes]
+       #rows = [f"{node.replace('.','___')} [label={_last_name(node)}]" for node in nodes]
+       rows = [node.replace('.','___' + ' [label=' + _last_name(node) + ']' for node in nodes]
 
           
         dot = ';\n'.join(rows)
@@ -354,7 +354,7 @@ class DecisionModel():
             
             for node in previous_children:
                 if not self.is_leaf(node):
-                    newick=newick.replace(f'&{node}&', insert_children(node))
+                    newick=newick.replace('&'+node+'&', insert_children(node))
                     new_children.extend(self.children(node))
             if not new_children:
                 insert=False
@@ -367,13 +367,13 @@ class DecisionModel():
                 data=[f'{attr}={value}' for attr,value in attrs.items()]
                 data=':'.join(data)
                 #newick=newick.replace(f'&{node}&', f'&{node}&[&&NHX:{data}]')
-                newick=newick.replace(f'&{node}&', f'[&&NHX:{data}&{node}&')
+                newick=newick.replace('&'+node+'&', '[&&NHX:'+data+'&'+node+'&')
 
                 #[&&NHX:TagID1=value1:TagID2=value2]
             
         
         for node in self.nodes:
-            newick=newick.replace(f'&{node}&',_last_name(node))
+            newick=newick.replace('&'+node+'&',_last_name(node))
         
         return newick
     
@@ -878,100 +878,6 @@ def insert_defaults(tree):
     return tree
 
 
-#%%
-def fix_crossref(tree):
-    """
-    Replace references to other nodes in code attribute with full id address
-    
-    Note: The format for  cross referene is: attribute[node]
-    For instance: 
-        p=p[inpatient]    
-    referts to the value of "p"  in the node "inpatient"
-    
-    There may be many nodes labelled "inpatient" with a p attribute, and 
-    to select the address of the one to use, the following priority is used: 
-    
-    1. Root: Attribute defined in defaults have first priority (if it exist):
-        If "inpatient" is found in the root parameters, this value will be used
-        
-    2. Sibling: If the attribute/node cannot be found in root, search among siblings
-        All sibling nodes will be searched and if "inpatient" with an 
-        attribute "p" is found, the address of this not will be used.
-    
-    3. Any (unique) node in the tree
-        The whole tree will be searched and if a unique "inpatient" node is founds with an attribute p, this value will be used.
-    
-    (todo? 4. unique name w/o root name is also ok?)
-    
-    If you want to eliminate the implicit search, you may specify the precise 
-    node id you want to refer to:
-        p[mxray.no2mxray.hospital]
-        
-    A node id is the name of all the nodes visited to get to the node
-    (including root and the node itself).
-    """
-    
-    rootvars=rootvar2dict(tree)    
-    root=tree.root
-    
-    info = tree.remove_subtree(f'{root}.info')
-    
-    #all cross references are between [...]
-    ref_pattern = re.compile(r"\[(.*?)\]")
-    
-    #set of all nodetags
-    nodes = [node.tag for nid, node in tree.nodes.items()]
-    nodepath = {node.tag:nid for nid, node in tree.nodes.items()}
-    count_tag = Counter(nodes)
-    
-    #generate the code expressions to be used to calculate attribute values
-    # for all references for all attributes in all nodes
-    for nid, node in tree.nodes.items():
-        for attr, txt in tree[nid].data['code'].items():
-            
-            #check if attr has a crossref
-            if '[' in txt:
-                # there could be many crossrefs in an attribute text
-                crossrefs = re.findall(ref_pattern, txt)
-                siblings = {nod.tag:nod.identifier for nod in tree.siblings(nid)}
-                #print(attr, txt)
-                new_code=txt
-                
-                for ref in crossrefs:
-                    # is it a reference to a global constant?
-                    if (attr in rootvars.keys()) and (ref in rootvars[attr].keys()):
-                        code = f"['{ref}']"
-                        #print('global', attr, ref, code)
-                        
-                    # is it a full and precise reference?
-                    elif '.' in ref:
-                        code =  f"['{ref}']"
-                        #print('full', attr, ref, code)
-
-                        # should check if exist and give error if don't (same for other ifs here)
-                    
-                    #is it a reference to a neighbour node?
-                    elif (ref in siblings.keys()) and (attr in tree[siblings[ref]].data['code'].keys()):
-                        # sibling must not only exist, it must also have the attr
-                        node_id = siblings[ref]
-                        code = f"['{node_id}']"
-                        #print('sibling', attr, ref, code)
-                    
-                    #is it a reference to a unique node?
-                    elif (ref in nodes) and (count_tag[ref] == 1):
-                        node_id = nodepath[ref]
-                        code = f"['{node_id}']"
-                        #print('unique', attr, ref, code)
-
-                    else:
-                        print(f"Error: {ref} does not refer to any nodes or global variables")
-                        code='error'                        
-                    new_code=new_code.replace(f"{attr}[{ref}]",f"{attr}{code}")
-                                         
-                tree[node.identifier].data['code'][attr] = new_code
-    tree.paste(root,info)
-    return tree
-  
 #%%
 def _unpack_dict(data_nodes, attrs=['p','u','c']):
     new_data={}
