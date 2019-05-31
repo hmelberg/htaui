@@ -32,35 +32,34 @@ distributions=[('Distribution', 'Parameters()'),
   ('normal', 'normal(loc, scale)'),
   ('triangular', 'triangular(left, mode, right)'),
   ('uniform', 'uniform(low, high)'),
-               
- ('binomial', 'binomial(n, p)'),
- ('chisquare', 'chisquare(df)'),
- ('choice', 'choice(a, replace=True, p=None)'),
- ('dirichlet', 'dirichlet(alpha)'),
- ('exponential', 'exponential(scale)'),
- ('f', 'f(dfnum, dfden)'),
- ('geometric', 'geometric(p)'),
- ('gumbel', 'gumbel(loc, scale)'),
- ('hypergeometric', 'hypergeometric(ngood, nbad, nsample)'),
- ('laplace', 'laplace(loc, scale)'),
- ('logistic', 'logistic(loc, scale)'),
- ('lognormal', 'lognormal(mean, sigma)'),
- ('logseries', 'logseries(p)'),
- ('multinomial', 'multinomial(n, pvals)'),
- ('pareto', 'pareto(a)'),
- ('poisson', 'poisson(lam)'),
- ('power', 'power(a)'),
- ('rand', 'rand(d0, d1, ..., dn)'),
- ('randint', "randint(low, high)"),
- ('randn', 'randn(d0, d1, ..., dn)'),
- ('random', 'random_sample()'),
- ('ranf', 'random_sample()'),
- ('rayleigh', 'rayleigh(scale)'),
- ('sample', 'random_sample()'),
- ('vonmises', 'vonmises(mu, kappa)'),
- ('wald', 'wald(mean, scale)'),
- ('weibull', 'weibull(a)'),
- ('zipf', 'zipf(a)')]
+  ('binomial', 'binomial(n, p)'),
+  ('chisquare', 'chisquare(df)'),
+  ('choice', 'choice(items_list, replace_bool, p_list)'),
+  ('dirichlet', 'dirichlet(alpha)'),
+  ('exponential', 'exponential(scale)'),
+  ('f', 'f(dfnum, dfden)'),
+  ('geometric', 'geometric(p)'),
+  ('gumbel', 'gumbel(loc, scale)'),
+  ('hypergeometric', 'hypergeometric(ngood, nbad, nsample)'),
+  ('laplace', 'laplace(loc, scale)'),
+  ('logistic', 'logistic(loc, scale)'),
+  ('lognormal', 'lognormal(mean, sigma)'),
+  ('logseries', 'logseries(p)'),
+  ('multinomial', 'multinomial(n, pvals)'),
+  ('pareto', 'pareto(a)'),
+  ('poisson', 'poisson(lam)'),
+  ('power', 'power(a)'),
+  ('rand', 'rand(a_list)'),
+  ('randint', 'randint(low, high)'),
+  ('randn', 'randn(a_list)'),
+  ('random', 'random_sample()'),
+  ('ranf', 'random_sample()'),
+  ('rayleigh', 'rayleigh(scale)'),
+  ('sample', 'random_sample()'),
+  ('vonmises', 'vonmises(mu, kappa)'),
+  ('wald', 'wald(mean, scale)'),
+  ('weibull', 'weibull(a)'),
+  ('zipf', 'zipf(a)')]
 
 class TreeGui(TreeGuiTemplate):
   def __init__(self,  model_id=None, **properties):
@@ -221,6 +220,7 @@ class TreeGui(TreeGuiTemplate):
           answer=self.node.keys()[closest]
     return answer
   
+## GUI functions
   def edge_under_mouse(self,x,y):
     answer='no'
     for edge in self.edge.keys():
@@ -484,7 +484,8 @@ class TreeGui(TreeGuiTemplate):
       self.node[self.down_node]['x'] = up_x
       self.node[self.down_node]['y'] = up_y
       self.redraw_graph()
-    
+
+## CANVAS DRAWING FUNCTIONS    
   def draw_circle(self, x,y,r=20, fill_color = color_node):
     c = self.graph
     c.begin_path()
@@ -609,7 +610,7 @@ class TreeGui(TreeGuiTemplate):
     for node in self.node.keys():
       self.draw_node(node, fill_color=color_node)
 
-  
+## TOOLTIPS CHANGE  
   def graph_mouse_move(self, x, y, **event_args):
     node = self.node_under_mouse(x, y)
     if node=='air':
@@ -627,6 +628,7 @@ class TreeGui(TreeGuiTemplate):
     else:
       for attr, content in self.attrs_content.items():
             self.node_data[self.down_node][attr]=content.text
+  
   def make_attrs_gui(self):
     attrs_name={}
     attrs_content={}
@@ -653,28 +655,7 @@ class TreeGui(TreeGuiTemplate):
       attrs_content[attr].set_event_handler("pressed_enter", self.update_attributes_click)
     self.attrs_content=attrs_content
         
-#   def make_attrs_gui(self):
-#     attrs_name={}
-#     attrs_content={}
-#     node=self.node_dropdown.selected_value
-#     self.attr_grid.clear()
-#     i=0
-
-#     if self.down_object=='edge':
-#       attrdict = self.edge_data[self.down_edge]
-#     else:
-#       attrdict = self.node_data[self.down_node]
-    
-#     for attr, content in attrdict.items():
-#       attrs_name[attr] = Label(text=attr)
-#       attrs_content[attr] = TextBox(text=str(content))
-#       row = chr(65+i)
-#       i=i+1
-#       self.attr_grid.add_component(attrs_name[attr], row=row, col_xs=0, width_xs=2)
-#       self.attr_grid.add_component(attrs_content[attr], row=row, col_xs=3, width_xs=8)
-#       attrs_content[attr].set_event_handler("pressed_enter", self.update_attributes_click)
-#     self.attrs_content=attrs_content
-        
+     
   def node_dropdown_change(self, **event_args):
     self.down_object='node'
     self.node_dropdown.foreground = color_focus
@@ -731,6 +712,7 @@ class TreeGui(TreeGuiTemplate):
     self.object_name.placeholder = self.edge[new_edge]['name']
     # also set self.down_edge = ?
     # also pan (move) canvas to object if it is outside current view
+  
   def zoom_in_click(self, **event_args):
       z=-0.1  
       for node in self.node.keys():
@@ -798,34 +780,6 @@ class TreeGui(TreeGuiTemplate):
       self.node_dropdown.selected_value=nid
       
       self.redraw_graph()
-#   def object_name_pressed_enter(self, **event_args):
-#     """
-#     renames selected object
-#     """
-#     if self.down_object=='edge':
-#       nid = self.edge_dropdown.selected_value
-#       #print(nid)
-#       new_name = self.object_name.text
-#       self.edge[nid]['name'] = self.object_name.text
-#       self.object_name.text=''
-#       self.object_name.placeholder=new_name
-#       items=[ (self.edge[edge_id]['name'], edge_id) for edge_id in self.edge.keys()] # maybe possible to just append?
-#       self.edge_dropdown.items=items
-#       self.edge_dropdown.selected_value=nid
-
-      
-#     else:
-#       self.down_object=='node'
-#       nid = self.node_dropdown.selected_value
-#       new_name = self.object_name.text
-#       self.node[nid]['name'] = self.object_name.text
-#       self.object_name.text=''
-#       self.object_name.placeholder=new_name
-#       items=[ (self.node[node_id]['name'], node_id) for node_id in self.node.keys()] # maybe possible to just append?
-#       self.node_dropdown.items=items
-#       self.node_dropdown.selected_value=nid
-#       self.redraw_graph() # better to just redraw node here
-
 
   
   def path_name(self, node_id):
@@ -1041,11 +995,6 @@ class TreeGui(TreeGuiTemplate):
     """This method is called when an item is selected"""
     self.node[self.down_node]['type']=self.type_dropdown.selected_value
 
-  def layout_dropdown_change(self, **event_args):
-    """This method is called when an item is selected"""
-    if self.layout_dropdown.selected_value =='brt':
-      anvil.server.call('brt', node=self.node, edge=self.edge)
-    pass
 
   def pretty_graph_btn_click(self, **event_args):
     """This method is called when the button is clicked"""
@@ -1590,3 +1539,5 @@ def __str2model(model, tabs=None):
             structural_nodes.append(node)
             
     return structural_nodes, all_data
+
+    
