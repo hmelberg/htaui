@@ -94,7 +94,22 @@ def calc_cost(cost, benefit, prob, edges, nodes, node_data, edge_data, graph_dat
     cost.append(path_cost)
   return sum(cost)
 
+def text2eval(name_text_dict):
+  expr={}
+  
+  for name, text in name_text_dict.items():
+    expr={}
+#     try:
+#       content=float(text)
+#     except:
+    if text.split('(',1)[0] in distributions:
+        content='random.'+content
+    expr[name] = content
 
+    return expr
+
+
+  
 
 
 def plot_psa():
