@@ -1413,6 +1413,50 @@ class TreeGui(TreeGuiTemplate):
     self.down_object = 'version'
     self.make_attrs_gui()
 
+  def plotly_plot_double_click(self, points, **event_args): 
+    self.plotly_plot.data = [
+      go.Scatter(
+        x = [1, 2, 3],
+        y = [3, 1, 6],
+        marker = go.Marker(
+          color= 'rgb(16, 32, 77)'
+        )
+      ),
+      go.Bar(
+        x = [1, 2, 3],
+        y = [3, 1, 6],
+        name = 'Bar Chart Example'
+      )
+    ]
+
+  def plotly_plot_show(self, **event_args):
+    self.plotly_plot.data = [
+      go.Scatter(
+        x = [1, 2, 3],
+        y = [3, 1, 6],
+        marker = go.Marker(
+          color= 'rgb(16, 32, 77)'
+        )
+      ),
+      go.Bar(
+        x = [1, 2, 3],
+        y = [3, 1, 6],
+        name = 'Bar Chart Example'
+      )
+    ]
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

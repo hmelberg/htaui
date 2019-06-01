@@ -207,7 +207,8 @@ components:
     properties: {}
     name: plotly_plot
     layout_properties: {grid_position: 'KNCFPQ,QTLXTA'}
-    event_bindings: {}
+    event_bindings: {click: plotly_plot_click, double_click: plotly_plot_double_click,
+      show: plotly_plot_show}
   - type: TextArea
     properties: {height: 268.36}
     name: model_text

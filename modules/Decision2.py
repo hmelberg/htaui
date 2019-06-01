@@ -82,7 +82,7 @@ def calc_benefit(cost, benefit, prob, edges, nodes, node_data, edge_data, graph_
     benefit.append(path_benefit * path_probability)
     return sum(benefit)
 
-def calc_benefit(cost, benefit, prob, edges, nodes, node_data, edge_data, graph_data, root=None):
+def calc_cost(cost, benefit, prob, edges, nodes, node_data, edge_data, graph_data, root=None):
   paths = get_all_leaf_paths(edges)
   cost=[]
   for path in paths:
@@ -93,3 +93,14 @@ def calc_benefit(cost, benefit, prob, edges, nodes, node_data, edge_data, graph_
     path_cost = path_cost * path_probability
     cost.append(path_cost)
   return sum(cost)
+
+def plot_psa():
+   figure = Plot()
+    costs = calc_costs():
+          figure.data = [
+            go.Scatter(x = list(2,4,6),
+                       y = list(8,11,14),
+                       marker = go.Marker(
+                        color= 'rgb(16, 32, 77)'
+                        ))]
+

@@ -7,7 +7,7 @@ from anvil.tables import app_tables
 import anvil.users
 import anvil.server
 
-import pygraphviz as pgv
+#import pygraphviz as pgv
 
 
 import networkx as nx
