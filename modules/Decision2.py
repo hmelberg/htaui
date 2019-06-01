@@ -94,6 +94,9 @@ def calc_cost(cost, benefit, prob, edges, nodes, node_data, edge_data, graph_dat
     cost.append(path_cost)
   return sum(cost)
 
+
+
+
 def plot_psa():
    figure = Plot()
     costs = calc_costs():

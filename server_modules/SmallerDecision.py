@@ -22,15 +22,6 @@ import anvil.server
 
 from asteval import Interpreter
 
-to_beta="""def to_beta(mean,sd):
-    a=((mean**2 * (1-mean)) / sd**2) - mean
-    b= a*((1-mean)/mean)
-    return random.beta(a,b)"""
-
-to_gamma="""def to_gamma(mean,sd):
-    a=mean**2/sd**2
-    b=sd**2/mean
-    return random.gamma(a,b)"""
 
 @anvil.server.callable
 def evaluate_data(data, node=None, attr=None):
@@ -43,7 +34,18 @@ def evaluate_data(data, node=None, attr=None):
     aeval(to_gamma)
     #data[taxi][default] = 500
     #data[node][attr] = 500
+
     
+    to_beta="""def to_beta(mean,sd):
+    a=((mean**2 * (1-mean)) / sd**2) - mean
+    b= a*((1-mean)/mean)
+    return random.beta(a,b)"""
+
+  to_gamma="""def to_gamma(mean,sd):
+      a=mean**2/sd**2
+      b=sd**2/mean
+      return random.gamma(a,b)"""
+
     num['default']={}
     if ('default' in data) and (not node) and (not attr):
         for attr, expr in data['default'].items():
