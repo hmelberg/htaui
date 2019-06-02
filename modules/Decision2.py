@@ -108,7 +108,17 @@ def text2eval(name_text_dict):
 
     return expr
 
+def text2num(text, defaults):
+  exprs={}
+  
+  for name, expr in name.items():
+    try:
+       content=float(expr)
+    except:
+      if text.split('(',1)[0] in distributions:
 
+
+    return expr
   
 
 
