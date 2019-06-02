@@ -24,6 +24,7 @@ class Form1(Form1Template):
     
   def button_1_click(self, **event_args):
     """This method is called when the button is clicked"""
+    print(dir(random))
     x=MyRandom.gammavariate(7.5,1)
     #x=getattr(random, 'gamma')(2,3)
     print(x)
