@@ -1,7 +1,7 @@
 allow_embedding: false
 package_name: DecisionSupport
 name: DecisionSupport
-startup_form: front
+startup_form: Form1
 renamed: true
 runtime_options: {version: 1, server_version: python3-full}
 metadata: {}
