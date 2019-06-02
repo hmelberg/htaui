@@ -11,6 +11,7 @@ import anvil.users
 import random
 import math
 #import numpy.random as ranp
+import MyRandom
 
 class Form1(Form1Template):
 
@@ -23,9 +24,7 @@ class Form1(Form1Template):
     
   def button_1_click(self, **event_args):
     """This method is called when the button is clicked"""
-    print(dir(random))
-    print(dir(math))
-    x=ranp.uniform(0,1)
+    x=MyRandom.gammavariate(7.5,1)
     #x=getattr(random, 'gamma')(2,3)
     print(x)
     
