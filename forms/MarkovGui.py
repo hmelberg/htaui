@@ -96,6 +96,7 @@ class MarkovGui(MarkovGuiTemplate):
     
     self.zoom=1
     self.radius=20
+    self.graph.font = "14px sans-serif"
    
 
     self.mouse_left_button='up' 
@@ -426,6 +427,7 @@ class MarkovGui(MarkovGuiTemplate):
     x=x-int(length/2)
     #y = y + self.radius
     c.fill_style=color_text
+    c.font = "12px sans-serif"
     c.fill_text(label, x, y)
   
   
