@@ -14,7 +14,7 @@ import anvil.users
 #    Module2.say_hello()
 #
 from math import log as _log, exp as _exp, pi as _pi, e as _e
-from math import sqrt as _sqrt, acos as _acos, cos as _cos, sin as _sin
+#from math import sqrt as _sqrt, acos as _acos, cos as _cos, sin as _sin
 from random import random
 
 ## Adapted code from CPyton original (3.8)
