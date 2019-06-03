@@ -1029,8 +1029,13 @@ class TreeGui(TreeGuiTemplate):
                         model=model,
                         name=self.model_name, 
                         user=self.user_name,
-                        version=self.model_version)
-    anvil.server.call("save_model", name=self.model_name, user=self.user_name, model=model)
+                        version=self.model_version,
+                        model_id = self.model_id)
+    
+#     anvil.server.call("save_model", 
+#                       name=self.model_name, 
+#                       user=self.user_name, 
+#                       model=model)
 
       
   def load_click(self, model_id=None, **event_args):
@@ -1474,9 +1479,9 @@ class TreeGui(TreeGuiTemplate):
     
     paths = get_all_leaf_paths(edges=self.edge, root=self.down_node)
     
-    cost=[]
-    benefit=[]
-    self.node_data_num = fix_missing(self.node_data_num)
+    costs=[]
+    benefits=[]
+    self.node_data_num = fix_missing(paths, self.node_data_num)
     
     for n in range(100):
       
@@ -1491,11 +1496,16 @@ class TreeGui(TreeGuiTemplate):
         for name, expr in attrs.items():
           self.node_data_num[node][name] = text2num(expr, defaults=defaults)
       
-      cost.append(calc_costs(self.node_data_num))
-      benefit.append(calc_benefits(self.node_data_num))
+      cost = calc_cost(paths=paths, 
+                       node_data_num=self.node_data_num)
+      costs.append(cost)
+      
+      benefit=calc_benefit(paths=paths,
+                           node_data_num=self.node_data_num)
+      benefits.append(benefit)
     
-    self.plotly_plot.data = [go.Scatter(x = cost,
-                                        y = benefit,
+    self.plotly_plot.data = [go.Scatter(x = costs,
+                                        y = benefits,
                                         marker = go.Marker(
                                           color= 'rgb(16, 32, 77)'))]
 

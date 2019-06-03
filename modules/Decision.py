@@ -9,6 +9,7 @@ import anvil.users
 from collections import defaultdict
 
 import MyRandom
+from random import *
 
 # This is a module.
 # You can define variables and functions here, and use them from any form. For example:
@@ -71,7 +72,7 @@ def get_all_leaf_paths(edges, root=None):
     while True:
       path.append(current_node)
       if current_node in parent:
-        current_node = parent[leaf]
+        current_node = parent[current_node]
       else:
         break
     path.reverse()
@@ -123,35 +124,39 @@ def calc_ev(paths, node_data_num, cost='c', benefit='u', prob='p'):
   return sum(ev)
   
 def calc_benefit(paths, node_data_num, benefit='u', prob='p'):
-  benefit=[]
+  benefits=[]
   for path in paths:
     path_benefit = sum([node_data_num[node][benefit] for node in path])
-    path_probability = [node_data_num[node][prob] for node in path]
-    initial_p = path_probability[0]
-    path_probability = [initial_p*prob for prob in path_probability[1:]][0]
-    benefit.append(path_benefit * path_probability)
-  return sum(benefit)
+
+    path_probabilities = [node_data_num[node][prob] for node in path]
+    path_probability = 1
+    for p in path_probabilities:
+      path_probability = path_probability*p
+
+      benefits.append(path_benefit * path_probability)
+  return sum(benefits)
 
 def calc_cost(paths, node_data_num, cost='c', prob='p'):
-  paths = get_all_leaf_paths(edges)
-  cost=[]
+  costs=[]
   for path in paths:
     path_cost = sum([node_data_num[node][cost] for node in path])
-    path_probability = [node_data_num[node][prob] for node in path]
-    initial_p = path_probability[0]
-    path_probability = [initial_p*prob for prob in path_probability[1:]][0]
+    path_probabilities = [node_data_num[node][prob] for node in path]
+    path_probability = 1
+    for p in path_probabilities:
+      path_probability = path_probability*p
+    
     path_cost = path_cost * path_probability
-    cost.append(path_cost)
-  return sum(cost)
+    costs.append(path_cost)
+  return sum(costs)
 
 def fix_missing(paths, node_data_num):
   for path in paths:
     for node in path:
-      if 'p' not in node_data_num:
+      if 'p' not in node_data_num[node]:
         node_data_num[node]['p']=1
-      if 'u' not in node_data_num:
+      if 'u' not in node_data_num[node]:
         node_data_num[node]['u']=0
-      if 'c' not in node_data_num:
+      if 'c' not in node_data_num[node]:
         node_data_num[node]['c']=0
   return node_data_num
 
@@ -185,7 +190,7 @@ def text2num_dict(name, defaults=None):
     exprs[name]=content
   return exprs
 
-def text2num(name, defaults=None):
+def text2num(expr, defaults=None):
   """
   takes a expression string as input and converts it to numeric values: 
     string with just numbers become floats
