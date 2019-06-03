@@ -18,7 +18,7 @@ from datetime import datetime, timedelta
 import random
 import time
 
-import Decision
+from Decision import *
 
 
 # colors
@@ -109,6 +109,10 @@ class TreeGui(TreeGuiTemplate):
     self.node_data = defaultdict(dict)
     self.edge_data = defaultdict(dict)
     self.graph_data = defaultdict(dict)
+    
+    self.node_data_num = defaultdict(dict)
+    self.edge_data_num = defaultdict(dict)
+    self.graph_data_num = defaultdict(dict)
       
     self.attrs_content={}
     
@@ -1467,9 +1471,12 @@ class TreeGui(TreeGuiTemplate):
 
   def simulate_btn_click(self, **event_args):
     """This method is called when the button is clicked"""
+    
     paths = get_all_leaf_paths(edges=self.edge, root=self.down_node)
+    
     cost=[]
     benefit=[]
+    self.node_data_num = fix_missing(self.node_data_num)
     
     for n in range(100):
       

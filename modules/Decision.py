@@ -6,6 +6,7 @@ import anvil.tables as tables
 import anvil.tables.query as q
 from anvil.tables import app_tables
 import anvil.users
+from collections import defaultdict
 
 import MyRandom
 
@@ -18,8 +19,9 @@ import MyRandom
 #
 
 def get_relations(edges, root=None):
-  parent=defaultdict()
-  children=defaultdict()
+  parent={}
+  children={}
+  nodes=[]
   
   for edge in edges:
     start_node, end_node = edge.split(',')
@@ -29,8 +31,12 @@ def get_relations(edges, root=None):
       children[start_node]=[end_node]
     if start_node!=end_node:
       parent[end_node]= start_node
+    nodes.append('start_node')
+    nodes.append('end_node')
   
-  end_nodes = [node for node in self.nodes if node not in parent.values()]
+  nodes = list(set(nodes))
+  
+  end_nodes = [node for node in nodes if node not in parent.values()]
   root_node = set(children.keys()) - set(parent.keys())
   #if root!=root_node:
   # better to do this in get_leaf_path?  
@@ -38,31 +44,73 @@ def get_relations(edges, root=None):
   
   return root, parent, children, end_nodes
 
-def get_leaf_path(leaf, root=None):
-  root_node, parent, children, end_nodes = get_relationships(edges)
-  if root:
-    del parent[root]
-  path = [leaf]
-  while True:
-    if current_node in parent:
-      current_node = parent(leaf)
-      path = path.append(current_node)
-    else:
-      break
-  path.reverse()
-  return path
+# def get_leaf_path(leaf, root=None):
+#   if root:
+#     del parent[root]
+#   path = []
+#   current_node=leaf
+  
+#   while True:
+#     path = path.append(current_node)
+#     if current_node in parent:
+#       current_node = parent[leaf]
+#     else:
+#       break
+#   path.reverse()
+#   return path
 
 def get_all_leaf_paths(edges, root=None):
-  root_node, parent, children, end_nodes = get_relationships(edges)
+  
+  def get_leaf_path(leaf, root=None):
+    if root:
+      if root in parent:
+        del parent[root]
+    path = []
+    current_node=leaf
+    
+    while True:
+      path.append(current_node)
+      if current_node in parent:
+        current_node = parent[leaf]
+      else:
+        break
+    path.reverse()
+    return path
+  
+  parent={}
+  children={}
+  nodes=[]
+  
+  for edge in edges:
+    start_node, end_node = edge.split(',')
+    if start_node in children:
+      children[start_node].append(end_node)
+    else:
+      children[start_node]=[end_node]
+    if start_node!=end_node:
+      parent[end_node]= start_node
+    nodes.append(start_node)
+    nodes.append(end_node)
+  
+  nodes = list(set(nodes))
+  
+  end_nodes = [node for node in nodes if node not in parent.values()]
+  root_node = list(set(children.keys()) - set(parent.keys()))[0]
+
+  print('root',root_node, 'parent',parent, 'children', children, 'end', end_nodes)
+  
+  if not root:
+    root=root_node
+    
   paths = []
   for node in end_nodes:
-    paths.append(get_leaf_path(node, root=root))
+    paths.append(get_leaf_path(leaf=node, root=root))
   return paths
 
 def get_attr_path(path, attr, node_data):
   return [node_data[node][attr] for node in path]
     
-def calc_ev(paths, node_data_num, cost='c', benefit='b', prob='p'):
+def calc_ev(paths, node_data_num, cost='c', benefit='u', prob='p'):
   ev=[]
   for path in paths:
     path_benefit = sum([node_data_num[node][benefit] for node in path])
@@ -74,7 +122,7 @@ def calc_ev(paths, node_data_num, cost='c', benefit='b', prob='p'):
     ev.append(path_net_ev)
   return sum(ev)
   
-def calc_benefit(paths, node_data_num, cost='c', benefit='b', prob='p'):
+def calc_benefit(paths, node_data_num, benefit='u', prob='p'):
   benefit=[]
   for path in paths:
     path_benefit = sum([node_data_num[node][benefit] for node in path])
@@ -84,7 +132,7 @@ def calc_benefit(paths, node_data_num, cost='c', benefit='b', prob='p'):
     benefit.append(path_benefit * path_probability)
   return sum(benefit)
 
-def calc_cost(paths, node_data_num, cost='c', benefit='b', prob='p'):
+def calc_cost(paths, node_data_num, cost='c', prob='p'):
   paths = get_all_leaf_paths(edges)
   cost=[]
   for path in paths:
@@ -95,6 +143,18 @@ def calc_cost(paths, node_data_num, cost='c', benefit='b', prob='p'):
     path_cost = path_cost * path_probability
     cost.append(path_cost)
   return sum(cost)
+
+def fix_missing(paths, node_data_num):
+  for path in paths:
+    for node in path:
+      if 'p' not in node_data_num:
+        node_data_num[node]['p']=1
+      if 'u' not in node_data_num:
+        node_data_num[node]['u']=0
+      if 'c' not in node_data_num:
+        node_data_num[node]['c']=0
+  return node_data_num
+
 
 
 def text2eval(name_text_dict):
