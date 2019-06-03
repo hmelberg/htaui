@@ -147,6 +147,13 @@ class TreeGui(TreeGuiTemplate):
     self.model_version = None 
     self.model_id = None
     
+    
+    
+    self.parent_node=None 
+    self.node_children_nodes=None
+    self.root_node='root'
+    self.end_nodes=None
+    
     user = anvil.users.get_user()
     self.user_name = user['email']
    
@@ -1479,13 +1486,17 @@ class TreeGui(TreeGuiTemplate):
     
     paths = get_all_leaf_paths(edges=self.edge, root=self.down_node)
     
+    self.assign_relations()
+    
+    # if click on end node, compute costs and benefits for that path only
+    if self.down_node in self.end_nodes:
+      paths = [path for path in paths if path[-1]==self.down_node]
+    
     costs=[]
     benefits=[]
     self.node_data_num = fix_missing(paths, self.node_data_num)
     
-    for n in range(100):
-      
-      
+    for n in range(300):     
       defaults={}        
       
       for name, expr in self.graph_data['model_attrs'].items():
@@ -1504,13 +1515,45 @@ class TreeGui(TreeGuiTemplate):
       benefit=calc_benefit(paths=paths,
                            node_data_num=self.node_data_num)
       benefits.append(benefit)
-      print(n, cost, benefit)
+      #print(n, cost, benefit)
       
-    trace = go.Scatter(x = costs,
+    trace1 = go.Scatter(x = costs,
                        y = benefits,
-                       mode = 'markers')
+                       mode = 'markers',
+                       opacity=0.5)
     
-    self.plotly_plot.data = [trace]
+    trace2 = go.Scatter(x = [sum(costs)/len(costs)],
+                       y = [sum(benefits)/len(benefits)],
+                       mode = 'markers',
+                       marker = dict(
+                        size = 20,
+                        color = 'rgba(255, 182, 193, .9)'))
+    
+    self.plotly_plot.data = [trace1, trace2]
+  
+  def assign_relations(self):
+    parent={}
+    children={}
+    
+    for edge in self.edge.keys():
+      start_node, end_node = edge.split(',')
+      if start_node in children:
+        children[start_node].append(end_node)
+      else:
+        children[start_node]=[end_node]
+      if start_node!=end_node:
+        parent[end_node]= start_node
+    
+    nodes = self.nodes
+    
+    end_nodes = [node for node in nodes if node not in parent.values()]
+    root_node = set(children.keys()) - set(parent.keys())
+
+    self.parent_node=parent
+    self.children_nodes=children
+    self.root_node=root_node
+    self.end_nodes=end_nodes
+    
     
   def save_new_version_click(self, **event_args):
     """This method is called when the button is clicked"""

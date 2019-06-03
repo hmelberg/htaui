@@ -39,9 +39,7 @@ def get_relations(edges, root=None):
   
   end_nodes = [node for node in nodes if node not in parent.values()]
   root_node = set(children.keys()) - set(parent.keys())
-  #if root!=root_node:
-  # better to do this in get_leaf_path?  
-  print(root)
+
   
   return root, parent, children, end_nodes
 
