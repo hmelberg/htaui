@@ -9,7 +9,7 @@ import anvil.users
 from collections import defaultdict
 
 import MyRandom
-from random import random
+import random
 
 # This is a module.
 # You can define variables and functions here, and use them from any form. For example:
@@ -133,7 +133,7 @@ def calc_benefit(paths, node_data_num, benefit='u', prob='p'):
     for p in path_probabilities:
       path_probability = path_probability*p
 
-      benefits.append(path_benefit * path_probability)
+    benefits.append(path_benefit * path_probability)
   return sum(benefits)
 
 def calc_cost(paths, node_data_num, cost='c', prob='p'):
@@ -146,7 +146,7 @@ def calc_cost(paths, node_data_num, cost='c', prob='p'):
       path_probability = path_probability*p
     
     path_cost = path_cost * path_probability
-    costs.append(path_cost)
+  costs.append(path_cost)
   return sum(costs)
 
 def fix_missing(paths, node_data_num):
@@ -215,7 +215,7 @@ def text2num(expr, defaults=None):
         param3 = float(args[2])
         
       if distribution=='normal':
-        content=random.normal(param1, param2)
+        content=random.gauss(param1, param2)
       elif distribution=='uniform':
         content=random.uniform(param1, param2)
       elif distribution=='beta':

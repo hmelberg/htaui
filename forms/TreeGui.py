@@ -1485,6 +1485,7 @@ class TreeGui(TreeGuiTemplate):
     
     for n in range(100):
       
+      
       defaults={}        
       
       for name, expr in self.graph_data['model_attrs'].items():
@@ -1503,12 +1504,14 @@ class TreeGui(TreeGuiTemplate):
       benefit=calc_benefit(paths=paths,
                            node_data_num=self.node_data_num)
       benefits.append(benefit)
+      print(n, cost, benefit)
+      
+    trace = go.Scatter(x = costs,
+                       y = benefits,
+                       mode = 'markers')
     
-    self.plotly_plot.data = [go.Scatter(x = costs,
-                                        y = benefits,
-                                        marker = go.Marker(
-                                          color= 'rgb(16, 32, 77)'))]
-
+    self.plotly_plot.data = [trace]
+    
   def save_new_version_click(self, **event_args):
     """This method is called when the button is clicked"""
     v = TextBox(placeholder="Version description")
