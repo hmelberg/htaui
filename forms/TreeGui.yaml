@@ -307,7 +307,7 @@ components:
       background: '', bold: false, underline: false, icon: ''}
     name: save_new_version
     layout_properties: {grid_position: 'LHKEYI,KCCTYX'}
-    event_bindings: {}
+    event_bindings: {click: save_new_version_click}
   - type: Button
     properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
       foreground: '', visible: true, text: 'load

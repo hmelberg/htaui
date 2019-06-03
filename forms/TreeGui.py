@@ -18,6 +18,9 @@ from datetime import datetime, timedelta
 import random
 import time
 
+import Decision
+
+
 # colors
 color_node = "#838b8b"
 color_edge = "#bebebe" # "#c1cdcd"
@@ -60,6 +63,20 @@ distributions=[('Distribution', 'Parameters()'),
   ('wald', 'wald(mean, scale)'),
   ('weibull', 'weibull(a)'),
   ('zipf', 'zipf(a)')]
+
+distributions=[('Distribution', 'Parameters()'),
+  ('beta', 'beta(a, b)'),
+  ('gamma', 'gamma(shape, scale'),
+  ('normal', 'normal(loc, scale)'),
+  ('triangular', 'triangular(left, mode, right)'),
+  ('uniform', 'uniform(low, high)'),
+  ('exponential', 'exponential(scale)'),
+  ('lognormal', 'lognormal(mean, sigma)'),
+  ('logseries', 'logseries(p)'),
+  ('multinomial', 'multinomial(n, pvals)'),
+  ('pareto', 'pareto(a)'),
+  ('weibull', 'weibull(a)')]
+
 
 class TreeGui(TreeGuiTemplate):
   def __init__(self,  model_id=None, **properties):
@@ -1009,7 +1026,7 @@ class TreeGui(TreeGuiTemplate):
                         name=self.model_name, 
                         user=self.user_name,
                         version=self.model_version)
-    anvil.server.call("save_model", name=t.text, user=user['email'], model=model)
+    anvil.server.call("save_model", name=self.model_name, user=self.user_name, model=model)
 
       
   def load_click(self, model_id=None, **event_args):
@@ -1360,13 +1377,16 @@ class TreeGui(TreeGuiTemplate):
   
   def save_as_click(self, **event_args):
     """This method is called when the button is clicked"""
-    t = TextBox(placeholder="Name of this version")
-    c= confirm(content=t, 
-               title="Enter the name of this version of the model",
+    t = TextBox(placeholder="Name of model")
+    v = TextBox(placeholder="Version description")
+    
+    c= confirm(content=[t, v], 
+               title="Enter the file information",
                buttons=[('OK', 'OK'), ('Cancel','Cancel')])
     if c=='OK':
       model=self.pack_model()
       self.model_name=t.text    
+      self.model_version=v.text
       
       anvil.server.call("save_new_model",
                       model=model,
@@ -1447,20 +1467,60 @@ class TreeGui(TreeGuiTemplate):
 
   def simulate_btn_click(self, **event_args):
     """This method is called when the button is clicked"""
-   
-    for name, expr in self.graph_data['model_attrs']:
-      defaults={}
-      num = text2num(expr)
-      self.graph_data_num['model_attrs'][name] = num
-      defaults[name] = num
+    paths = get_all_leaf_paths(edges=self.edge, root=self.down_node)
+    cost=[]
+    benefit=[]
     
-    for node, attrs in self.node_data.items():
-      for name, expr in attrs.items():
-        self.node_data_num[node][name] = text2num(expr, defaults=defaults)
-    model=self.pack_model()
-    calc_costs(model, root=self.down_node)
-    calc_benefits(model, root=self.down_node)
+    for n in range(100):
+      
+      defaults={}        
+      
+      for name, expr in self.graph_data['model_attrs'].items():
+        num = text2num(expr)
+        self.graph_data_num['model_attrs'][name] = num
+        defaults[name] = num
+      
+      for node, attrs in self.node_data.items():
+        for name, expr in attrs.items():
+          self.node_data_num[node][name] = text2num(expr, defaults=defaults)
+      
+      cost.append(calc_costs(self.node_data_num))
+      benefit.append(calc_benefits(self.node_data_num))
     
+    self.plotly_plot.data = [go.Scatter(x = cost,
+                                        y = benefit,
+                                        marker = go.Marker(
+                                          color= 'rgb(16, 32, 77)'))]
+
+  def save_new_version_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    v = TextBox(placeholder="Version description")
+    
+    c= confirm(content= v, 
+               title="Enter the file information",
+               buttons=[('OK', 'OK'), ('Cancel','Cancel')])
+    if c=='OK':
+      model=self.pack_model()  
+      self.model_version=v.text
+      
+      anvil.server.call("save_new_model",
+                      model=model,
+                      name=self.model_name, 
+                      user=self.user_name,
+                      version = self.model_version)
+      
+      self.model_id = anvil.server.call('get_row_id', 
+                                         user=self.user_name, 
+                                         model_name=self.model_name,
+                                         version = self.model_version)
+      
+      versions = self.model_versions_dd.items
+      versions.append((self.model_version, self.model_id))
+      
+      self.model_versions_dd.items = versions
+
+      self.model_versions_dd.selected_value = self.model_id
+
 
 
 
