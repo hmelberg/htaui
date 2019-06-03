@@ -199,16 +199,16 @@ components:
     name: attr_grid
     layout_properties: {grid_position: 'LJCRIC,EBCHXR AZPPXI,DSRIRP'}
     event_bindings: {}
+  - type: Plot
+    properties: {}
+    name: plotly_plot
+    layout_properties: {grid_position: 'JICAAG,MAGKIB'}
+    event_bindings: {click: plotly_plot_click, double_click: plotly_plot_double_click,
+      show: plotly_plot_show}
   - type: Image
     properties: {height: 346}
     name: pretty_graph
     layout_properties: {grid_position: 'YPWBWF,SBVRJO'}
-  - type: Plot
-    properties: {}
-    name: plotly_plot
-    layout_properties: {grid_position: 'KNCFPQ,QTLXTA'}
-    event_bindings: {click: plotly_plot_click, double_click: plotly_plot_double_click,
-      show: plotly_plot_show}
   - type: TextArea
     properties: {height: 268.36}
     name: model_text
@@ -367,6 +367,29 @@ components:
     name: simulate_btn
     layout_properties: {grid_position: 'OILGOQ,AJCAGM'}
     event_bindings: {click: simulate_btn_click}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: ICER, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
+    name: icer_btn
+    layout_properties: {grid_position: 'WHTZKN,RXUKSH'}
+    event_bindings: {}
+  - type: DropDown
+    properties: {}
+    name: icer_model1
+    layout_properties: {grid_position: 'BPONFX,HCRWXD'}
+    event_bindings: {change: icer_model1_change}
+    data_bindings:
+    - {property: items, code: self.node_dropdown}
+    - {property: selected_value, code: self.node_dropdown.selected_value, writeback: true}
+  - type: DropDown
+    properties: {}
+    name: icer_model2
+    layout_properties: {grid_position: 'FRFYBI,LENQBC'}
+    event_bindings: {}
+    data_bindings:
+    - {property: items, code: self.node_dropdown}
 - type: Button
   properties: {role: null, align: right, tooltip: '', border: '', enabled: true, foreground: '',
     visible: true, text: Delete, font_size: null, font: '', spacing_above: small,

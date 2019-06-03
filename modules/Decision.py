@@ -43,27 +43,10 @@ def get_relations(edges, root=None):
   
   return root, parent, children, end_nodes
 
-# def get_leaf_path(leaf, root=None):
-#   if root:
-#     del parent[root]
-#   path = []
-#   current_node=leaf
-  
-#   while True:
-#     path = path.append(current_node)
-#     if current_node in parent:
-#       current_node = parent[leaf]
-#     else:
-#       break
-#   path.reverse()
-#   return path
 
 def get_all_leaf_paths(edges, root=None):
   
-  def get_leaf_path(leaf, root=None):
-    if root:
-      if root in parent:
-        del parent[root]
+  def get_leaf_path(leaf):
     path = []
     current_node=leaf
     
@@ -96,14 +79,15 @@ def get_all_leaf_paths(edges, root=None):
   end_nodes = [node for node in nodes if node not in parent.values()]
   root_node = list(set(children.keys()) - set(parent.keys()))[0]
 
-  print('root',root_node, 'parent',parent, 'children', children, 'end', end_nodes)
-  
-  if not root:
-    root=root_node
+  #print('root',root_node, 'parent',parent, 'children', children, 'end', end_nodes)
     
   paths = []
   for node in end_nodes:
-    paths.append(get_leaf_path(leaf=node, root=root))
+    path=get_leaf_path(leaf=node)
+    paths.append(path)
+    
+  if root:
+    paths = [path[path.index(root):] for path in paths if root in path]  
   return paths
 
 def get_attr_path(path, attr, node_data):
