@@ -9,7 +9,7 @@ import anvil.users
 from collections import defaultdict
 
 import MyRandom
-from random import *
+from random import random
 
 # This is a module.
 # You can define variables and functions here, and use them from any form. For example:
