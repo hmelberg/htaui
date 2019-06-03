@@ -1445,6 +1445,23 @@ class TreeGui(TreeGuiTemplate):
       )
     ]
 
+  def simulate_btn_click(self, **event_args):
+    """This method is called when the button is clicked"""
+   
+    for name, expr in self.graph_data['model_attrs']:
+      defaults={}
+      num = text2num(expr)
+      self.graph_data_num['model_attrs'][name] = num
+      defaults[name] = num
+    
+    for node, attrs in self.node_data.items():
+      for name, expr in attrs.items():
+        self.node_data_num[node][name] = text2num(expr, defaults=defaults)
+    model=self.pack_model()
+    calc_costs(model, root=self.down_node)
+    calc_benefits(model, root=self.down_node)
+    
+
 
 
 

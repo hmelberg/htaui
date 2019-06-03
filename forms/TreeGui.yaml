@@ -359,6 +359,14 @@ components:
     name: pretty_graph_btn
     layout_properties: {grid_position: 'KXZNEK,RFIZLM'}
     event_bindings: {click: pretty_graph_btn_click}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: simulate, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
+    name: simulate_btn
+    layout_properties: {grid_position: 'OILGOQ,AJCAGM'}
+    event_bindings: {click: simulate_btn_click}
 - type: Button
   properties: {role: null, align: right, tooltip: '', border: '', enabled: true, foreground: '',
     visible: true, text: Delete, font_size: null, font: '', spacing_above: small,
