@@ -17,9 +17,15 @@ import anvil.mpl_util
 
 
 import anvil.media
-from networkx.drawing.nx_agraph import  graphviz_layout
-from networkx.drawing.nx_agraph import from_agraph
-#nx.nx_agraph.
+
+from networkx.drawing.nx_pydot import  graphviz_layout
+from networkx.drawing.nx_pydot import from_pydot
+
+#import pydot
+
+#from networkx.drawing.nx_agraph import  graphviz_layout
+#from networkx.drawing.nx_agraph import from_agraph
+
 #from networkx.drawing import  pydot_layout
 
 #import numpy as np
