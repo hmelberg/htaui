@@ -1530,6 +1530,7 @@ class TreeGui(TreeGuiTemplate):
                         color = 'rgba(255, 182, 193, .9)'))
     
     self.plotly_plot.data = [trace1, trace2]
+    return costs, benefits
   
   def assign_relations(self):
     parent={}
@@ -1547,7 +1548,7 @@ class TreeGui(TreeGuiTemplate):
     nodes = self.nodes
     
     end_nodes = [node for node in nodes if node not in parent.values()]
-    root_node = set(children.keys()) - set(parent.keys())
+    root_node = list(set(children.keys()) - set(parent.keys()))[0]
 
     self.parent_node=parent
     self.children_nodes=children
@@ -1583,6 +1584,49 @@ class TreeGui(TreeGuiTemplate):
       self.model_versions_dd.items = versions
 
       self.model_versions_dd.selected_value = self.model_id
+
+  def icer_model1_change(self, **event_args):
+    """This method is called when an item is selected"""
+    pass
+
+  def icer_btn_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    self.assign_relations()
+    items=self.node_dropdown.items
+    self.icer_model1.items=items
+    self.icer_model2.items=items
+    children_of_root = self.children_nodes[self.root_node]
+    self.icer_model1.selected_value = children_of_root[0]
+    self.icer_model2.selected_value = children_of_root[1]
+    self.icer_model1.visible = True
+    self.icer_model2.visible = True
+    
+
+  def run_icer_btn_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    self.down_node=self.icer_model1.selected_value
+    cost1, benefit1 = self.simulate_btn_click()
+    self.down_node=self.icer_model2.selected_value
+    cost2, benefit2 = self.simulate_btn_click()
+    dc = [c[0]-c[1] for c in zip(cost1, cost2)]
+    db = [b[0]-b[1] for b in zip(benefit1, benefit2)]
+    trace1 = go.Scatter(x = dc,
+                       y = db,
+                       mode = 'markers',
+                       opacity=0.5)
+    
+    trace2 = go.Scatter(x = [sum(dc)/len(dc)],
+                       y = [sum(db)/len(db)],
+                       mode = 'markers',
+                       marker = dict(
+                        size = 20,
+                        color = 'rgba(255, 182, 193, .9)'))
+    
+    self.plotly_plot.data = [trace1, trace2]
+    
+    
+
+
 
 
 

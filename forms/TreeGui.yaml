@@ -369,27 +369,64 @@ components:
     event_bindings: {click: simulate_btn_click}
   - type: Button
     properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
-      foreground: '', visible: true, text: ICER, font_size: null, font: '', spacing_above: small,
-      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
-      underline: false, icon: ''}
+      foreground: '', visible: true, text: ICER Selection, font_size: null, font: '',
+      spacing_above: small, icon_align: left, spacing_below: small, italic: false,
+      background: '', bold: false, underline: false, icon: ''}
     name: icer_btn
     layout_properties: {grid_position: 'WHTZKN,RXUKSH'}
-    event_bindings: {}
+    event_bindings: {click: icer_btn_click}
   - type: DropDown
-    properties: {}
+    properties:
+      role: null
+      align: full
+      tooltip: ''
+      border: ''
+      enabled: true
+      foreground: ''
+      items: []
+      visible: false
+      font_size: null
+      font: ''
+      spacing_above: small
+      spacing_below: small
+      italic: false
+      background: ''
+      bold: false
+      underline: false
     name: icer_model1
     layout_properties: {grid_position: 'BPONFX,HCRWXD'}
     event_bindings: {change: icer_model1_change}
-    data_bindings:
-    - {property: items, code: self.node_dropdown}
-    - {property: selected_value, code: self.node_dropdown.selected_value, writeback: true}
+    data_bindings: []
   - type: DropDown
-    properties: {}
+    properties:
+      role: null
+      align: full
+      tooltip: ''
+      border: ''
+      enabled: true
+      foreground: ''
+      items: []
+      visible: false
+      font_size: null
+      font: ''
+      spacing_above: small
+      spacing_below: small
+      italic: false
+      background: ''
+      bold: false
+      underline: false
     name: icer_model2
     layout_properties: {grid_position: 'FRFYBI,LENQBC'}
     event_bindings: {}
-    data_bindings:
-    - {property: items, code: self.node_dropdown}
+    data_bindings: []
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: Run ICER, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
+    name: run_icer_btn
+    layout_properties: {grid_position: 'AZJUNF,ZWRRNG'}
+    event_bindings: {click: run_icer_btn_click}
 - type: Button
   properties: {role: null, align: right, tooltip: '', border: '', enabled: true, foreground: '',
     visible: true, text: Delete, font_size: null, font: '', spacing_above: small,
