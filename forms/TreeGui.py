@@ -1626,6 +1626,12 @@ class TreeGui(TreeGuiTemplate):
     
     
 
+  def button_3_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    self.icer_model1.visible=False
+    self.icer_model2.visible=False
+
+
 
 
 

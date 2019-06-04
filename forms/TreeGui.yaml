@@ -427,6 +427,11 @@ components:
     name: run_icer_btn
     layout_properties: {grid_position: 'AZJUNF,ZWRRNG'}
     event_bindings: {click: run_icer_btn_click}
+  - type: Button
+    properties: {text: button_3}
+    name: button_3
+    layout_properties: {grid_position: 'CYXLZM,FJLMTJ'}
+    event_bindings: {click: button_3_click}
 - type: Button
   properties: {role: null, align: right, tooltip: '', border: '', enabled: true, foreground: '',
     visible: true, text: Delete, font_size: null, font: '', spacing_above: small,
