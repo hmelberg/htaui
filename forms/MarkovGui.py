@@ -15,6 +15,8 @@ from datetime import datetime, timedelta
 import random
 import time
 
+import decision
+import markov
 
 # colors
 color_node = "#838b8b"
@@ -60,6 +62,19 @@ distributions=[('Distribution', 'Parameters()'),
   ('zipf', 'zipf(a)')]
 
 
+distributions=[('Distribution', 'Parameters()'),
+  ('beta', 'beta(a, b)'),
+  ('gamma', 'gamma(shape, scale'),
+  ('normal', 'normal(loc, scale)'),
+  ('triangular', 'triangular(left, mode, right)'),
+  ('uniform', 'uniform(low, high)'),
+  ('exponential', 'exponential(scale)'),
+  ('lognormal', 'lognormal(mean, sigma)'),
+  ('logseries', 'logseries(p)'),
+  ('multinomial', 'multinomial(n, pvals)'),
+  ('pareto', 'pareto(a)'),
+  ('weibull', 'weibull(a)')]
+
 class MarkovGui(MarkovGuiTemplate):
   def __init__(self, model_id=None, **properties):
     self.init_components(**properties)
@@ -90,6 +105,12 @@ class MarkovGui(MarkovGuiTemplate):
     self.edge_data = defaultdict(dict)
     self.graph_data = defaultdict(dict)
     
+    self.node_data_num = defaultdict(dict)
+    self.edge_data_num = defaultdict(dict)
+    self.graph_data_num = defaultdict(dict)
+    
+    
+    
     self.attrs_content={}
     
     self.distribution_drop_down.items = distributions
@@ -108,6 +129,11 @@ class MarkovGui(MarkovGuiTemplate):
     self.model_name = None
     self.model_version = None 
     self.model_id = None
+    
+    self.parent_nodes=None 
+    self.node_children_nodes=None
+    self.root_node='root'
+    self.end_nodes=None
     
     user = anvil.users.get_user()
     self.user_name = user['email']
@@ -154,6 +180,34 @@ class MarkovGui(MarkovGuiTemplate):
     model['edge_data']=self.edge_data
     model['graph_data']=self.graph_data
     return model 
+ 
+  def assign_relations(self):
+    parents={}
+    children={}
+    
+    for edge in self.edge.keys():
+      start_node, end_node = edge.split(',')
+      if start_node in children:
+        children[start_node].append(end_node)
+      else:
+        children[start_node]=[end_node]
+      
+      if end_node in parents:
+        parents[end_node].append(start_node)
+      else:
+        parents[end_node]=[start_node]
+#       if start_node!=end_node:
+#         parent[end_node]= start_node
+    
+    nodes = self.nodes
+    
+    end_nodes = [node for node in nodes if node not in parent.values()]
+    root_node = list(set(children.keys()) - set(parent.keys()))[0]
+
+    self.parent_node=parent
+    self.children_nodes=children
+    self.root_node=root_node
+    self.end_nodes=end_nodes
     
   def xy(self, node):
     return (self.node[node]['x'], self.node[node]['y'])
@@ -1200,8 +1254,38 @@ class MarkovGui(MarkovGuiTemplate):
 
   def simulate_btn_click(self, **event_args):
     """This method is called when the button is clicked"""
-    pykov_dict = make_pykov_dict_from_edges(edges=None, attr='p')
-    results = anvil.server_call('simulate', start_state=None)
+    states=list(self.node.keys())
+    
+    defaults=decision.text2num_dict(self.graph_data['model_attrs'])
+    self.graph_data_num = defaults
+    self.edge_data_num = decision.text2num_dict(self.edge_data, defaults=defaults)
+    self.node_data_num = decision.text2num_dict(self.node_data, defaults=defaults)
+    
+    tmatrix = defaultdict(dict)
+    column = defaultdict(dict)
+    
+    for edge in self.edge.keys():
+      from_state, to_state = edge.split(',')
+      p=self.edge_data_num[edge]['p']
+        
+      tmatrix[from_state][to_state]=p
+      column[to_state][from_state]=p
+
+    tmatrix=markov.fix_matrix(m=tmatrix, 
+                               nodes=self.nodes, 
+                               edges=self.edge)
+
+    zeros = [0]*(len(states)-1)
+    start_distribution = [1]
+    start_distribution.extend(zeros)
+      
+    t2matrix=[]
+    for state in states:
+      t2matrix.append(tmatrix[state].values())
+      
+    for t in range(30):
+      dist[n]=markov.vector_matrix_mul(v=dist, m=t2matrix)
+      print(dist[n])
 
   def model_name_btn_click(self, **event_args):
     """This method is called when the button is clicked"""
@@ -1214,7 +1298,6 @@ class MarkovGui(MarkovGuiTemplate):
     self.make_attrs_gui()
     self.redraw_graph()
 
-
   def node_btn_click(self, **event_args):
     self.down_object = 'node'
     self.down_node = self.node_dropdown.selected_value
@@ -1223,7 +1306,6 @@ class MarkovGui(MarkovGuiTemplate):
     self.redraw_graph()
     self.draw_node(self.down_node, fill_color=color_selected)
     
-
   def edge_btn_click(self, **event_args):
     self.down_object = 'edge'
     self.down_edge = self.edge_dropdown.selected_value
@@ -1232,13 +1314,6 @@ class MarkovGui(MarkovGuiTemplate):
     self.redraw_graph()
     self.draw_edge(self.down_edge, fill_color=color_selected)
     
-
-
-
-
-
-
-
 
 
 

@@ -18,7 +18,7 @@ from datetime import datetime, timedelta
 import random
 import time
 
-from Decision import *
+from decision import *
 
 
 # colors
