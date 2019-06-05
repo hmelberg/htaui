@@ -22,22 +22,21 @@ def multiply_list(a_list) :
   
 def vector_matrix_mul(v, m):
   new_vector=[]
-  def vector_matrix_mul(v, m):
-    v_length = len(v)
-    m_length = len(m)
+  v_length = len(v)
+  m_length = len(m)
+  
+  for n in range(int((m_length/v_length))):
+    column = m[n::v_length]
+    row = zip(v, column)
+    cell = sum([n[0]*n[1]for n in row])
+    new_vector.append(cell)
+  return new_vector
     
-    for n in range(int((m_length/v_length))):
-      column = m[n::v_length]
-      row = zip(v, column)
-      cell = sum([n[0]*n[1]for n in row])
-      new_vector.append(cell)
-    return new_vector
-    
-def matrix(tmatrix, states, edges):
+def fix_matrix(matrix, states, edges):
   for from_state in states:
     for to_state in states:
       edge=from_state+','+to_state
       if not edge in edges:
-        tmatrix[from_state][to_state]=0
-  return tmatrix
+        matrix[from_state][to_state]=0
+  return matrix
       

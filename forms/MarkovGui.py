@@ -1256,10 +1256,20 @@ class MarkovGui(MarkovGuiTemplate):
     """This method is called when the button is clicked"""
     states=list(self.node.keys())
     
-    defaults=decision.text2num_dict(self.graph_data['model_attrs'])
-    self.graph_data_num = defaults
-    self.edge_data_num = decision.text2num_dict(self.edge_data, defaults=defaults)
-    self.node_data_num = decision.text2num_dict(self.node_data, defaults=defaults)
+    defaults={}
+    
+    for name, expr in self.graph_data['model_attrs'].items():
+      num = decision.text2num(expr)
+      self.graph_data_num['model_attrs'][name] = num
+      defaults[name] = num
+      
+    for node, attrs in self.node_data.items():
+        for name, expr in attrs.items():
+          self.node_data_num[node][name] = decision.text2num(expr, defaults=defaults)
+    
+    for edge, attrs in self.edge_data.items():
+        for name, expr in attrs.items():
+          self.edge_data_num[edge][name] = decision.text2num(expr, defaults=defaults)
     
     tmatrix = defaultdict(dict)
     column = defaultdict(dict)
@@ -1271,20 +1281,28 @@ class MarkovGui(MarkovGuiTemplate):
       tmatrix[from_state][to_state]=p
       column[to_state][from_state]=p
 
-    tmatrix=markov.fix_matrix(m=tmatrix, 
-                               nodes=self.nodes, 
-                               edges=self.edge)
+    tmatrix=markov.fix_matrix(matrix=tmatrix, 
+                               states=self.node.keys(), 
+                               edges=self.edge.keys())
     print(tmatrix)
     zeros = [0]*(len(states)-1)
     start_distribution = [1]
     start_distribution.extend(zeros)
-      
+    
+    print(start_distribution)
+    
     t2matrix=[]
     for state in states:
       t2matrix.extend(tmatrix[state].values())
+    print(t2matrix)
+
+    dist={}
+    current_dist=start_distribution
+    dist[0]=start_distribution
+    
+    for t in range(1, 30):
+      dist[t] = markov.vector_matrix_mul(v=dist[t-1], m=t2matrix)
       
-    for t in range(30):
-      dist[t]=markov.vector_matrix_mul(v=dist, m=t2matrix)
       print(dist[t])
 
   def model_name_btn_click(self, **event_args):
