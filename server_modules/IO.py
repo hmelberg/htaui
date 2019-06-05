@@ -27,13 +27,19 @@ import time
 
 @anvil.server.callable
 def save_new_model(model, name, user, version):
-  app_tables.model.add_row(user=user, 
+  new_model = app_tables.model.add_row(user=user, 
                            name=name,
                            content_dict=model,
                            version=version,
                            can_edit=[user], 
                            timestamp=time.time(),
                            last_changed = {user : time.time()})
+  model_id = new_model.get_id()
+  user = anvil.users.get_user()
+  user.update(last_model_id = model_id)
+  print(model_id)
+  return model_id
+
   
 @anvil.server.callable
 def save_existing_model(model, name, user, version, model_id):
@@ -97,11 +103,11 @@ def get_version2id_list(user, model_name):
 @anvil.server.callable  
 def get_row_id(user, model_name, version):
   versions = app_tables.model.search(can_edit=[user], name=model_name, version = version)
-  print(versions)
+  #print(versions)
   version=versions[0]
-  print(version)
+  #print(version)
   row_id = version.get_id()
-  print(row_id)
+  #print(row_id)
   return row_id
 
 

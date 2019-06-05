@@ -136,10 +136,13 @@ class MarkovGui(MarkovGuiTemplate):
     
     user = anvil.users.get_user()
     self.user_name = user['email']
-   
+    last_model_id = user['last_model_id']
+    
     if model_id:
       self.load_click(model_id=model_id)
-    else:      
+    elif last_model_id:
+      self.load_click(model_id=last_model_id)
+    else:  
 #       name= TextBox(placeholder="Enter the name of the model")
 #       existing = DropDown(items=models)
 #       c = confirm(content=[existing,name], 
@@ -150,6 +153,8 @@ class MarkovGui(MarkovGuiTemplate):
         model=self.pack_model()
         self.model_name='No name model'    
         self.model_version = 'Version from ' + time.ctime(time.time()) 
+        models = anvil.server.call('get_models', user=self.user_name)
+
         anvil.server.call("save_new_model",
                           model=model,
                           name=self.model_name, 

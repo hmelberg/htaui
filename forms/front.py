@@ -38,8 +38,11 @@ class front(frontTemplate):
     user = anvil.users.get_user()
     #print('user', user, user['email'])
     if user is None:
-      c = confirm("""In order to use DecisionSupport, you need to sign in using a user name 
-                  This is because the models you make are private and can only be stored and accessed by you using your username and password. We will never sell or give out usernames.""")
+      c = confirm("""In order to use DecisionSupport, you need to sign in.
+      
+                  This means the models you make are private and can be stored and accessed by you. 
+                  
+                  We will never sell or give out usernames.""")
       c
       if c:
         anvil.users.login_with_form()
