@@ -210,6 +210,11 @@ components:
     layout_properties: {grid_position: 'LJCRIC,EBCHXR RECBLZ,ZRHVRJ'}
     components: []
     event_bindings: {}
+  - type: Plot
+    properties: {}
+    name: plotly_plot
+    layout_properties: {grid_position: 'MIIZBB,SBLDJI'}
+    event_bindings: {}
   - type: TextArea
     properties: {role: null, align: left, height: 492, tooltip: '', placeholder: '',
       border: '', enabled: true, foreground: '', visible: true, text: '', font_size: null,

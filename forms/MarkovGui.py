@@ -1,4 +1,5 @@
 from anvil import *
+import plotly.graph_objs as go
 import anvil.server
 import anvil.facebook.auth
 import anvil.google.auth, anvil.google.drive
@@ -105,11 +106,9 @@ class MarkovGui(MarkovGuiTemplate):
     self.edge_data = defaultdict(dict)
     self.graph_data = defaultdict(dict)
     
-    self.node_data_num = defaultdict(dict)
-    self.edge_data_num = defaultdict(dict)
-    self.graph_data_num = defaultdict(dict)
-    
-    
+    self.node_data_num = defaultdict(defaultdict)
+    self.edge_data_num = defaultdict(defaultdict)
+    self.graph_data_num = defaultdict(defaultdict)
     
     self.attrs_content={}
     
@@ -1262,6 +1261,12 @@ class MarkovGui(MarkovGuiTemplate):
       num = decision.text2num(expr)
       self.graph_data_num['model_attrs'][name] = num
       defaults[name] = num
+
+    # ad hoc, make sure nodes have cost and benefit, and if not, assign 0
+    # more general solution, all global node vars should have user defined defaults
+    for state in states:
+       self.node_data_num[state]['c'] = 0
+       self.node_data_num[state]['b'] = 0  
       
     for node, attrs in self.node_data.items():
         for name, expr in attrs.items():
@@ -1270,6 +1275,8 @@ class MarkovGui(MarkovGuiTemplate):
     for edge, attrs in self.edge_data.items():
         for name, expr in attrs.items():
           self.edge_data_num[edge][name] = decision.text2num(expr, defaults=defaults)
+    
+
     
     tmatrix = defaultdict(dict)
     column = defaultdict(dict)
@@ -1284,27 +1291,52 @@ class MarkovGui(MarkovGuiTemplate):
     tmatrix=markov.fix_matrix(matrix=tmatrix, 
                                states=self.node.keys(), 
                                edges=self.edge.keys())
-    print(tmatrix)
+    #print(tmatrix)
     zeros = [0]*(len(states)-1)
     start_distribution = [1]
     start_distribution.extend(zeros)
     
-    print(start_distribution)
-    
     t2matrix=[]
     for state in states:
       t2matrix.extend(tmatrix[state].values())
-    print(t2matrix)
+    #print(t2matrix)
 
     dist={}
     current_dist=start_distribution
     dist[0]=start_distribution
     
-    for t in range(1, 30):
+    # distibution (state populations) at different steps
+    for t in range(1, 50):
       dist[t] = markov.vector_matrix_mul(v=dist[t-1], m=t2matrix)
-      
-      print(dist[t])
+    print('dist',dist)
+    
+    # format it so we have share of population in each state
+    share={}
+    for state_num, state in enumerate(states):
+      share[state]=[]
+      for t in range(len(dist)):
+        share[state].append(dist[t][state_num])
+      print('share', share[state])
+       
+    cost = {state: self.node_data_num[state]['c'] for state in states}
+    benefit = {state: self.node_data_num[state]['b'] for state in states}
+    print('c', cost, 'b', benefit)
+    
+    cum_cost=0
+    cum_benefit=0
+    
+    for state in states:
+      cost_sum = [cost[state]*s for s in share[state]]
+      benefit_sum = [benefit[state]*s for s in share[state]]
+      cum_cost = cum_cost+sum(cost_sum)
+      cum_benefit = cum_benefit+sum(benefit_sum)
+      print('sum', cost_sum, benefit_sum)
+    print(cum_cost, cum_benefit)   
 
+        
+        
+        
+        
   def model_name_btn_click(self, **event_args):
     """This method is called when the button is clicked"""
     self.down_object = 'model'
