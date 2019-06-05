@@ -1274,18 +1274,18 @@ class MarkovGui(MarkovGuiTemplate):
     tmatrix=markov.fix_matrix(m=tmatrix, 
                                nodes=self.nodes, 
                                edges=self.edge)
-
+    print(tmatrix)
     zeros = [0]*(len(states)-1)
     start_distribution = [1]
     start_distribution.extend(zeros)
       
     t2matrix=[]
     for state in states:
-      t2matrix.append(tmatrix[state].values())
+      t2matrix.extend(tmatrix[state].values())
       
     for t in range(30):
-      dist[n]=markov.vector_matrix_mul(v=dist, m=t2matrix)
-      print(dist[n])
+      dist[t]=markov.vector_matrix_mul(v=dist, m=t2matrix)
+      print(dist[t])
 
   def model_name_btn_click(self, **event_args):
     """This method is called when the button is clicked"""

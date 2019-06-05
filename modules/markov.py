@@ -21,12 +21,17 @@ def multiply_list(a_list) :
     return result
   
 def vector_matrix_mul(v, m):
-  x=0
-  for n, row in range(len(m)):
-    row = zip(v, m[:x])
-    cell = sum([n[0]*n[1]for n in row])
-    new_vector.append(cell)
-    x=x+1
+  new_vector=[]
+  def vector_matrix_mul(v, m):
+    v_length = len(v)
+    m_length = len(m)
+    
+    for n in range(int((m_length/v_length))):
+      column = m[n::v_length]
+      row = zip(v, column)
+      cell = sum([n[0]*n[1]for n in row])
+      new_vector.append(cell)
+    return new_vector
     
 def matrix(tmatrix, states, edges):
   for from_state in states:

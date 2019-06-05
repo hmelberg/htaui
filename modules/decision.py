@@ -168,7 +168,7 @@ def text2num_dict(name, defaults=None):
   exprs={}
   for name, expr in name.items():
     # a numeric?
-    content=text2num(expr)
+    content=text2num(expr, defaults=defaults)
     exprs[name]=content
   return exprs
 
@@ -182,9 +182,10 @@ def text2num(expr, defaults=None):
   try:
     content=float(expr)
   except:
-    # a defaul variable?
-    if expr in defaults:
-      content=float(defaults[expr])
+    # a default variable?
+    if defaults:
+      if expr in defaults:
+        content=float(defaults[expr])
     else:
       # a distribution
       distribution, args = expr.split('(',1)
