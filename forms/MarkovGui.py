@@ -945,10 +945,11 @@ class MarkovGui(MarkovGuiTemplate):
                         model_id=self.model_id)
       
   def save_as_click(self,  **event_args):
+    
     t = TextBox(placeholder="Name of model")
     v = TextBox(placeholder="Version description")
     
-    c= confirm(content=[t, v], 
+    c= confirm(content=t, 
                title="Enter the file information",
                buttons=[('OK', 'OK'), ('Cancel','Cancel')])
     
