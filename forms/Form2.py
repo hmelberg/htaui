@@ -21,4 +21,21 @@ class Form2(Form2Template):
     #x=getattr(random, 'gamma')(2,3)
     z=self.call_js('eval_expr','8+2')
     print(z)
-
+    z=self.call_js('a=math.sqrt','16')
+    print(z)
+#     z=self.call_js('math.eval', '[a=2, a+2]')
+#     #print(z)
+#     print(z['_data'][1])
+#     z=self.call_js('math.eval', "[a=2, a+9]")
+#     print(z)
+#     z=self.call_js('eval_expr', "[a=2, a+9]")
+#     print(z)
+    scope={'a':2}
+    z=self.call_js('eval_scope_expr','a+2', scope)
+    print(z)
+    z=self.call_js('math.eval','a+9', scope)
+    print(z)
+#     z=self.call_js('math.eval', '[z=2, z+2]')
+#     print(z)
+#     z=self.call_js('math.eval','z+2', '{z:2}')[1]
+#     print(z)
