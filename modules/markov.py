@@ -40,10 +40,16 @@ def fix_matrix(matrix, states, edges):
         matrix[from_state][to_state]=0
   return matrix
 
-def valid_tmatrix(tmatrix):
-  for state, to_states in tmatrix.items():
+def valid_tmatrix(tmatrix, sum_to_one=False):
+  for from_state, to_states in tmatrix.items():
     p_sum = sum(to_states.values())
-    if p_sum!=1:
+    if round(p_sum, 1)!=1.0:
       print('Invalid transition matrix, prob from state does not sum to 1', state, p_sum)
+      if sum_to_one:
+        n = len(to_states)
+        for to_state, value in to_states.items():
+          tmatrix[from_state][to_state] = tmatrix[from_state][to_state]/p_sum
+  return tmatrix
+
       
   

@@ -1303,10 +1303,13 @@ class MarkovGui(MarkovGuiTemplate):
     tmatrix=markov.fix_matrix(matrix=tmatrix, 
                                states=self.node.keys(), 
                               edges=self.edge.keys())
+     
     #do probabilities sum to one
-    for state in states:
-      print(tmatrix[state].values())
-    tmatrix = markov.valid_tmatrix(tmatrix)
+#     for state in states:
+#       print(tmatrix[state].values())
+      
+    tmatrix = markov.valid_tmatrix(tmatrix, normalize=False)
+    
     
     #print(tmatrix)
     zeros = [0]*(len(states)-1)
