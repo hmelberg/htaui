@@ -19,7 +19,7 @@ name: DecisionSupport
 runtime_options: {version: 1, server_version: python3-full}
 metadata: {}
 startup_form: Form2
-native_deps: {head_html: '<script src="https://cdnjs.com/libraries/mathj"></script>
+native_deps: {head_html: '<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/5.10.3/math.min.js"></script>
 
     '}
 renamed: true
