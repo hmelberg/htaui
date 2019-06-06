@@ -18,6 +18,6 @@ allow_embedding: false
 name: DecisionSupport
 runtime_options: {version: 1, server_version: python3-full}
 metadata: {}
-startup_form: front
+startup_form: Form1
 native_deps: {head_html: ''}
 renamed: true

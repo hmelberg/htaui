@@ -12,6 +12,10 @@ import random
 import math
 #import numpy.random as ranp
 import MyRandom
+import decimal
+
+ 
+
 
 class Form1(Form1Template):
 
@@ -27,6 +31,9 @@ class Form1(Form1Template):
     print(dir(random))
     x=MyRandom.gammavariate(7.5,1)
     #x=getattr(random, 'gamma')(2,3)
+    a=decimal.Decimal('5.25')
+    b =decimal.Decimal('9.3')
+    print(a*b)
     print(x)
     
     
