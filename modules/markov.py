@@ -20,10 +20,12 @@ def multiply_list(a_list) :
          result = result * x  
     return result
   
-def vector_matrix_mul(v, m):
+def vector_matrix_mul(v, m, sum_to_one=True):
   new_vector=[]
   v_length = len(v)
   m_length = len(m)
+  sum_v = sum(v)
+  v = [x/sum_v for x in v]
   
   for n in range(int((m_length/v_length))):
     column = m[n::v_length]

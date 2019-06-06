@@ -1302,13 +1302,13 @@ class MarkovGui(MarkovGuiTemplate):
 
     tmatrix=markov.fix_matrix(matrix=tmatrix, 
                                states=self.node.keys(), 
-                              edges=self.edge.keys())
+                               edges=self.edge.keys())
      
     #do probabilities sum to one
 #     for state in states:
 #       print(tmatrix[state].values())
       
-    tmatrix = markov.valid_tmatrix(tmatrix, normalize=False)
+    tmatrix = markov.valid_tmatrix(tmatrix, sum_to_one=True)
     
     
     #print(tmatrix)
@@ -1328,8 +1328,9 @@ class MarkovGui(MarkovGuiTemplate):
     # distibution (state populations) at different steps
     for t in range(1, 1000):
       dist[t] = markov.vector_matrix_mul(v=dist[t-1], m=t2matrix)
+      #print('dist_sum',sum(dist[t]))
     #print('dist',dist)
-    
+          
     # format it so we have share of population in each state
     share={}
     share_name={}
@@ -1340,12 +1341,13 @@ class MarkovGui(MarkovGuiTemplate):
       for t in range(len(dist)):
         share[state].append(dist[t][state_num])
       
-      share_name[self.node[node]['name']] = share[state]
+      #share_name[self.node[state]['name']] = share[state]
       
       trace = go.Scatter(x = range(len(share[state])),
-                       y = share_name[self.node[node]['name']],
+                       y = share[state],
                        mode = 'lines',
-                       opacity=0.5)
+                       opacity=0.5,
+                       name=self.node[state]['name'])
       
       all_traces.append(trace)
       
