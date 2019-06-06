@@ -81,7 +81,7 @@ components:
       italic: false, background: '', bold: false, underline: false, icon: ''}
     name: login
     layout_properties: {}
-    event_bindings: {click: link_1_click}
+    event_bindings: {click: sign_in_check}
 - type: Label
   properties: {role: null, align: left, tooltip: '', border: '', foreground: '', visible: true,
     text: DecisionSupport, font_size: null, font: '', spacing_above: small, icon_align: left,

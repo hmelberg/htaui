@@ -17,9 +17,7 @@ class front(frontTemplate):
 
     # Any code you write here will run when the form opens.
 
-  def link_1_click(self, **event_args):
-    """This method is called when the link is clicked"""
-    anvil.users.login_with_form()
+
     
 
   def create_decision_tree_click(self, **event_args):
@@ -34,6 +32,10 @@ class front(frontTemplate):
 
 
   def sign_in_check(self, **event_args):
+    if self.login.text=="Log out":
+      anvil.users.logout()
+      self.login.text="Log in"
+      
     """Check if the person has signed in"""
     user = anvil.users.get_user()
     #print('user', user, user['email'])
@@ -46,6 +48,8 @@ class front(frontTemplate):
       c
       if c:
         anvil.users.login_with_form()
+        self.login.text="Log out"
+
       else:
         open_form('front')
       
