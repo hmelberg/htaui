@@ -1302,7 +1302,12 @@ class MarkovGui(MarkovGuiTemplate):
 
     tmatrix=markov.fix_matrix(matrix=tmatrix, 
                                states=self.node.keys(), 
-                               edges=self.edge.keys())
+                              edges=self.edge.keys())
+    #do probabilities sum to one
+    for state in states:
+      print(tmatrix[state].values())
+    tmatrix = markov.valid_tmatrix(tmatrix)
+    
     #print(tmatrix)
     zeros = [0]*(len(states)-1)
     start_distribution = [1]
@@ -1318,21 +1323,36 @@ class MarkovGui(MarkovGuiTemplate):
     dist[0]=start_distribution
     
     # distibution (state populations) at different steps
-    for t in range(1, 50):
+    for t in range(1, 1000):
       dist[t] = markov.vector_matrix_mul(v=dist[t-1], m=t2matrix)
-    print('dist',dist)
+    #print('dist',dist)
     
     # format it so we have share of population in each state
     share={}
+    share_name={}
+    all_traces=[]
+    
     for state_num, state in enumerate(states):
       share[state]=[]
       for t in range(len(dist)):
         share[state].append(dist[t][state_num])
-      print('share', share[state])
+      
+      share_name[self.node[node]['name']] = share[state]
+      
+      trace = go.Scatter(x = range(len(share[state])),
+                       y = share_name[self.node[node]['name']],
+                       mode = 'lines',
+                       opacity=0.5)
+      
+      all_traces.append(trace)
+      
+    self.plotly_plot.data = all_traces
+    
+    #print('share',state, share[state])
        
     cost = {state: self.node_data_num[state]['c'] for state in states}
     benefit = {state: self.node_data_num[state]['b'] for state in states}
-    print('c', cost, 'b', benefit)
+    #print('c', cost, 'b', benefit)
     
     cum_cost=0
     cum_benefit=0
@@ -1342,7 +1362,7 @@ class MarkovGui(MarkovGuiTemplate):
       benefit_sum = [benefit[state]*s for s in share[state]]
       cum_cost = cum_cost+sum(cost_sum)
       cum_benefit = cum_benefit+sum(benefit_sum)
-      print('sum', cost_sum, benefit_sum)
+      #print('sum', cost_sum, benefit_sum)
     print(cum_cost, cum_benefit)   
 
         

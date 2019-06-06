@@ -39,4 +39,11 @@ def fix_matrix(matrix, states, edges):
       if not edge in edges:
         matrix[from_state][to_state]=0
   return matrix
+
+def valid_tmatrix(tmatrix):
+  for state, to_states in tmatrix.items():
+    p_sum = sum(to_states.values())
+    if p_sum!=1:
+      print('Invalid transition matrix, prob from state does not sum to 1', state, p_sum)
       
+  
