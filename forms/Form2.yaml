@@ -1,0 +1,11 @@
+container:
+  type: HtmlTemplate
+  properties: {tooltip: '', html: "<center style=\"font-style:italic; color:#888;\
+      \ margin: 3em;\">\n<script>\nfunction eval_expr(expr) {\n  return math.eval(expr);\n\
+      \  }\n</script>\n</center>"}
+components:
+- type: Button
+  properties: {text: button_1}
+  name: button_1
+  layout_properties: {slot: default}
+  event_bindings: {click: button_1_click}

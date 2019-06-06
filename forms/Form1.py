@@ -31,10 +31,12 @@ class Form1(Form1Template):
     print(dir(random))
     x=MyRandom.gammavariate(7.5,1)
     #x=getattr(random, 'gamma')(2,3)
+    z=self.call_js('eval_expr','8+2')
     a=decimal.Decimal('5.25')
     b =decimal.Decimal('9.3')
     print(a*b)
     print(x)
+    print(z)
     
     
 #   def button_1_click(self, **event_args):
