@@ -1289,18 +1289,23 @@ class MarkovGui(MarkovGuiTemplate):
           self.edge_data_num[edge][name] = decision.text2num(expr, defaults=defaults)
     
 
-    
+    ematrix = defaultdict(dict)
     tmatrix = defaultdict(dict)
     column = defaultdict(dict)
     
     for edge in self.edge.keys():
       from_state, to_state = edge.split(',')
       p=self.edge_data_num[edge]['p']
-        
+      e=self.edge_data[edge]['p'] 
       tmatrix[from_state][to_state]=p
-      column[to_state][from_state]=p
+      ematrix[from_state][to_state]=e
+      #column[to_state][from_state]=p
 
     tmatrix=markov.fix_matrix(matrix=tmatrix, 
+                               states=self.node.keys(), 
+                               edges=self.edge.keys())
+    
+    ematrix=markov.fix_matrix(matrix=ematrix, 
                                states=self.node.keys(), 
                                edges=self.edge.keys())
      
@@ -1317,17 +1322,31 @@ class MarkovGui(MarkovGuiTemplate):
     start_distribution.extend(zeros)
     
     t2matrix=[]
+    e2matrix=[]
     for state in states:
       t2matrix.extend(tmatrix[state].values())
-    #print(t2matrix)
-
+      e2matrix.extend(ematrix[state].values())
+    
+    
+    print(t2matrix)
+    e2string = [str(trans_p) for trans_p in e2matrix]
+    
+    #e2string = ','.join(e2matrix)
+    print(e2string)
+    
     dist={}
     current_dist=start_distribution
     dist[0]=start_distribution
     
+    defaults['rest'] = -1
+    
     # distibution (state populations) at different steps
     for t in range(1, 1000):
       dist[t] = markov.vector_matrix_mul(v=dist[t-1], m=t2matrix)
+      defaults['time_step'] = t
+      t2matrix = self.call_js('math.eval', e2string, defaults)
+      t2matrix=markov.fix_rest(t2matrix)
+      print(t2matrix)
       #print('dist_sum',sum(dist[t]))
     #print('dist',dist)
           

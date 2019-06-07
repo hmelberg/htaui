@@ -35,6 +35,13 @@ class Form2(Form2Template):
     print(z)
     z=self.call_js('math.eval','a+9', scope)
     print(z)
+#     z=self.call_js('math.eval','[a+9, a+12, 3]', scope)
+#     print(z)
+    
+    expr=['a+9', 'a+12', '3']
+    z=self.call_js('math.eval',expr, scope)
+    print(z)
+    
 #     z=self.call_js('math.eval', '[z=2, z+2]')
 #     print(z)
 #     z=self.call_js('math.eval','z+2', '{z:2}')[1]

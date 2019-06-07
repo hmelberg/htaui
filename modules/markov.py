@@ -53,5 +53,16 @@ def valid_tmatrix(tmatrix, sum_to_one=False):
           tmatrix[from_state][to_state] = tmatrix[from_state][to_state]/p_sum
   return tmatrix
 
-      
+def fix_rest(matrix):
+  # matrix is always square, so ok
+  nstates=int(len(matrix)**0.5)
+  for pos in range(0,len(matrix), nstates): 
+    row=matrix[pos : pos+nstates]
+    if -1 in row:
+      row_sum=sum(row)+1
+      new_num = 1-row_sum
+      new_row = [num if num>-0.1 else new_num for num in row]
+      matrix[pos : pos+nstates]=new_row
+  return matrix
+
   

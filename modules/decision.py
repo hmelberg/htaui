@@ -186,7 +186,7 @@ def text2num(expr, defaults=None):
     if defaults:
       if expr in defaults:
         content=float(defaults[expr])
-    else:
+    if any([distribution in expr for distribution in distributions]):
       # a distribution
       distribution, args = expr.split('(',1)
       args=args.strip(')').split(',')
@@ -205,6 +205,8 @@ def text2num(expr, defaults=None):
         content=MyRandom.betavariate(param1, param2)
       elif distribution=='gamma':
         content=MyRandom.gammavariate(param1, param2) 
+    else:
+      content=content
   return content
 
 
