@@ -1285,32 +1285,33 @@ class MarkovGui(MarkovGuiTemplate):
     defaults=markov.dict2num(self.graph_data['model_attrs'])
     
     dists=[]
-    current_dist=start_vector
-    dist[0]=start_vector
+    current_dist=start_distribution
+    dist=start_distribution
       
     defaults['rest'] = -1
     for t in range(1, 1000):
       defaults['step'] = t
-      t2matrix = call_js('math.eval', expr, defaults)
-      t2matrix=fix_rest(t2matrix) 
+      t2matrix = self.call_js('math.eval', p_exprs, defaults)
+      t2matrix=markov.fix_rest(t2matrix) 
       #print(t2matrix)
       new_dist = markov.vector_matrix_mul(v=current_dist, m=t2matrix)
       dists.extend(new_dist)
       current_dist=new_dist
       #dist2.extend(markov.vector_matrix_mul(v=dist[t-1], m=t2matrix))
+      print(new_dist)      
+    
+    share={}
+    all_traces=[]
+    for state_num, state in enumerate(states):
+      share[state]=dists[state_num::len(states)]     
       
-      # format it so we have share of population in each state
-      # refactor! can be a done a lot more efficiently (above and below)      
-    for state_num, state in states:
-      share[state]=dists[start_pos,:,len(states)]     
-      
-    trace = go.Scatter(x = range(len(share[state])),
-                       y = share[state],
-                       mode = 'lines',
-                       opacity=0.5,
-                       name=self.node[state]['name'])
-      
-    all_traces.append(trace)
+      trace = go.Scatter(x = range(len(share[state])),
+                        y = share[state],
+                        mode = 'lines',
+                        opacity=0.5,
+                        name=self.node[state]['name'])
+        
+      all_traces.append(trace)
       
     self.plotly_plot.data = all_traces
     
