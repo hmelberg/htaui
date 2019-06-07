@@ -1267,15 +1267,13 @@ class MarkovGui(MarkovGuiTemplate):
     """This method is called when the button is clicked"""
     states=list(self.node.keys())
     
-    defaults={}
+    defaults=markoc.dict2num(self.graph_data['model_attrs'])
+    self.graph_data_num['model_attrs'] = defaults
     
-    for name, expr in self.graph_data['model_attrs'].items():
-      num = decision.text2num(expr)
-      self.graph_data_num['model_attrs'][name] = num
-      defaults[name] = num
 
     # ad hoc, make sure nodes have cost and benefit, and if not, assign 0
     # more general solution, all global node vars should have user defined defaults
+    # should probably refactor to use get and default 0
     for state in states:
        self.node_data_num[state]['c'] = 0
        self.node_data_num[state]['b'] = 0  
@@ -1333,42 +1331,20 @@ class MarkovGui(MarkovGuiTemplate):
     
     #e2string = ','.join(e2matrix)
     print(e2string)
-    
-    dist={}
-    current_dist=start_distribution
-    dist[0]=start_distribution
-    
-    defaults['rest'] = -1
-    
-    # distibution (state populations) at different steps
-    for t in range(1, 1000):
-      defaults['time_step'] = t
-      t2matrix = self.call_js('math.eval', e2string, defaults)
-      t2matrix=markov.fix_rest(t2matrix) 
-      print(t2matrix)
-      dist[t] = markov.vector_matrix_mul(v=dist[t-1], m=t2matrix)
-      #print('dist_sum',sum(dist[t]))
-    #print('dist',dist)
+    share = markov.get_pop(states=states,
+                           start_vector=start_distribution, 
+                           expr=e2string, 
+                           defaults=defaults, 
+                           steps=300)
           
-    # format it so we have share of population in each state
-    share={}
-    share_name={}
-    all_traces=[]
-    
-    for state_num, state in enumerate(states):
-      share[state]=[]
-      for t in range(len(dist)):
-        share[state].append(dist[t][state_num])
       
-      #share_name[self.node[state]['name']] = share[state]
-      
-      trace = go.Scatter(x = range(len(share[state])),
+    trace = go.Scatter(x = range(len(share[state])),
                        y = share[state],
                        mode = 'lines',
                        opacity=0.5,
                        name=self.node[state]['name'])
       
-      all_traces.append(trace)
+    all_traces.append(trace)
       
     self.plotly_plot.data = all_traces
     

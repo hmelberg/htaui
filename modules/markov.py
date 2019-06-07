@@ -13,6 +13,42 @@ import anvil.users
 #
 #    Module1.say_hello()
 #
+import decision
+
+def dict2num(dikt):
+  new_dict={}
+  for name, expr in dikt.items():
+    new_dict[name] = decision.text2num(expr)
+  return new_dict
+      
+
+def get_share(states, start_vector, expr, defaults, steps=300):
+  dist={}
+  current_dist=start_vector
+  dist[0]=start_vector
+    
+  defaults['rest'] = -1
+  for t in range(1, 1000):
+    defaults['step'] = t
+    t2matrix = self.call_js('math.eval', e2string, defaults)
+    t2matrix=fix_rest(t2matrix) 
+    #print(t2matrix)
+    dist[t] = markov.vector_matrix_mul(v=dist[t-1], m=t2matrix)
+    #dist2.extend(markov.vector_matrix_mul(v=dist[t-1], m=t2matrix))
+    
+    # format it so we have share of population in each state
+    # refactor! can be a done a lot more efficiently (above and below)
+    share={}
+    share_name={}
+    all_traces=[]
+    
+  for state_num, state in enumerate(states):
+    share[state]=[]
+    for t in range(len(dist)):
+      share[state].append(dist[t][state_num])
+        
+  return share
+
 
 def multiply_list(a_list) : 
     result = 1
