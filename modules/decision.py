@@ -19,6 +19,9 @@ import random
 #    Module2.say_hello()
 #
 
+distributions=['beta','gamma','normal', 'triangular', 'uniform', 'exponential', 
+               'lognormal', 'logseries', 'multinomial', 'pareto','weibull'] 
+
 def get_relations(edges, root=None):
   parent={}
   children={}
@@ -206,7 +209,7 @@ def text2num(expr, defaults=None):
       elif distribution=='gamma':
         content=MyRandom.gammavariate(param1, param2) 
     else:
-      content=content
+      content=expr
   return content
 
 

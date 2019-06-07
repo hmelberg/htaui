@@ -1301,9 +1301,9 @@ class MarkovGui(MarkovGuiTemplate):
       ematrix[from_state][to_state]=e
       #column[to_state][from_state]=p
 
-    tmatrix=markov.fix_matrix(matrix=tmatrix, 
-                               states=self.node.keys(), 
-                               edges=self.edge.keys())
+#     tmatrix=markov.fix_matrix(matrix=tmatrix, 
+#                                states=self.node.keys(), 
+#                                edges=self.edge.keys())
     
     ematrix=markov.fix_matrix(matrix=ematrix, 
                                states=self.node.keys(), 
@@ -1313,7 +1313,7 @@ class MarkovGui(MarkovGuiTemplate):
 #     for state in states:
 #       print(tmatrix[state].values())
       
-    tmatrix = markov.valid_tmatrix(tmatrix, sum_to_one=True)
+#     tmatrix = markov.valid_tmatrix(tmatrix, sum_to_one=True)
     
     
     #print(tmatrix)
@@ -1324,7 +1324,7 @@ class MarkovGui(MarkovGuiTemplate):
     t2matrix=[]
     e2matrix=[]
     for state in states:
-      t2matrix.extend(tmatrix[state].values())
+#       t2matrix.extend(tmatrix[state].values())
       e2matrix.extend(ematrix[state].values())
     
     
@@ -1342,11 +1342,11 @@ class MarkovGui(MarkovGuiTemplate):
     
     # distibution (state populations) at different steps
     for t in range(1, 1000):
-      dist[t] = markov.vector_matrix_mul(v=dist[t-1], m=t2matrix)
       defaults['time_step'] = t
       t2matrix = self.call_js('math.eval', e2string, defaults)
-      t2matrix=markov.fix_rest(t2matrix)
+      t2matrix=markov.fix_rest(t2matrix) 
       print(t2matrix)
+      dist[t] = markov.vector_matrix_mul(v=dist[t-1], m=t2matrix)
       #print('dist_sum',sum(dist[t]))
     #print('dist',dist)
           
