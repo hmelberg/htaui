@@ -1265,18 +1265,89 @@ class MarkovGui(MarkovGuiTemplate):
 
   def simulate_btn_click(self, **event_args):
     """This method is called when the button is clicked"""
+    
+    states=list(self.node.keys())
+    nodes=states
+    
+    # create transition matrix expression (as a vector)
+    p_exprs=[]
+    
+    for from_node in nodes:
+      for to_node in nodes:
+        edge=from_node+','+to_node
+        expr = self.edge_data[edge].get('p', 0)
+        p_exprs.append(str(expr))
+    
+    print(p_exprs)
+    
+    start_distribution = [1 if node==nodes[0] else 0 for node in nodes]
+    
+    defaults=markov.dict2num(self.graph_data['model_attrs'])
+    
+    dists=[]
+    current_dist=start_vector
+    dist[0]=start_vector
+      
+    defaults['rest'] = -1
+    for t in range(1, 1000):
+      defaults['step'] = t
+      t2matrix = call_js('math.eval', expr, defaults)
+      t2matrix=fix_rest(t2matrix) 
+      #print(t2matrix)
+      new_dist = markov.vector_matrix_mul(v=current_dist, m=t2matrix)
+      dists.extend(new_dist)
+      current_dist=new_dist
+      #dist2.extend(markov.vector_matrix_mul(v=dist[t-1], m=t2matrix))
+      
+      # format it so we have share of population in each state
+      # refactor! can be a done a lot more efficiently (above and below)      
+    for state_num, state in states:
+      share[state]=dists[start_pos,:,len(states)]     
+      
+    trace = go.Scatter(x = range(len(share[state])),
+                       y = share[state],
+                       mode = 'lines',
+                       opacity=0.5,
+                       name=self.node[state]['name'])
+      
+    all_traces.append(trace)
+      
+    self.plotly_plot.data = all_traces
+    
+    #print('share',state, share[state])
+       
+#     cost = {state: self.node_data_num[state]['c'] for state in states}
+#     benefit = {state: self.node_data_num[state]['b'] for state in states}
+#     #print('c', cost, 'b', benefit)
+    
+#     cum_cost=0
+#     cum_benefit=0
+    
+#     for state in states:
+#       cost_sum = [cost[state]*s for s in share[state]]
+#       benefit_sum = [benefit[state]*s for s in share[state]]
+#       cum_cost = cum_cost+sum(cost_sum)
+#       cum_benefit = cum_benefit+sum(benefit_sum)
+#       #print('sum', cost_sum, benefit_sum)
+#     print(cum_cost, cum_benefit)   
+
+        
+  def simulate_only_num_(self, **event_args):
+    """This method is called when the button is clicked"""
+    model=self.pack_model()
+    markov.model2expr(model)
+    
     states=list(self.node.keys())
     
-    defaults=markoc.dict2num(self.graph_data['model_attrs'])
+    defaults=markov.dict2num(self.graph_data['model_attrs'])
     self.graph_data_num['model_attrs'] = defaults
     
-
     # ad hoc, make sure nodes have cost and benefit, and if not, assign 0
     # more general solution, all global node vars should have user defined defaults
     # should probably refactor to use get and default 0
     for state in states:
        self.node_data_num[state]['c'] = 0
-       self.node_data_num[state]['b'] = 0  
+       self.node_data_num[state]['b'] = 0 
       
     for node, attrs in self.node_data.items():
         for name, expr in attrs.items():
@@ -1326,11 +1397,11 @@ class MarkovGui(MarkovGuiTemplate):
       e2matrix.extend(ematrix[state].values())
     
     
-    print(t2matrix)
+    #print(t2matrix)
     e2string = [str(trans_p) for trans_p in e2matrix]
     
     #e2string = ','.join(e2matrix)
-    print(e2string)
+    #print(e2string)
     share = markov.get_pop(states=states,
                            start_vector=start_distribution, 
                            expr=e2string, 
@@ -1365,8 +1436,7 @@ class MarkovGui(MarkovGuiTemplate):
       #print('sum', cost_sum, benefit_sum)
     print(cum_cost, cum_benefit)   
 
-        
-        
+               
         
         
   def model_name_btn_click(self, **event_args):
