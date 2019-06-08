@@ -1281,8 +1281,9 @@ class MarkovGui(MarkovGuiTemplate):
     
     defaults['rest'] = -1
     
-    p_exprs=markov.insert_default_num(defaults, expr)
-    
+    #p_exprs=markov.insert_default_num(defaults, expr)
+    p_exprs=markov.insert_distribution_nums(p_exprs)
+    print('pxpr after dist', p_exprs)
     current_dist=start_distribution
     dists=[start_distribution]
       

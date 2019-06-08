@@ -8,6 +8,7 @@ import anvil.tables.query as q
 from anvil.tables import app_tables
 import anvil.users
 
+import decision
 
 import re
 
@@ -62,4 +63,9 @@ class Form2(Form2Template):
     """This method is called when the button is clicked"""
     markov.callingtest()
     
+
+  def button_3_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    z=decision.text2num('beta(1,20)')
+    print(z)
 

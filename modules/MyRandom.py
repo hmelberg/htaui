@@ -93,7 +93,7 @@ def gammavariate(alpha, beta):
             return x * beta
 
           
-def betavariate(self, alpha, beta):
+def betavariate(alpha, beta):
     """Beta distribution.
     Conditions on the parameters are alpha > 0 and beta > 0.
     Returned values range between 0 and 1.
@@ -105,7 +105,7 @@ def betavariate(self, alpha, beta):
     if y == 0:
         return 0.0
     else:
-        return y / (y + self.gammavariate(beta, 1.0))
+        return y / (y + gammavariate(beta, 1.0))
 
 ## -------------------- Pareto --------------------
 

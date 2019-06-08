@@ -16,19 +16,39 @@ import anvil.users
 import decision
 import re
 
-
-def insert_distribution_nums(exprs, defaults):
+def insert_distribution_nums(exprs):
+  distributions=['beta','gamma','normal', 'triangular', 'uniform', 'exponential', 
+               'lognormal', 'logseries', 'multinomial', 'pareto','weibull']
   new_exprs=[]
   for expr in exprs:
+
     content=expr
     if '(' in expr:      
-      text = expr.split('(')
+      text, args = expr.split('(')
+      #todo:should also check if compound
+      #here: check if default is inside a distribution call, in which case a server call is needed
       if text in distributions:
-        content = decision.text2num(expr) 
+        args=args.strip(')').split(',')
+        try:
+          a= [float(arg) for arg in args]
+
+          content = str(decision.text2num(expr))
+
+          # xxould check is the return is numeric, if not, probably compount so another server call
+          # avoid compound problem?
+        except:
+          #todo
+          #alos: only for paid accounts
+          content=anvil.server.call('text2num', expr)
     new_exprs.append(content)
   return new_exprs
 
-def make_prob_expr(nodes, edge_data, p='p', defaults=defaults):
+def is_compound(expr):
+    dividers = '+ - * /'.split()
+    compound=any([divider in expr for divider in dividers])
+    return compound
+
+def make_prob_expr(nodes, edge_data, p='p', defaults=None):
   p_exprs=[]
   for from_node in nodes:
     for to_node in nodes:
