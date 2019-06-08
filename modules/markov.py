@@ -21,10 +21,10 @@ def insert_distribution_nums(exprs, defaults):
   new_exprs=[]
   for expr in exprs:
     content=expr
-    if '(' in expr and expr.split('(')
+    if '(' in expr:      
+      text = expr.split('(')
       if text in distributions:
-        
-        content = decision.text2num(expr)
+        content = decision.text2num(expr) 
     new_exprs.append(content)
   return new_exprs
 
