@@ -8,6 +8,7 @@ import anvil.tables.query as q
 from anvil.tables import app_tables
 import anvil.users
 
+
 import re
 
 class Form2(Form2Template):
@@ -56,3 +57,9 @@ class Form2(Form2Template):
 #     print(z)
 #     z=self.call_js('math.eval','z+2', '{z:2}')[1]
 #     print(z)
+
+  def button_2_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    markov.callingtest()
+    
+

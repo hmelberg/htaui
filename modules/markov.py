@@ -14,6 +14,15 @@ import anvil.users
 #    Module1.say_hello()
 #
 import decision
+import re
+
+
+def insert_default_nums(expr, defaults):
+  for name, expr in defaults.items():
+    re.sub(r"\bresult\b","resultado",editor)
+  return x
+
+
 
 def make_prob_expr(nodes, edge_data, p='p'):
   p_exprs=[]
@@ -35,8 +44,6 @@ def expand_compound_expr(expr):
     all_subexpr.append(str(new_expr)) 
   
     return all_subexpr
-
-['elmt0=5', 'elmt1=normal(2', 'elmt2=3,4)', 'elmt0*elmt1+elmt2']
     
 
 
