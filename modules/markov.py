@@ -24,6 +24,16 @@ def make_prob_expr(nodes, edge_data, p='p'):
       p_exprs.append(str(expr))
   return p_exprs
 
+def expand_compound_expr(expr):
+  splitted=re.split("[+-*/]+", expr)
+  new_expr=expr
+  for n, element in enumerate(splitted):
+    new_expr.replace(element, 'elmt'+str(n))
+    subexpr='elmt'+str(n)'='+element
+    all_subexpressions.append(subexpr)
+    
+
+
 def dict2num(dikt):
   new_dict={}
   for name, expr in dikt.items():
