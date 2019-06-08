@@ -25,12 +25,18 @@ def make_prob_expr(nodes, edge_data, p='p'):
   return p_exprs
 
 def expand_compound_expr(expr):
-  splitted=re.split("[+-*/]+", expr)
-  new_expr=expr
-  for n, element in enumerate(splitted):
-    new_expr.replace(element, 'elmt'+str(n))
-    subexpr='elmt'+str(n)'='+element
-    all_subexpressions.append(subexpr)
+    all_subexpr=[]
+    splitted=re.split("[+ - * /]+", expr)
+    new_expr=expr
+    for n, element in enumerate(splitted):
+        new_expr = new_expr.replace(element, 'elmt'+str(n),1)
+        subexpr='elmt'+str(n)+'='+element
+        all_subexpr.append(str(subexpr))
+    all_subexpr.append(str(new_expr)) 
+  
+    return all_subexpr
+
+['elmt0=5', 'elmt1=normal(2', 'elmt2=3,4)', 'elmt0*elmt1+elmt2']
     
 
 
