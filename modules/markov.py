@@ -17,10 +17,14 @@ import decision
 import re
 
 
-def insert_default_nums(expr, defaults):
-  for name, expr in defaults.items():
-    re.sub(r"\bresult\b","resultado",editor)
-  return x
+def insert_default_num(exprs, defaults):
+  new_exprs=[]
+  for name, num in defaults.items():
+    for expr in exprs
+      replace = r'\b'+name+'\b'
+      new_exprs.append(re.sub(replace,num,expr))
+  print(new_expr)
+  return expr
 
 
 

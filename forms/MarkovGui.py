@@ -1277,8 +1277,12 @@ class MarkovGui(MarkovGuiTemplate):
     start_distribution = [1 if node==nodes[0] else 0 for node in nodes]
     
     defaults=markov.dict2num(self.graph_data['model_attrs'])
+    #todo: chamge the dict2num so defaults can be compund expressions
+    
     defaults['rest'] = -1
-   
+    
+    p_exprs=markov.insert_default_num(defaults, expr)
+    
     current_dist=start_distribution
     dists=[start_distribution]
       
