@@ -1270,36 +1270,26 @@ class MarkovGui(MarkovGuiTemplate):
     nodes=states
     
     # create transition matrix expression (as a vector)
-    p_exprs=[]
-    
-    for from_node in nodes:
-      for to_node in nodes:
-        edge=from_node+','+to_node
-        expr = self.edge_data[edge].get('p', 0)
-        p_exprs.append(str(expr))
-    
-    print(p_exprs)
+    p_exprs = markov.make_prob_expr(nodes=nodes, 
+                                    edge_data=self.edge_data, 
+                                    p='p')
     
     start_distribution = [1 if node==nodes[0] else 0 for node in nodes]
     
     defaults=markov.dict2num(self.graph_data['model_attrs'])
-    
-    dists=[]
-    current_dist=start_distribution
-    dist=start_distribution
-      
     defaults['rest'] = -1
+   
+    current_dist=start_distribution
+    dists=[start_distribution]
+      
     for t in range(1, 1000):
       defaults['step'] = t
       t2matrix = self.call_js('math.eval', p_exprs, defaults)
       t2matrix=markov.fix_rest(t2matrix) 
-      #print(t2matrix)
       new_dist = markov.vector_matrix_mul(v=current_dist, m=t2matrix)
       dists.extend(new_dist)
       current_dist=new_dist
-      #dist2.extend(markov.vector_matrix_mul(v=dist[t-1], m=t2matrix))
-      print(new_dist)      
-    
+         
     share={}
     all_traces=[]
     for state_num, state in enumerate(states):

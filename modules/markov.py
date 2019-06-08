@@ -15,63 +15,14 @@ import anvil.users
 #
 import decision
 
-# def prob2expr(dikt, attr='p', nodes=None, stringify=False):
-#   expr = [get(node, 'p', 0) for node in nodes for node in nodes]:
-#   if stringify:
-    
-#   node, edge, node_data, edge_data, graph_data = markov.unpack_model(model)
-#   states=list(node.keys())
-       
-#     for node, attrs in self.node_data.items():
-#         for name, expr in attrs.items():
-#           self.node_data_num[node][name] = decision.text2num(expr, defaults=defaults)
-    
-#     for edge, attrs in self.edge_data.items():
-#         for name, expr in attrs.items():
-#           self.edge_data_num[edge][name] = decision.text2num(expr, defaults=defaults)
-    
-
-#     ematrix = defaultdict(dict)
-#     tmatrix = defaultdict(dict)
-#     column = defaultdict(dict)
-    
-#     for edge in self.edge.keys():
-#       from_state, to_state = edge.split(',')
-#       p=self.edge_data_num[edge]['p']
-#       e=self.edge_data[edge]['p'] 
-#       tmatrix[from_state][to_state]=p
-#       ematrix[from_state][to_state]=e
-#       #column[to_state][from_state]=p
-
-# #     tmatrix=markov.fix_matrix(matrix=tmatrix, 
-# #                                states=self.node.keys(), 
-# #                                edges=self.edge.keys())
-    
-#     ematrix=markov.fix_matrix(matrix=ematrix, 
-#                                states=self.node.keys(), 
-#                                edges=self.edge.keys())
-     
-#     #do probabilities sum to one
-# #     for state in states:
-# #       print(tmatrix[state].values())
-      
-# #     tmatrix = markov.valid_tmatrix(tmatrix, sum_to_one=True)
-    
-    
-#     #print(tmatrix)
-#     zeros = [0]*(len(states)-1)
-#     start_distribution = [1]
-#     start_distribution.extend(zeros)
-    
-#     t2matrix=[]
-#     e2matrix=[]
-#     for state in states:
-# #       t2matrix.extend(tmatrix[state].values())
-#       e2matrix.extend(ematrix[state].values())
-    
-    
-#     print(t2matrix)
-#     e2string = [str(trans_p) for trans_p in e2matrix]
+def make_prob_expr(nodes, edge_data, p='p'):
+  p_exprs=[]
+  for from_node in nodes:
+    for to_node in nodes:
+      edge=from_node+','+to_node
+      expr = edge_data[edge].get('p', 0)
+      p_exprs.append(str(expr))
+  return p_exprs
 
 def dict2num(dikt):
   new_dict={}
