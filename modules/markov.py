@@ -17,18 +17,18 @@ import decision
 import re
 
 
-def insert_default_num(exprs, defaults):
+def insert_distribution_nums(exprs, defaults):
   new_exprs=[]
-  for name, num in defaults.items():
-    for expr in exprs
-      replace = r'\b'+name+'\b'
-      new_exprs.append(re.sub(replace,num,expr))
-  print(new_expr)
-  return expr
+  for expr in exprs:
+    content=expr
+    if '(' in expr and expr.split('(')
+      if text in distributions:
+        
+        content = decision.text2num(expr)
+    new_exprs.append(content)
+  return new_exprs
 
-
-
-def make_prob_expr(nodes, edge_data, p='p'):
+def make_prob_expr(nodes, edge_data, p='p', defaults=defaults):
   p_exprs=[]
   for from_node in nodes:
     for to_node in nodes:
