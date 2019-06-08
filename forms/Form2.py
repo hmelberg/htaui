@@ -26,8 +26,8 @@ class Form2(Form2Template):
     z=self.call_js('jStat.beta.sample','8', '2')
     print(z)
     
-#     z=self.call_js('math.eval', '100*jStat.beta.sample(8,2)')
-#     print(z)
+    z=self.call_js('eval', '100*jStat.beta.sample(8,2)')
+    print(z)
     
     z=self.call_js('eval_expr','8+2')
     print(z)
