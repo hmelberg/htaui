@@ -19,6 +19,12 @@ class Form2(Form2Template):
   def button_1_click(self, **event_args):
     """This method is called when the button is clicked"""
     #x=getattr(random, 'gamma')(2,3)
+    z=self.call_js('jStat.beta.sample','8', '2')
+    print(z)
+    
+    z=self.call_js('math.eval', '100*jStat.beta.sample(8,2)')
+    print(z)
+    
     z=self.call_js('eval_expr','8+2')
     print(z)
     z=self.call_js('a=math.sqrt','16')
