@@ -177,6 +177,10 @@ class MarkovGui(MarkovGuiTemplate):
     self.model_name_dd.items=models
     self.model_name_dd.selected_value=self.model_name
     self.redraw_graph()
+    
+    self.icer_name_dd.items=models
+    self.icer_versions_dd.items=self.model_versions_dd.items
+    self.redraw_graph()
       
   def pack_model(self):
     model={}
