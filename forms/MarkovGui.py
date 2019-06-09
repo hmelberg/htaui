@@ -1494,33 +1494,9 @@ class MarkovGui(MarkovGuiTemplate):
       current_dist=start_distribution
       dists=start_distribution
         
-      for t in range(1, 200):
-        defaults['step'] = t
-        t2matrix = self.call_js('math.eval', p_exprs, defaults)
-        t2matrix=markov.fix_rest(t2matrix) 
-        new_dist = markov.vector_matrix_mul(v=current_dist, m=t2matrix)
-        dists.extend(new_dist)
-        current_dist=new_dist    
-          
-      cost_exprs = [self.node_data[node]['c'] for node in states]
-      cost_exprs = markov.insert_distribution_nums(cost_exprs)
-      cost_nums = self.call_js('math.eval',cost_exprs , defaults)
-
-      benefit_exprs = [self.node_data[node]['b'] for node in states]
-      benefit_exprs = markov.insert_distribution_nums(benefit_exprs)
-      benefit_nums = self.call_js('math.eval',benefit_exprs , defaults)
-
-      share={}
-      cost={}
-      benefit={}
-     
-      for state_num, state in enumerate(states):
-        share[state]=dists[state_num::len(states)]
-        print(share[state])
-        print("")
-        print(cost_nums[state_num])
-        cost[state] = sum(share[state])*cost_nums[state_num]
-        benefit[state] = sum(share[state])*benefit_nums[state_num]
+      total_cost, total_benefit=self._one_generation(p_exprs=p_exprs, 
+                                                    tmatrix=t2matrix, 
+                                                    default=defaults)
       
       total_cost.append(sum([costs for costs in cost.values()]))
       total_benefit.append(sum([benefits for benefits in benefit.values()]))
@@ -1532,6 +1508,43 @@ class MarkovGui(MarkovGuiTemplate):
         
       
     self.plotly_plot.data = trace
+
+    
+  def _one_generation(self, p_exprs, tmatrix, defaults):
+    for t in range(1, 200):
+        defaults['step'] = t
+        t2matrix = self.call_js('math.eval', p_exprs, defaults)
+        t2matrix=markov.fix_rest(t2matrix) 
+        new_dist = markov.vector_matrix_mul(v=current_dist, m=t2matrix)
+        dists.extend(new_dist)
+        current_dist=new_dist    
+          
+    cost_exprs = [self.node_data[node]['c'] for node in states]
+    cost_exprs = markov.insert_distribution_nums(cost_exprs)
+    cost_nums = self.call_js('math.eval',cost_exprs , defaults)
+
+    benefit_exprs = [self.node_data[node]['b'] for node in states]
+    benefit_exprs = markov.insert_distribution_nums(benefit_exprs)
+    benefit_nums = self.call_js('math.eval',benefit_exprs , defaults)
+
+    share={}
+    cost={}
+    benefit={}
+    
+    for state_num, state in enumerate(states):
+      share[state]=dists[state_num::len(states)]
+      cost[state] = sum(share[state])*cost_nums[state_num]
+      benefit[state] = sum(share[state])*benefit_nums[state_num]
+    
+    total_cost.append(sum([costs for costs in cost.values()]))
+    total_benefit.append(sum([benefits for benefits in benefit.values()]))
+    
+    return total_cost, total_benefit
+  
+  def icer_btn_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    pass
+
 
 
 
