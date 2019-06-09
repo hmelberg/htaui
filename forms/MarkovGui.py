@@ -1494,7 +1494,8 @@ class MarkovGui(MarkovGuiTemplate):
       p_exprs=markov.insert_distribution_nums(p_exprs)
 
       total_cost, total_benefit=self._one_generation(p_exprs=p_exprs, 
-                                                    default=defaults)
+                                                    defaults=defaults,
+                                                    nodes=nodes)
       
       sim_cost.append(total_cost)
       sim_benefit.append(total_benefit)
@@ -1508,7 +1509,8 @@ class MarkovGui(MarkovGuiTemplate):
     self.plotly_plot.data = trace
 
     
-  def _one_generation(self, p_exprs, defaults):
+  def _one_generation(self, p_exprs, defaults, nodes):
+    states=nodes
     start_distribution = [1 if node==nodes[0] else 0 for node in nodes]
     current_dist=start_distribution
     dists=start_distribution
@@ -1538,8 +1540,8 @@ class MarkovGui(MarkovGuiTemplate):
       cost[state] = sum(share[state])*cost_nums[state_num]
       benefit[state] = sum(share[state])*benefit_nums[state_num]
     
-    total_cost.append(sum([costs for costs in cost.values()]))
-    total_benefit.append(sum([benefits for benefits in benefit.values()]))
+    total_cost = sum([costs for costs in cost.values()])
+    total_benefit = sum([benefits for benefits in benefit.values()])
     
     return total_cost, total_benefit
   
