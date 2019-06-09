@@ -16,6 +16,21 @@ import anvil.users
 import decision
 import re
 
+
+def aeval_exprs(exprs):
+  for expr in exprs:
+    try:
+      float(expr)
+      content = expr
+    except:
+      if '(' not in expr:
+        content = expr
+      text,args=expr.split('(',1)
+      if text in distributions:
+        content='random.'+text
+        
+
+
 def insert_distribution_nums(exprs):
   distributions=['beta','gamma','normal', 'triangular', 'uniform', 'exponential', 
                'lognormal', 'logseries', 'multinomial', 'pareto','weibull']

@@ -1637,6 +1637,11 @@ class MarkovGui(MarkovGuiTemplate):
                         opacity=0.5)
     self.plotly_plot.data = trace
 
+  def acceptability_curve_btn_click(self, **event_args):
+    model=self.pack_model()
+    markov.acceptability_curve(model)
+
+
 
 
   
