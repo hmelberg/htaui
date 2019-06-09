@@ -1476,8 +1476,8 @@ class MarkovGui(MarkovGuiTemplate):
   def psa_btn_click(self, **event_args):
     states=list(self.node.keys())
     nodes=states
-    total_cost=[]
-    total_benefit=[]
+    sim_cost=[]
+    sim_benefit=[]
     
     # create transition matrix expression (as a vector)
     p_exprs = markov.make_prob_expr(nodes=nodes, 
@@ -1485,8 +1485,6 @@ class MarkovGui(MarkovGuiTemplate):
                                     p='p')
 
     for n  in range(100):
-      start_distribution = [1 if node==nodes[0] else 0 for node in nodes]
-      
       defaults=markov.dict2num(self.graph_data['model_attrs'])
       #todo: chamge the dict2num so defaults can be compund expressions
       
@@ -1494,19 +1492,15 @@ class MarkovGui(MarkovGuiTemplate):
       
       #p_exprs=markov.insert_default_num(defaults, expr)
       p_exprs=markov.insert_distribution_nums(p_exprs)
-  
-      current_dist=start_distribution
-      dists=start_distribution
-        
+
       total_cost, total_benefit=self._one_generation(p_exprs=p_exprs, 
-                                                    tmatrix=t2matrix, 
                                                     default=defaults)
       
-      total_cost.append(sum([costs for costs in cost.values()]))
-      total_benefit.append(sum([benefits for benefits in benefit.values()]))
+      sim_cost.append(total_cost)
+      sim_benefit.append(total_benefit)
 
-    trace = go.Scatter(x = total_cost,
-                       y = total_benefit,
+    trace = go.Scatter(x = sim_cost,
+                       y = sim_benefit,
                         mode = 'markers',
                         opacity=0.5)
         
@@ -1514,7 +1508,11 @@ class MarkovGui(MarkovGuiTemplate):
     self.plotly_plot.data = trace
 
     
-  def _one_generation(self, p_exprs, tmatrix, defaults):
+  def _one_generation(self, p_exprs, defaults):
+    start_distribution = [1 if node==nodes[0] else 0 for node in nodes]
+    current_dist=start_distribution
+    dists=start_distribution
+    
     for t in range(1, 200):
         defaults['step'] = t
         t2matrix = self.call_js('math.eval', p_exprs, defaults)
@@ -1545,13 +1543,70 @@ class MarkovGui(MarkovGuiTemplate):
     
     return total_cost, total_benefit
   
-  def icer_btn_click(self, **event_args):
+
+  def icer_name_dd_change(self, **event_args):
+    user_name = self.user_name
+    model_name=self.icer_name_dd.selected_value
+    
+    versions = anvil.server.call('get_version2id_list', 
+                                 user=user_name,
+                                 model_name=model_name)
+    
+    self.icer_versions_dd.items = versions
+
+  def unpack(self, model):
+    node=model['node']
+    edge=model['edge']
+    node_data=mode['node_data']
+    edge_data=model['edge_data']
+    graph_data=model['graph_data']
+    return node, edge, node_data, edge_data, graph_data
+  
+  def _npsa(self, model, n=100): #todo:factor out, no need for self here
+    node=model['node']
+    edge=model['edge']
+    node_data=mode['node_data']
+    edge_data=model['edge_data']
+    graph_data=model['graph_data']
+    
+    states=list(node.keys())
+    
+    nodes=states
+    sim_cost=[]
+    sim_benefit=[]
+    
+    # create transition matrix expression (as a vector)
+    p_exprs = markov.make_prob_expr(nodes=nodes, 
+                                    edge_data=edge_data, 
+                                    p='p')
+
+    for n  in range(100):
+      defaults=markov.dict2num(graph_data['model_attrs'])
+      #todo: chamge the dict2num so defaults can be compund expressions
+      
+      defaults['rest'] = -1
+      
+      #p_exprs=markov.insert_default_num(defaults, expr)
+      p_exprs=markov.insert_distribution_nums(p_exprs)
+  
+
+        
+      total_cost, total_benefit=self._one_generation(p_exprs=p_exprs, 
+                                                    tmatrix=t2matrix, 
+                                                    default=defaults)
+      
+      sim_cost.append(total_cost)
+      sim_benefit.append(total_benefit)
+    return sin_cost, sim_benefits
+  
+  def run_icer_psa_btn_click(self, **event_args):
     """This method is called when the button is clicked"""
     pass
 
 
 
 
+ 
 
 
   
