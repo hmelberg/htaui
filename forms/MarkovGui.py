@@ -1287,7 +1287,7 @@ class MarkovGui(MarkovGuiTemplate):
     current_dist=start_distribution
     dists=[start_distribution]
       
-    for t in range(1, 1000):
+    for t in range(1, 200):
       defaults['step'] = t
       t2matrix = self.call_js('math.eval', p_exprs, defaults)
       t2matrix=markov.fix_rest(t2matrix) 
@@ -1472,6 +1472,8 @@ class MarkovGui(MarkovGuiTemplate):
   def psa_btn_click(self, **event_args):
     states=list(self.node.keys())
     nodes=states
+    total_cost=[]
+    total_benefit=[]
     
     # create transition matrix expression (as a vector)
     p_exprs = markov.make_prob_expr(nodes=nodes, 
@@ -1490,38 +1492,46 @@ class MarkovGui(MarkovGuiTemplate):
       p_exprs=markov.insert_distribution_nums(p_exprs)
   
       current_dist=start_distribution
-      dists=[start_distribution]
+      dists=start_distribution
         
-      for t in range(1, 1000):
+      for t in range(1, 200):
         defaults['step'] = t
         t2matrix = self.call_js('math.eval', p_exprs, defaults)
         t2matrix=markov.fix_rest(t2matrix) 
         new_dist = markov.vector_matrix_mul(v=current_dist, m=t2matrix)
         dists.extend(new_dist)
-        current_dist=new_dist
+        current_dist=new_dist    
           
+      cost_exprs = [self.node_data[node]['c'] for node in states]
+      cost_exprs = markov.insert_distribution_nums(cost_exprs)
+      cost_nums = self.call_js('math.eval',cost_exprs , defaults)
+
+      benefit_exprs = [self.node_data[node]['b'] for node in states]
+      benefit_exprs = markov.insert_distribution_nums(benefit_exprs)
+      benefit_nums = self.call_js('math.eval',benefit_exprs , defaults)
+
       share={}
-      all_traces=[]
+      cost={}
+      benefit={}
+     
       for state_num, state in enumerate(states):
-        share[state]=dists[state_num::len(states)]    
-          
-        cost_exprs = [self.node_data[node]['c'] for node in states]
-        cost_nums = self.call_js('math.eval',cost_exprs , defaults)
-  
-        benefit_exprs = [self.node_data[node]['b'] for node in states]
-    
-        markov.vector_matrix_mul(v=current_dist, m=t2matrix)
-  
+        share[state]=dists[state_num::len(states)]
+        print(share[state])
+        print("")
+        print(cost_nums[state_num])
+        cost[state] = sum(share[state])*cost_nums[state_num]
+        benefit[state] = sum(share[state])*benefit_nums[state_num]
       
-      trace = go.Scatter(x = range(len(share[state])),
-                        y = share[state],
-                        mode = 'lines',
-                        opacity=0.5,
-                        name=self.node[state]['name'])
+      total_cost.append(sum([costs for costs in cost.values()]))
+      total_benefit.append(sum([benefits for benefits in benefit.values()]))
+
+    trace = go.Scatter(x = total_cost,
+                       y = total_benefit,
+                        mode = 'markers',
+                        opacity=0.5)
         
-      all_traces.append(trace)
       
-    self.plotly_plot.data = all_traces
+    self.plotly_plot.data = trace
 
 
 
