@@ -1470,7 +1470,6 @@ class MarkovGui(MarkovGuiTemplate):
     self.load_click(model_id=last_model_id)
 
   def psa_btn_click(self, **event_args):
-    """This method is called when the button is clicked"""
     states=list(self.node.keys())
     nodes=states
     
@@ -1478,15 +1477,21 @@ class MarkovGui(MarkovGuiTemplate):
     p_exprs = markov.make_prob_expr(nodes=nodes, 
                                     edge_data=self.edge_data, 
                                     p='p')
-   
-   
-    for n in range(100):
+
+    for n  in range(100):
       start_distribution = [1 if node==nodes[0] else 0 for node in nodes]
+      
       defaults=markov.dict2num(self.graph_data['model_attrs'])
+      #todo: chamge the dict2num so defaults can be compund expressions
+      
       defaults['rest'] = -1
+      
+      #p_exprs=markov.insert_default_num(defaults, expr)
+      p_exprs=markov.insert_distribution_nums(p_exprs)
+  
       current_dist=start_distribution
       dists=[start_distribution]
-          
+        
       for t in range(1, 1000):
         defaults['step'] = t
         t2matrix = self.call_js('math.eval', p_exprs, defaults)
@@ -1498,15 +1503,15 @@ class MarkovGui(MarkovGuiTemplate):
       share={}
       all_traces=[]
       for state_num, state in enumerate(states):
-        share[state]=dists[state_num::len(states)]
-        
-      cost_exprs = [self.node_data[node]['c'] for node in states]
-      cost_nums = self.call_js('math.eval',cost_exprs , defaults)
-
-      benefit_exprs = [self.node_data[node]['b'] for node in states]
+        share[state]=dists[state_num::len(states)]    
+          
+        cost_exprs = [self.node_data[node]['c'] for node in states]
+        cost_nums = self.call_js('math.eval',cost_exprs , defaults)
   
-      markov.vector_matrix_mul(v=current_dist, m=t2matrix)
-
+        benefit_exprs = [self.node_data[node]['b'] for node in states]
+    
+        markov.vector_matrix_mul(v=current_dist, m=t2matrix)
+  
       
       trace = go.Scatter(x = range(len(share[state])),
                         y = share[state],
