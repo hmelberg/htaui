@@ -1565,15 +1565,15 @@ class MarkovGui(MarkovGuiTemplate):
     return node, edge, node_data, edge_data, graph_data
   
   def _npsa(self, model, n=100): #todo:factor out, no need for self here
-    node=model['node']
-    edge=model['edge']
-    node_data=mode['node_data']
+    node=model['nodes']
+    edge=model['edges']
+    node_data=model['node_data']
     edge_data=model['edge_data']
     graph_data=model['graph_data']
     
     states=list(node.keys())
-    
     nodes=states
+    
     sim_cost=[]
     sim_benefit=[]
     
@@ -1594,21 +1594,49 @@ class MarkovGui(MarkovGuiTemplate):
 
         
       total_cost, total_benefit=self._one_generation(p_exprs=p_exprs, 
-                                                    tmatrix=t2matrix, 
-                                                    default=defaults)
+                                                     defaults=defaults,
+                                                     nodes=states)
       
       sim_cost.append(total_cost)
       sim_benefit.append(total_benefit)
-    return sin_cost, sim_benefits
+    return sim_cost, sim_benefit
   
   def run_icer_psa_btn_click(self, **event_args):
     """This method is called when the button is clicked"""
-    pass
+    model=self.pack_model()
+    cost1, benefit1 = self._npsa(model)
+    model2_id=self.icer_versions_dd.selected_value
+    print(model2_id)
+    model2=anvil.server.call('load_model_by_row_id' , row_id=model2_id)
+    print(model2)
+    
+    model3=defaultdict(dict)
+    model3['edges']=defaultdict(dict)
+    model3['nodes']=defaultdict(dict)
+    model3['edge_data']=defaultdict(dict)
+    model3['node_data']=defaultdict(dict)
+    model3['graph_data']=defaultdict(dict)
 
 
+    model3['nodes'].update(model2['nodes'])
 
+    model3['edges'].update(model2['edges']) # stupid name and type confusion, refactor later
+    model3['node_data'].update(model2['node_data'])
 
- 
+    model3['edge_data'].update(model2['edge_data'])
+    model3['graph_data'].update(model2['graph_data'])
+
+    
+    cost2, benefit2 = self._npsa(model3)
+    icer_cost = [c[0]-c[1] for c in zip(cost1, cost2)]
+    icer_benefit = [b[0]-b[1] for b in zip(benefit1, benefit2)]
+    
+    trace = go.Scatter(x = icer_cost,
+                       y = icer_benefit,
+                        mode = 'markers',
+                        opacity=0.5)
+    self.plotly_plot.data = trace
+
 
 
   
