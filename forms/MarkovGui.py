@@ -1638,7 +1638,7 @@ class MarkovGui(MarkovGuiTemplate):
     n=len(ratios)
     belows=[]
     
-    x = range(0, 1000000, 10000)
+    x = range(0, 100000, 1000)
     for threshold in x:
       below = [ratio<threshold for ratio in ratios]
       pct = sum(below)/n
