@@ -1392,12 +1392,10 @@ class TreeGui(TreeGuiTemplate):
   
     both.add_component(t)
     both.add_component(v)
-    
-    def enter_pressed(self, **event_args):
-      c.raise_event('click')
-    
-    t.set_event_handler("pressed_enter", enter_pressed)
-    v.set_event_handler("pressed_enter", enter_pressed)
+     
+#     t.set_event_handler("pressed_enter", enter_pressed)
+#     v.set_event_handler("pressed_enter", enter_pressed)
+     
     
     c= confirm(content=both, 
                title="Enter the file information",
@@ -1658,6 +1656,11 @@ class TreeGui(TreeGuiTemplate):
     user = anvil.users.get_user()
     last_model_id = user['last_model_id']
     self.load_click(model_id=last_model_id)
+
+  def new_model_btn_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    open_form('TreeGui')
+
 
 
 
