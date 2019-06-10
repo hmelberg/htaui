@@ -1623,13 +1623,32 @@ class TreeGui(TreeGuiTemplate):
                         color = 'rgba(255, 182, 193, .9)'))
     
     self.plotly_plot.data = [trace1, trace2]
-    
+    return dc, db
+  
+
     
 
-  def button_3_click(self, **event_args):
-    """This method is called when the button is clicked"""
-    self.icer_model1.visible=False
-    self.icer_model2.visible=False
+  def acceptability_curve_btn_click(self, **event_args):
+    dc, db = self.run_icer_btn_click()
+    ratios = [c/b for c, b in zip(dc, db)]
+    n=len(ratios)
+    belows=[]
+    
+    x = range(0, 1000000, 10000)
+    for threshold in x:
+      below = [ratio<threshold for ratio in ratios]
+      pct = sum(below)/n
+      belows.append(pct)
+      
+    trace1 = go.Scatter(x = x,
+                       y = belows,
+                       mode = 'lines',
+                       opacity=0.5)
+    self.plotly_plot.data = [trace1]
+      
+
+
+
 
 
 
