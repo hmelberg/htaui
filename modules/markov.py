@@ -27,7 +27,8 @@ def aeval_exprs(exprs):
         content = expr
       text,args=expr.split('(',1)
       if text in distributions:
-        content='random.'+text
+  return new_exprs
+     
         
 
 
