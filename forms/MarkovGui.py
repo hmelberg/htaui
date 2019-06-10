@@ -144,44 +144,22 @@ class MarkovGui(MarkovGuiTemplate):
     if model_id:
       self.load_click(model_id=model_id)
     else:  
-#       name= TextBox(placeholder="Enter the name of the model")
-#       existing = DropDown(items=models)
-#       c = confirm(content=[existing,name], 
-#                   title="Select existing models or type name of new model",    
-#                   buttons=[("New", "New"),("Load", "Load"), ('Cancel', 'Cancel')])
-#       # todo: check that name is not taken already
-#       if c=='New':
         model=self.pack_model()
         self.model_name='No name, not saved'    
-        self.model_version = 'No version description' 
-
-
-#         new_model=anvil.server.call("save_new_model",
-#                           model=model,
-#                           name=self.model_name, 
-#                           user=self.user_name,
-#                           version=self.model_version)
-#         #print(new_model)
-#         self.model_id=new_model
-        
-#         self.model_id =anvil.server.call('get_row_id', 
-#                                          user=self.user_name, 
-#                                          model_name=self.model_name, 
-#                                          version=self.model_version)
-        
+        self.model_version = 'No version description'    
         text = self.model_version
-        
         self.model_versions_dd.items = [(text, self.model_id)]
 
     
     models = anvil.server.call('get_models', user=self.user_name, category='markov')
+    
+   
     models.append('No name, not saved')
     self.model_name_dd.items=models
     self.model_name_dd.selected_value=self.model_name
+
     self.redraw_graph()
-    
     self.icer_name_dd.items=models
-    self.icer_versions_dd.items=self.model_versions_dd.items
     self.redraw_graph()
       
   def pack_model(self):
@@ -1566,7 +1544,8 @@ class MarkovGui(MarkovGuiTemplate):
     versions = anvil.server.call('get_version2id_list', 
                                  user=user_name,
                                  model_name=model_name,
-                                category='markov')
+                                 category='markov')
+    print('v', versions)
     
     self.icer_versions_dd.items = versions
 
@@ -1578,7 +1557,7 @@ class MarkovGui(MarkovGuiTemplate):
     graph_data=model['graph_data']
     return node, edge, node_data, edge_data, graph_data
   
-  def _npsa(self, model, n=100): #todo:factor out, no need for self here
+  def _npsa(self, model, n=100, plot=True): #todo:factor out, no need for self here
     node=model['nodes']
     edge=model['edges']
     node_data=model['node_data']
@@ -1615,7 +1594,7 @@ class MarkovGui(MarkovGuiTemplate):
       sim_benefit.append(total_benefit)
     return sim_cost, sim_benefit
   
-  def run_icer_psa_btn_click(self, **event_args):
+  def run_icer_psa_btn_click(self,  plot=True, **event_args):
     """This method is called when the button is clicked"""
     model=self.pack_model()
     cost1, benefit1 = self._npsa(model)
@@ -1645,15 +1624,31 @@ class MarkovGui(MarkovGuiTemplate):
     icer_cost = [c[0]-c[1] for c in zip(cost1, cost2)]
     icer_benefit = [b[0]-b[1] for b in zip(benefit1, benefit2)]
     
-    trace = go.Scatter(x = icer_cost,
-                       y = icer_benefit,
-                        mode = 'markers',
-                        opacity=0.5)
-    self.plotly_plot.data = trace
-
+    if plot:
+      trace = go.Scatter(x = icer_cost,
+                        y = icer_benefit,
+                          mode = 'markers',
+                          opacity=0.5)
+      self.plotly_plot.data = trace
+    return icer_cost, icer_benefit
+  
   def acceptability_curve_btn_click(self, **event_args):
-    model=self.pack_model()
-    markov.acceptability_curve(model)
+    dc, db = self.run_icer_psa_btn_click(plot=False)
+    ratios = [c/b for c, b in zip(dc, db)]
+    n=len(ratios)
+    belows=[]
+    
+    x = range(0, 1000000, 10000)
+    for threshold in x:
+      below = [ratio<threshold for ratio in ratios]
+      pct = sum(below)/n
+      belows.append(pct)
+      
+    trace1 = go.Scatter(x = x,
+                       y = belows,
+                       mode = 'lines',
+                       opacity=0.5)
+    self.plotly_plot.data = [trace1]
 
 
 

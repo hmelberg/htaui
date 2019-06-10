@@ -47,13 +47,12 @@ def save_existing_model(model, name, user, version, model_id, category):
   user.update(last_model_id = model_id)
 
 @anvil.server.callable  
-def get_models(user, category):
+def get_models(user, category, time_sort=True):
   models = app_tables.model.search(can_edit=[user], category=category)
   names=[]
   for model in models:
     names.append(model['name'])
-  names=set(names)
-  names=list(names)
+  names=list(set(names))
   return names     
 
 @anvil.server.callable  
@@ -63,22 +62,23 @@ def get_versions(user, model_name, category):
   names=[]
   for version in versions:
     text = version['version'] + ' (' + time.ctime(version['timestamp']) +')'
+    #text = version['version'] + ' (' + time.ctime(version['timestamp']) +')'
     names.append(text)
   names.sort(key=lambda name: name.rsplit('(',1))
   names.reverse()
   names = [name.rsplit('(', 1) for name in names]
   return names
 
-@anvil.server.callable  
-def get_version2id_dict(user, model_name, category):
-  versions = app_tables.model.search(can_edit=[user], name=model_name, category=category)
+# @anvil.server.callable  
+# def get_version2id_dict(user, model_name, category):
+#   versions = app_tables.model.search(can_edit=[user], name=model_name, category=category)
   
-  items={}
-  for version in versions:
-    text = version['version'] + ' (' + time.ctime(version['timestamp'])+')'
-    items[text] = version.get_id()
-    # todo: sort by timestamp
-  return items
+#   items={}
+#   for version in versions:
+#     text = version['version'] + ' (' + time.ctime(version['timestamp'])+')'
+#     items[text] = version.get_id()
+#     # todo: sort by timestamp
+#   return items
 
 @anvil.server.callable  
 def get_version2id_list(user, model_name, category):
@@ -88,8 +88,8 @@ def get_version2id_list(user, model_name, category):
   for version in versions:
     text = version['version'] + ' (' + time.ctime(version['timestamp'])+')'
     items.append((text,version.get_id()))
-    items.sort(key = lambda v: v[0].rsplit('(',1))
-    items.reverse()
+  items.sort(key = lambda v: v[0].rsplit('(',1))
+  items.reverse()
   return items
 
 @anvil.server.callable  
