@@ -156,40 +156,31 @@ class TreeGui(TreeGuiTemplate):
     
     user = anvil.users.get_user()
     self.user_name = user['email']
-   
+
+    
     if model_id:
       self.load_click(model_id=model_id)
-    else:      
-#       name= TextBox(placeholder="Enter the name of the model")
-#       existing = DropDown(items=models)
-#       c = confirm(content=[existing,name], 
-#                   title="Select existing models or type name of new model",    
-#                   buttons=[("New", "New"),("Load", "Load"), ('Cancel', 'Cancel')])
-#       # todo: check that name is not taken already
-#       if c=='New':
+    else:  
+
         model=self.pack_model()
-        self.model_name='No name model'    
-        self.model_version = 'Version from ' + time.ctime(time.time()) 
-        anvil.server.call("save_new_model",
-                          model=model,
-                          name=self.model_name, 
-                          user=self.user_name,
-                          version=self.model_version)
-        
-        self.model_id =anvil.server.call('get_row_id', 
-                                         user=self.user_name, 
-                                         model_name=self.model_name, 
-                                         version=self.model_version)
+        self.model_name='No name, not saved'    
+        self.model_version = 'No version description' 
         
         text = self.model_version
         
         self.model_versions_dd.items = [(text, self.model_id)]
 
     
-    models = anvil.server.call('get_models', user=self.user_name)
+    models = anvil.server.call('get_models', user=self.user_name, category='tree')
+    models.append('No name, not saved')
     self.model_name_dd.items=models
     self.model_name_dd.selected_value=self.model_name
-    self.redraw_graph()
+    
+
+    self.redraw_graph()  
+    
+    self.graph_data['meta']['category']='tree'
+
       
   def pack_model(self):
     model={}
@@ -1037,24 +1028,21 @@ class TreeGui(TreeGuiTemplate):
                         name=self.model_name, 
                         user=self.user_name,
                         version=self.model_version,
-                        model_id = self.model_id)
+                        model_id = self.model_id,
+                        category='tree')
     
-#     anvil.server.call("save_model", 
-#                       name=self.model_name, 
-#                       user=self.user_name, 
-#                       model=model)
-
       
   def load_click(self, model_id=None, **event_args):
     """This method is called when the button is clicked"""
     if model_id is None:
-      models = anvil.server.call('get_models', user=self.user_name)
+      models = anvil.server.call('get_models', user=self.user_name, category='tree')
       t = DropDown(items=models)
       c = confirm("Select model to be loaded", content=t, buttons=[('OK', 'ok'), ('Cancel', 'cancel')])
       name=t.selected_value
       model=anvil.server.call('load_latest_row_by_name', 
                               user=self.user_name, 
-                              name=name)
+                              name=name,
+                             category='tree')
     else:
       model=anvil.server.call('load_row_by_id', row_id=model_id)
       
@@ -1070,7 +1058,8 @@ class TreeGui(TreeGuiTemplate):
     
     versions = anvil.server.call('get_version2id_list', 
                                  user=user_name,
-                                 model_name=model_name)
+                                 model_name=model_name,
+                                category='tree')
     
     self.model_versions_dd.items = versions
     #self.model_versions_dd.selected_value = versions[0]
@@ -1328,7 +1317,8 @@ class TreeGui(TreeGuiTemplate):
         
     row_content= anvil.server.call('load_latest_row_by_name', 
                               user=user_name, 
-                              name=model_name)
+                              name=model_name,
+                              category='tree')
     
     
     self.model_name = model_name
@@ -1337,7 +1327,8 @@ class TreeGui(TreeGuiTemplate):
     
     versions = anvil.server.call('get_version2id_list', 
                                  user=user_name,
-                                 model_name=model_name)
+                                 model_name=model_name,
+                                 category='tree')
     
     self.model_versions_dd.items = versions
     
@@ -1377,7 +1368,7 @@ class TreeGui(TreeGuiTemplate):
   def model_versions_dd_change(self, **event_args):
     """This method is called when an item is selected"""
     #open_form('MarkovGui', model_id=self.model_versions_dd.selected_value)
-    self.load_click(model_id = self.model_versions_dd.selected_value)
+    self.load_click(model_id = self.model_versions_dd.selected_value, category='tree')
 
 #   def save_as_click(self, **event_args):
 #     t = TextBox(placeholder="Name of model")
@@ -1392,40 +1383,92 @@ class TreeGui(TreeGuiTemplate):
 
   
   def save_as_click(self, **event_args):
-    """This method is called when the button is clicked"""
+    both = FlowPanel()
+
     t = TextBox(placeholder="Name of model")
     v = TextBox(placeholder="Version description")
     
-    c= confirm(content=[t, v], 
+    both.add_component(t)
+    both.add_component(v)
+
+    c= confirm(content=both, 
                title="Enter the file information",
                buttons=[('OK', 'OK'), ('Cancel','Cancel')])
+    
     if c=='OK':
       model=self.pack_model()
       self.model_name=t.text    
       self.model_version=v.text
       
+      
+      
       anvil.server.call("save_new_model",
                       model=model,
                       name=self.model_name, 
                       user=self.user_name,
-                      version = self.model_version)
+                      version = self.model_version,
+                      category='tree')
       
       self.model_name_dd.items = anvil.server.call('get_models', 
-                                                 user=self.user_name)
+                                                 user=self.user_name,
+                                                 category='tree')
       
       self.model_name_dd.selected_value = self.model_name
       
       self.model_id = anvil.server.call('get_row_id', 
                                          user=self.user_name, 
                                          model_name=self.model_name,
-                                         version = self.model_version)
+                                         version = self.model_version,
+                                         category='tree')
+      
       versions = self.model_versions_dd.items
       versions.append((self.model_version, self.model_id))
       
       self.model_versions_dd.items = versions
+  
+      self.model_versions_dd.selected_value = self.model_id
+    
+    
+    
+    
+#     """This method is called when the button is clicked"""
+#     t = TextBox(placeholder="Name of model")
+#     v = TextBox(placeholder="Version description")
+    
+#     c= confirm(content=[t, v], 
+#                title="Enter the file information",
+#                buttons=[('OK', 'OK'), ('Cancel','Cancel')])
+#     if c=='OK':
+#       model=self.pack_model()
+#       self.model_name=t.text    
+#       self.model_version=v.text
+      
+#       anvil.server.call("save_new_model",
+#                       model=model,
+#                       name=self.model_name, 
+#                       user=self.user_name,
+#                       version = self.model_version,
+#                       category='tree')
+      
+#       self.model_name_dd.items = anvil.server.call('get_models', 
+#                                                  user=self.user_name,
+#                                                   category='tree')
+      
+#       self.model_name_dd.selected_value = self.model_name
+      
+#       self.model_id = anvil.server.call('get_row_id', 
+#                                          user=self.user_name, 
+#                                          model_name=self.model_name,
+#                                          version = self.model_version,
+#                                          category='tree')
+      
+#       versions = self.model_versions_dd.items
+#       versions.append((self.model_version, self.model_id))
+      
+#       self.model_versions_dd.items = versions
 
       
-      self.model_versions_dd.selected_value = self.model_id
+#       self.model_versions_dd.selected_value = self.model_id
 
   def layout_click(self, **event_args):
     pos = anvil.server.call('get_pos', 
@@ -1571,12 +1614,14 @@ class TreeGui(TreeGuiTemplate):
                       model=model,
                       name=self.model_name, 
                       user=self.user_name,
-                      version = self.model_version)
+                      version = self.model_version,
+                      category='tree')
       
       self.model_id = anvil.server.call('get_row_id', 
                                          user=self.user_name, 
                                          model_name=self.model_name,
-                                         version = self.model_version)
+                                         version = self.model_version,
+                                         category='tree')
       
       versions = self.model_versions_dd.items
       versions.append((self.model_version, self.model_id))
@@ -1585,9 +1630,6 @@ class TreeGui(TreeGuiTemplate):
 
       self.model_versions_dd.selected_value = self.model_id
 
-  def icer_model1_change(self, **event_args):
-    """This method is called when an item is selected"""
-    pass
 
   def icer_btn_click(self, **event_args):
     """This method is called when the button is clicked"""
@@ -1646,6 +1688,12 @@ class TreeGui(TreeGuiTemplate):
                        opacity=0.5)
     self.plotly_plot.data = [trace1]
       
+
+  def get_last_model_btn_click(self, **event_args):
+    user = anvil.users.get_user()
+    last_model_id = user['last_model_id']
+    self.load_click(model_id=last_model_id)
+
 
 
 

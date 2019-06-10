@@ -110,6 +110,8 @@ class MarkovGui(MarkovGuiTemplate):
     self.edge_data_num = defaultdict(defaultdict)
     self.graph_data_num = defaultdict(defaultdict)
     
+    self.graph_data['meta']['category']='markov'
+    
     self.attrs_content={}
     
     self.distribution_drop_down.items = distributions
@@ -172,7 +174,7 @@ class MarkovGui(MarkovGuiTemplate):
         self.model_versions_dd.items = [(text, self.model_id)]
 
     
-    models = anvil.server.call('get_models', user=self.user_name)
+    models = anvil.server.call('get_models', user=self.user_name, category='markov')
     models.append('No name, not saved')
     self.model_name_dd.items=models
     self.model_name_dd.selected_value=self.model_name
@@ -948,7 +950,8 @@ class MarkovGui(MarkovGuiTemplate):
                         name=self.model_name, 
                         user=self.user_name,
                         version=self.model_version,
-                        model_id=self.model_id)
+                        model_id=self.model_id,
+                        category='markov')
       
   def save_as_click(self,  **event_args):
     both = FlowPanel()
@@ -972,17 +975,21 @@ class MarkovGui(MarkovGuiTemplate):
                       model=model,
                       name=self.model_name, 
                       user=self.user_name,
-                      version = self.model_version)
+                      version = self.model_version,
+                      category='markov')
       
       self.model_name_dd.items = anvil.server.call('get_models', 
-                                                 user=self.user_name)
+                                                 user=self.user_name,
+                                                 category='markov')
       
       self.model_name_dd.selected_value = self.model_name
       
       self.model_id = anvil.server.call('get_row_id', 
                                          user=self.user_name, 
                                          model_name=self.model_name,
-                                         version = self.model_version)
+                                         version = self.model_version,
+                                         category='markov')
+      
       versions = self.model_versions_dd.items
       versions.append((self.model_version, self.model_id))
       
@@ -995,13 +1002,14 @@ class MarkovGui(MarkovGuiTemplate):
   def load_click(self, model_id=None, **event_args):
     """This method is called when the button is clicked"""
     if model_id is None:
-      models = anvil.server.call('get_models', user=self.user_name)
+      models = anvil.server.call('get_models', user=self.user_name, category='markov')
       t = DropDown(items=models)
       c = confirm("Select model to be loaded", content=t, buttons=[('OK', 'ok'), ('Cancel', 'cancel')])
       name=t.selected_value
       model=anvil.server.call('load_latest_row_by_name', 
                               user=self.user_name, 
-                              name=name)
+                              name=name,
+                              category='markov')
     else:
       model=anvil.server.call('load_row_by_id', row_id=model_id)
       
@@ -1017,12 +1025,11 @@ class MarkovGui(MarkovGuiTemplate):
     
     versions = anvil.server.call('get_version2id_list', 
                                  user=user_name,
-                                 model_name=model_name)
+                                 model_name=model_name,
+                                category='markov')
     
     self.model_versions_dd.items = versions
-    #self.model_versions_dd.selected_value = versions[0]
-    #print('version', versions[0])
-    #self.model_id = versions[0][1]
+
     
     
     self.node_data = defaultdict(dict)
@@ -1037,7 +1044,7 @@ class MarkovGui(MarkovGuiTemplate):
     
     self.fill_node_edge_dd()
     self.model_versions_dd.selected_value = self.model_id
-    print('hi')
+    #print('hi')
     self.redraw_graph()
 
     
@@ -1147,7 +1154,8 @@ class MarkovGui(MarkovGuiTemplate):
         
     row_content= anvil.server.call('load_latest_row_by_name', 
                               user=user_name, 
-                              name=model_name)
+                              name=model_name,
+                              category='markov')
     
     
     self.model_name = model_name
@@ -1156,7 +1164,8 @@ class MarkovGui(MarkovGuiTemplate):
     
     versions = anvil.server.call('get_version2id_list', 
                                  user=user_name,
-                                 model_name=model_name)
+                                 model_name=model_name,
+                                 category='markov')
     
     self.model_versions_dd.items = versions
     
@@ -1230,18 +1239,22 @@ class MarkovGui(MarkovGuiTemplate):
                       model=model,
                       name=self.model_name, 
                       user=self.user_name,
-                      version = self.model_version)
+                      version = self.model_version,
+                      category='markov')
       
       self.model_versions_dd.items = anvil.server.call('get_version2id_list', 
                                                  user=self.user_name, 
-                                                 model_name=self.model_name)
+                                                 model_name=self.model_name,
+                                                 category='markov')
       
       
       
       self.model_id = anvil.server.call('get_row_id', 
                                          user=self.user_name, 
                                          model_name=self.model_name,
-                                         version = self.model_version)
+                                         version = self.model_version,
+                                          category='markov')
+      
       self.model_versions_dd.selected_value = self.model_id
 
   def model_name_btn_click(self, **event_args):
@@ -1552,7 +1565,8 @@ class MarkovGui(MarkovGuiTemplate):
     
     versions = anvil.server.call('get_version2id_list', 
                                  user=user_name,
-                                 model_name=model_name)
+                                 model_name=model_name,
+                                category='markov')
     
     self.icer_versions_dd.items = versions
 
@@ -1640,6 +1654,8 @@ class MarkovGui(MarkovGuiTemplate):
   def acceptability_curve_btn_click(self, **event_args):
     model=self.pack_model()
     markov.acceptability_curve(model)
+
+
 
 
 

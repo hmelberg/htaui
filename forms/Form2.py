@@ -9,7 +9,7 @@ from anvil.tables import app_tables
 import anvil.users
 
 import decision
-
+# anvil.call(anvil_form_selector, "show_payment_panel", pricing_type);
 import re
 
 class Form2(Form2Template):
@@ -67,5 +67,11 @@ class Form2(Form2Template):
   def button_3_click(self, **event_args):
     """This method is called when the button is clicked"""
     z=decision.text2num('beta(1,20)')
+    print(z)
+
+  def button_4_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    #z=anvil.call(MarkovGui, "self.call_js('math.eval')" '2+2')
+    z=anvil.call(MarkovGui, "self.call_js" '2+2')
     print(z)
 

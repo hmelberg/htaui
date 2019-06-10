@@ -20,3 +20,8 @@ components:
   name: button_3
   layout_properties: {slot: default}
   event_bindings: {click: button_3_click}
+- type: Button
+  properties: {text: button_4}
+  name: button_4
+  layout_properties: {slot: default}
+  event_bindings: {click: button_4_click}
