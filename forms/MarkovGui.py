@@ -84,7 +84,11 @@ class MarkovGui(MarkovGuiTemplate):
     self.down_y=None
     self.down_node=None
     self.down_edge = None
-    self.down_time=None
+    self.down_time=datetime.utcnow()
+    
+    self.down_time_previous = None
+    self.down_down_delta_time=None
+
     self.down_object=None
     
     self.down_x_previous=None
@@ -264,6 +268,7 @@ class MarkovGui(MarkovGuiTemplate):
     self.mouse_left_button='down'
     self.down_time_previous=self.down_time
     self.down_time=datetime.utcnow()
+    self.down_down_delta_time= (self.down_time - self.down_time_previous).microseconds
     
     self.down_node_previous = self.down_node
    
@@ -320,9 +325,11 @@ class MarkovGui(MarkovGuiTemplate):
       self.redraw_graph()
       self.draw_edge(self.down_edge, fill_color=color_selected)
        
-    # create new node
+    # double click --> create new node
+    elif (self.down_node=='air') and (self.up_node=='air') and (self.down_down_delta_time<200000) and (moved<4):
+
     # if both click and release in air w/o moving (close in time and space), then create a new node
-    elif (self.down_node=='air') and (up_node=="air") and (moved<4) and (down_up_delta_time<200000):
+#     elif (self.down_node=='air') and (up_node=="air") and (moved<4) and (down_up_delta_time<200000):
       i=len(self.node)+1
       node_id = 'node ' + str(i)
       while node_id in self.node.keys():
@@ -337,14 +344,16 @@ class MarkovGui(MarkovGuiTemplate):
      
       self.fill_node_dd()
       self.node_dropdown.selected_value = node_id
-
+      self.object_name.text=''
       self.object_name.placeholder=self.node[node_id]['name']
       
-      self.draw_circle(self.node[node_id]['x'], self.node[node_id]['y'], r=self.radius, fill_color=color_selected)
       self.down_node=node_id
+      self.down_object='node'
       self.object_name.focus()
       self.redraw_graph()
-      
+      #self.draw_circle(self.node[node_id]['x'], self.node[node_id]['y'], r=self.radius, fill_color=color_selected)
+      self.draw_node(self.down_node, r=self.radius, fill_color=color_selected)
+
       if self.cooperation:
         self.save_click()
     
@@ -353,24 +362,25 @@ class MarkovGui(MarkovGuiTemplate):
       self.node_dropdown.selected_value = self.down_node
       self.make_attrs_gui()
       self.object_name.placeholder=self.node[self.down_node]['name']
+      self.object_name.focus()
       x, y = self.xy(self.down_node)
       self.redraw_graph()
       self.draw_node(self.down_node, fill_color =color_selected )
       #print('selected', x, y,self.down_node)
     
-    # long click on same node is delete (ask for confirmation?)
-    elif (self.down_node!='air') and (self.up_node==self.down_node) and (moved<6) and (down_up_delta_time>500000):
-      #print('delete')
-      self.delete_node_click()
-      if self.cooperation:
-        self.save_click()
+#     # long click on same node is delete (ask for confirmation?)
+#     elif (self.down_node!='air') and (self.up_node==self.down_node) and (moved<6) and (down_up_delta_time>500000):
+#       #print('delete')
+#       self.delete_node_click()
+#       if self.cooperation:
+#         self.save_click()
       
-    # long click on same edge is delete (ask for confirmation?)
-    elif (self.down_edge!='air') and (moved<6) and (down_up_delta_time>500000):
-      #print('delete')
-      self.delete_edge_click()
-      if self.cooperation:
-        self.save_click()
+#     # long click on same edge is delete (ask for confirmation?)
+#     elif (self.down_edge!='air') and (moved<6) and (down_up_delta_time>500000):
+#       #print('delete')
+#       self.delete_edge_click()
+#       if self.cooperation:
+#         self.save_click()
         
     # create self reference
     # click on node, move 
@@ -771,6 +781,7 @@ class MarkovGui(MarkovGuiTemplate):
       new_name = self.object_name.text
       self.node[nid]['name'] = self.object_name.text
       self.object_name.text=''
+      self.object_name.placeholder=new_name
       
       
       # also rename edge names (automatically by default?)
@@ -785,14 +796,19 @@ class MarkovGui(MarkovGuiTemplate):
         new_edge_name=start_name + ' to '+end_name
         new_edge[edge]=content
         new_edge[edge]['name'] = new_edge_name
-      self.edge=new_edge
+        self.edge=new_edge
+        self.node_dropdown.selected_value=nid
+        #self.object_name.placeholder=new_edge_name
       
-      self.object_name.placeholder=new_name
-      
-      self.fill_node_edge_dd()
-      self.node_dropdown.selected_value=nid
-      
-      self.redraw_graph()
+    self.fill_node_edge_dd()
+    self.object_name.focus()
+    
+    self.redraw_graph()
+    if self.down_object=='node':
+      self.draw_node(self.down_node, r=self.radius, fill_color=color_selected)
+    elif self.down_object=='edge':
+      self.draw_edge(self.down_edge, fill_color=color_selected)
+    
       
       
   def path_name(self, node_id):

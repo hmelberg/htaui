@@ -324,7 +324,8 @@ class TreeGui(TreeGuiTemplate):
       self.edge_dropdown.selected_value=self.down_edge
       self.redraw_graph()
       self.draw_edge(self.down_edge, fill_color=color_selected)
-      print('edge', self.down_edge)
+      self.object_name.focus()
+      
     # create new node and edge
     # double click on same node
     elif (self.down_node==self.down_node_previous) and (self.down_node!='air') and (self.down_down_delta_time<200000):
@@ -433,9 +434,11 @@ class TreeGui(TreeGuiTemplate):
       self.node_dropdown.items=items
       self.object_name.placeholder=self.node[node_id]['name']
       self.node_dropdown.selected_value = node_id
-      #self.draw_circle(self.node[node_id]['x'], self.node[node_id]['y'], r=self.radius, fill_color=color_selected)
       self.down_node=node_id
+      self.object_name.focus()
       self.redraw_graph()
+      self.draw_node(self.down_node, fill_color=color_selected)     
+
     
     # select node - then select what to do with it
     elif (self.down_node!='air') and (self.up_node!='air') and (moved<4) and (self.down_node==self.up_node) and (down_up_delta_time<500000):
@@ -445,21 +448,22 @@ class TreeGui(TreeGuiTemplate):
       x, y = self.xy(self.down_node)
       self.redraw_graph()
       self.draw_node(self.down_node, fill_color =color_selected )
-      nnode=self.down_node
-      print('selected', x, y,self.down_node,
-            'path',self.node[nnode]['path'],
-           'x',self.node[nnode]['x'] ,
-           'y',self.node[nnode]['y'] )
+#       nnode=self.down_node
+#       print('selected', x, y,self.down_node,
+#             'path',self.node[nnode]['path'],
+#            'x',self.node[nnode]['x'] ,
+#            'y',self.node[nnode]['y'] )
+      self.object_name.focus()
     
-    # long click on same node is delete (ask for confirmation?)
-    elif (self.down_node!='air') and (self.up_node==self.down_node) and (moved<6) and (down_up_delta_time>500000):
-      #print('delete')
-      self.delete_node_click()
+#     # long click on same node is delete (ask for confirmation?)
+#     elif (self.down_node!='air') and (self.up_node==self.down_node) and (moved<6) and (down_up_delta_time>500000):
+#       #print('delete')
+#       self.delete_node_click()
       
-    # long click on same edge is delete (ask for confirmation?)
-    elif (self.down_edge!='air') and (moved<6) and (down_up_delta_time>500000):
-      #print('delete')
-      self.delete_edge_click()
+#     # long click on same edge is delete (ask for confirmation?)
+#     elif (self.down_edge!='air') and (moved<6) and (down_up_delta_time>500000):
+#       #print('delete')
+#       self.delete_edge_click()
       
     # create self reference
     # click on node, move 
@@ -799,6 +803,8 @@ class TreeGui(TreeGuiTemplate):
       self.node_dropdown.selected_value=nid
       
       self.redraw_graph()
+      self.draw_node(self.down_node, fill_color=color_selected)     
+
 
   
   def path_name(self, node_id):
