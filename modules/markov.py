@@ -16,6 +16,9 @@ import anvil.users
 import decision
 import re
 
+from anvil import get_open_form
+
+
 
 # def aeval_exprs(exprs):
 #   for expr in exprs:
@@ -30,7 +33,11 @@ import re
 #   return new_exprs
      
         
-
+def b_4_click():
+    """This method is called when the button is clicked"""
+    #z=anvil.call(MarkovGui, "self.call_js('math.eval')" '2+2')
+    z=get_open_form().call_js('jStat.beta.sample','8', '2')
+    print(z)
 
 def insert_distribution_nums(exprs):
   distributions=['beta','gamma','normal', 'triangular', 'uniform', 'exponential', 

@@ -1666,6 +1666,11 @@ class MarkovGui(MarkovGuiTemplate):
                        opacity=0.5)
     self.plotly_plot.data = [trace1]
 
+  def b_4_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    markov.b_4_click()
+
+
 
 
 

@@ -8,6 +8,8 @@ import anvil.tables.query as q
 from anvil.tables import app_tables
 import anvil.users
 
+
+    
 import decision
 # anvil.call(anvil_form_selector, "show_payment_panel", pricing_type);
 import re
@@ -71,7 +73,7 @@ class Form2(Form2Template):
 
   def button_4_click(self, **event_args):
     """This method is called when the button is clicked"""
-    #z=anvil.call(MarkovGui, "self.call_js('math.eval')" '2+2')
-    z=anvil.call(MarkovGui, "self.call_js" '2+2')
+    z=anvil.call(MarkovGui, "self.call_js('math.eval')" '2+2')
+    #z=get_open_form().call_js('jStat.beta.sample','8', '2')
     print(z)
 

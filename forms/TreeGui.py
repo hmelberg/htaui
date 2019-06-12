@@ -1667,6 +1667,11 @@ class TreeGui(TreeGuiTemplate):
     """This method is called when the button is clicked"""
     open_form('TreeGui')
 
+  def evsi_btn_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    pass
+
+
 
 
 
