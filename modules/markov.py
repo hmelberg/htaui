@@ -42,7 +42,9 @@ def _one_generation(self, p_exprs, defaults, nodes):
     
     for t in range(1, 200):
         defaults['step'] = t
+        # ok, since all distrbutions draws have been made, all it does is to handle compounds, like "time in model"?
         t2matrix = get_open_form().call_js('math.eval', p_exprs, defaults)
+        
         t2matrix=markov.fix_rest(t2matrix) 
         new_dist = markov.vector_matrix_mul(v=current_dist, m=t2matrix)
         dists.extend(new_dist)
