@@ -33,7 +33,45 @@ from anvil import get_open_form
 #   return new_exprs
      
   
-  def _npsa(self, model, n=100, plot=True): #todo:factor out, no need for self here
+    
+def _one_generation(self, p_exprs, defaults, nodes):
+    states=nodes
+    start_distribution = [1 if node==nodes[0] else 0 for node in nodes]
+    current_dist=start_distribution
+    dists=start_distribution
+    
+    for t in range(1, 200):
+        defaults['step'] = t
+        t2matrix = get_open_form().call_js('math.eval', p_exprs, defaults)
+        t2matrix=markov.fix_rest(t2matrix) 
+        new_dist = markov.vector_matrix_mul(v=current_dist, m=t2matrix)
+        dists.extend(new_dist)
+        current_dist=new_dist    
+          
+    cost_exprs = [self.node_data[node]['c'] for node in states]
+    cost_exprs = markov.insert_distribution_nums(cost_exprs)
+    cost_nums = self.call_js('math.eval',cost_exprs , defaults)
+
+    benefit_exprs = [self.node_data[node]['b'] for node in states]
+    benefit_exprs = markov.insert_distribution_nums(benefit_exprs)
+    benefit_nums = self.call_js('math.eval',benefit_exprs , defaults)
+
+    share={}
+    cost={}
+    benefit={}
+    
+    for state_num, state in enumerate(states):
+      share[state]=dists[state_num::len(states)]
+      cost[state] = sum(share[state])*cost_nums[state_num]
+      benefit[state] = sum(share[state])*benefit_nums[state_num]
+    
+    total_cost = sum([costs for costs in cost.values()])
+    total_benefit = sum([benefits for benefits in benefit.values()])
+    
+    params={'p':}
+    return total_cost, total_benefit
+  
+def _npsa(self, model, n=100, plot=True): #todo:factor out, no need for self here
     node=model['nodes']
     edge=model['edges']
     node_data=model['node_data']
@@ -57,23 +95,18 @@ from anvil import get_open_form
       
       defaults['rest'] = -1
       
-      #p_exprs=markov.insert_default_num(defaults, expr)
       p_exprs=markov.insert_distribution_nums(p_exprs)
-  
-
-        
-      total_cost, total_benefit=self._one_generation(p_exprs=p_exprs, 
+    
+      total_cost, total_benefit, params =self._one_generation(p_exprs=p_exprs, 
                                                      defaults=defaults,
                                                      nodes=states)
       
       sim_cost.append(total_cost)
       sim_benefit.append(total_benefit)
+      param.append(params)
+      
     return sim_cost, sim_benefit
-def b_4_click():
-    """This method is called when the button is clicked"""
-    #z=anvil.call(MarkovGui, "self.call_js('math.eval')" '2+2')
-    z=get_open_form().call_js('jStat.beta.sample','8', '2')
-    print(z)
+
 
 def insert_distribution_nums(exprs):
   distributions=['beta','gamma','normal', 'triangular', 'uniform', 'exponential', 
