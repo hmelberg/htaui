@@ -68,7 +68,7 @@ def _one_generation(self, p_exprs, defaults, nodes):
     total_cost = sum([costs for costs in cost.values()])
     total_benefit = sum([benefits for benefits in benefit.values()])
     
-    params={'p':}
+    params={'p': p}
     return total_cost, total_benefit
   
 def _npsa(self, model, n=100, plot=True): #todo:factor out, no need for self here
