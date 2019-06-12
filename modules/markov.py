@@ -32,7 +32,43 @@ from anvil import get_open_form
 #       if text in distributions:
 #   return new_exprs
      
+  
+  def _npsa(self, model, n=100, plot=True): #todo:factor out, no need for self here
+    node=model['nodes']
+    edge=model['edges']
+    node_data=model['node_data']
+    edge_data=model['edge_data']
+    graph_data=model['graph_data']
+    
+    states=list(node.keys())
+    nodes=states
+    
+    sim_cost=[]
+    sim_benefit=[]
+    
+    # create transition matrix expression (as a vector)
+    p_exprs = markov.make_prob_expr(nodes=nodes, 
+                                    edge_data=edge_data, 
+                                    p='p')
+
+    for n  in range(100):
+      defaults=markov.dict2num(graph_data['model_attrs'])
+      #todo: change the dict2num so defaults can be compund expressions
+      
+      defaults['rest'] = -1
+      
+      #p_exprs=markov.insert_default_num(defaults, expr)
+      p_exprs=markov.insert_distribution_nums(p_exprs)
+  
+
         
+      total_cost, total_benefit=self._one_generation(p_exprs=p_exprs, 
+                                                     defaults=defaults,
+                                                     nodes=states)
+      
+      sim_cost.append(total_cost)
+      sim_benefit.append(total_benefit)
+    return sim_cost, sim_benefit
 def b_4_click():
     """This method is called when the button is clicked"""
     #z=anvil.call(MarkovGui, "self.call_js('math.eval')" '2+2')

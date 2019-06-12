@@ -1613,7 +1613,7 @@ class MarkovGui(MarkovGuiTemplate):
   def run_icer_psa_btn_click(self,  plot=True, **event_args):
     """This method is called when the button is clicked"""
     model=self.pack_model()
-    cost1, benefit1 = self._npsa(model)
+    cost1, benefit1  = self._npsa(model)
     model2_id=self.icer_versions_dd.selected_value
     print(model2_id)
     model2=anvil.server.call('load_model_by_row_id' , row_id=model2_id)
@@ -1665,12 +1665,6 @@ class MarkovGui(MarkovGuiTemplate):
                        mode = 'lines',
                        opacity=0.5)
     self.plotly_plot.data = [trace1]
-
-  def b_4_click(self, **event_args):
-    """This method is called when the button is clicked"""
-    markov.b_4_click()
-
-
 
 
 
