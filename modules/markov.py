@@ -146,16 +146,23 @@ def make_prob_expr(nodes, edge_data, p='p', defaults=None, sum_to_one=True):
   p_exprs=[]
   for from_node in nodes:
     for to_node in nodes:
+      edge=from_node+','+to_node
       if (from_node==to_node) and ('p' not in edge_data[edge]) and (sum_to_one==True):
         expr='rest'
       else:
-        edge=from_node+','+to_node
         expr = edge_data[edge].get('p', 0)
       p_exprs.append(str(expr))
-  if all([(expr.replace('.','').isdigit()) or (expr=='rest') for expr in p_exprs]):
-    
-    
-  
+      
+#   #make it all numeric and avoid 'rest' if all other exprs are numeric
+#   if all([((expr.replace('.','').isdigit()) or (expr=='rest')) for expr in p_exprs]):
+#     length=len(expr)
+#     row_length=int(length**0.5)
+#     for i, row in enumerate(range(0, length,row_length)):
+#       row_exprs = expr[i:(row_length*i)+row_length]
+#       row_sum=sum([float(expr) if expr!='rest' else 0 for expr in row_exprs])
+#       new_row = [expr if expr!='rest' else str(1-row_sum) for expr in row]
+#       new_exprs.extend(new_row)
+#     p_expr=new_exprs
   return p_exprs
 
 def expand_compound_expr(expr):
