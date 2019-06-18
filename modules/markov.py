@@ -142,13 +142,20 @@ def is_compound(expr):
     compound=any([divider in expr for divider in dividers])
     return compound
 
-def make_prob_expr(nodes, edge_data, p='p', defaults=None):
+def make_prob_expr(nodes, edge_data, p='p', defaults=None, sum_to_one=True):
   p_exprs=[]
   for from_node in nodes:
     for to_node in nodes:
-      edge=from_node+','+to_node
-      expr = edge_data[edge].get('p', 0)
+      if (from_node==to_node) and ('p' not in edge_data[edge]) and (sum_to_one==True):
+        expr='rest'
+      else:
+        edge=from_node+','+to_node
+        expr = edge_data[edge].get('p', 0)
       p_exprs.append(str(expr))
+  if all([(expr.replace('.','').isdigit()) or (expr=='rest') for expr in p_exprs]):
+    
+    
+  
   return p_exprs
 
 def expand_compound_expr(expr):
