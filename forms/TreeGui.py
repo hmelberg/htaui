@@ -121,6 +121,8 @@ class TreeGui(TreeGuiTemplate):
    
     self.edge_length = 30
     self.horizontal_space = 10
+    self.graph.font = "18px sans-serif"
+    self.graph.font_size_node_name = "12px sans-serif"
     
     
     self.mouse_left_button='up' 
@@ -544,6 +546,7 @@ class TreeGui(TreeGuiTemplate):
     c.fill_style = color
     c.fill()
     c.stroke()
+    c.font = self.graph.font_size_node_name
     
     label = self.node[node]['name']
     length = c.measure_text(label)
@@ -552,6 +555,7 @@ class TreeGui(TreeGuiTemplate):
     #y = y - int(self.radius/2)
     #c.scale(1.5, 1.5)
     c.fill_style=color_text
+    
     c.fill_text(label, x, y)
     #c.scale(2/3,2/3)
     

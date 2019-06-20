@@ -5,7 +5,7 @@ container:
 components:
 - type: ColumnPanel
   properties: {role: null, tooltip: '', border: '', foreground: '', visible: true,
-    wrap_on: mobile, col_spacing: small, spacing_above: small, col_widths: '{"EBCHXR":13,"UDUFJE":25,"YHTGCP":20,"ZRHVRJ":40,"ZPAHLM":20,"DRFVSJ":28,"GPAUUF":12,"KGCZRV":21,"RGSFEY":43,"XHNWPI":20,"DKUXAH":40,"GMFBIY":20,"DFEKOC":40,"ZWOEQG":20,"RBLGAJ":40,"IEANEL":16,"DKXFET":14,"DRCZGB":10,"MCFJPR":20,"PRVXLB":40,"PQNXUV":20,"FXAICR":40}',
+    wrap_on: mobile, col_spacing: small, spacing_above: small, col_widths: '{"EBCHXR":13,"UDUFJE":25,"YHTGCP":20,"ZRHVRJ":40,"ZPAHLM":17,"DRFVSJ":31,"GPAUUF":12,"KGCZRV":21,"RGSFEY":43,"XHNWPI":20,"DKUXAH":40,"GMFBIY":20,"DFEKOC":40,"ZWOEQG":20,"RBLGAJ":40,"IEANEL":11,"DKXFET":10,"DRCZGB":11,"MCFJPR":16,"PRVXLB":44,"PQNXUV":20,"FXAICR":40,"JRGWLS":17,"MBRGAT":11}',
     spacing_below: small, background: ''}
   name: content_panel
   layout_properties: {slot: default}
@@ -22,7 +22,7 @@ components:
       foreground: '', visible: true, text: 'Select
 
         ', font_size: null, font: '', spacing_above: small, icon_align: left, spacing_below: small,
-      italic: false, background: '', bold: true, underline: true, icon: ''}
+      italic: false, background: '', bold: false, underline: true, icon: ''}
     name: select_btn
     layout_properties: {grid_position: 'LJCRIC,EBCHXR XUSMVD,PILYDV'}
     event_bindings: {}
@@ -163,7 +163,7 @@ components:
       underline: false, icon: 'fa:eraser'}
     name: del_btn
     layout_properties: {grid_position: 'LJCRIC,EBCHXR VFBEZV,QBUKWF'}
-    event_bindings: {}
+    event_bindings: {click: del_btn_click}
   - type: Button
     properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
       foreground: '', visible: true, text: Rename, font_size: 11, font: '', spacing_above: small,
@@ -171,7 +171,7 @@ components:
       underline: false, icon: 'fa:pencil'}
     name: rename_btn
     layout_properties: {grid_position: 'LJCRIC,EBCHXR VFBEZV,ASUQWU'}
-    event_bindings: {}
+    event_bindings: {click: rename_btn_click}
   - type: Button
     properties: {role: null, align: left, tooltip: '', border: '', enabled: true,
       foreground: '', visible: true, text: Name, font_size: null, font: '', spacing_above: small,
@@ -206,34 +206,43 @@ components:
     layout_properties: {grid_position: 'LJCRIC,EBCHXR NBRARF,MCFJPR'}
     event_bindings: {}
   - type: TextBox
-    properties: {role: null, align: left, hide_text: false, tooltip: '', placeholder: Value,
+    properties: {role: null, align: left, hide_text: false, tooltip: '', placeholder: Insert value or select distribution,
       border: '', enabled: true, foreground: '', visible: true, text: '', font_size: null,
       font: '', spacing_above: small, type: text, spacing_below: small, italic: false,
       background: '', bold: false, underline: false}
     name: node_attribute_value
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR NBRARF,PRVXLB UYEFPS,QRTYNX'}
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR NBRARF,PRVXLB'}
     event_bindings: {pressed_enter: node_attribute_value_pressed_enter}
-  - type: DropDown
-    properties: {}
-    name: distribution_drop_down
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR NBRARF,PRVXLB UYEFPS,PTBALV'}
-    event_bindings: {change: distribution_drop_down_change}
   - type: Spacer
     properties: {height: 32}
     name: spacer_1
     layout_properties: {grid_position: 'LJCRIC,EBCHXR AWQGXS,JRGWLS'}
-  - type: TextBox
+  - type: DropDown
     properties: {}
+    name: distribution_drop_down
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR AWQGXS,MBRGAT'}
+    event_bindings: {change: distribution_drop_down_change}
+  - type: TextBox
+    properties: {role: null, align: left, hide_text: false, tooltip: '', placeholder: '',
+      border: '', enabled: true, foreground: '', visible: false, text: '', font_size: null,
+      font: '', spacing_above: small, type: text, spacing_below: small, italic: false,
+      background: '', bold: false, underline: false}
     name: parameter1
     layout_properties: {grid_position: 'LJCRIC,EBCHXR AWQGXS,IEANEL'}
     event_bindings: {pressed_enter: parameter1_pressed_enter}
   - type: TextBox
-    properties: {}
+    properties: {role: null, align: left, hide_text: false, tooltip: '', placeholder: '',
+      border: '', enabled: true, foreground: '', visible: false, text: '', font_size: null,
+      font: '', spacing_above: small, type: text, spacing_below: small, italic: false,
+      background: '', bold: false, underline: false}
     name: parameter2
     layout_properties: {grid_position: 'LJCRIC,EBCHXR AWQGXS,DKXFET'}
     event_bindings: {pressed_enter: parameter2_pressed_enter}
   - type: TextBox
-    properties: {}
+    properties: {role: dense, align: left, hide_text: false, tooltip: '', placeholder: '',
+      border: '', enabled: true, foreground: '', visible: false, text: '', font_size: null,
+      font: '', spacing_above: small, type: text, spacing_below: small, italic: false,
+      background: '', bold: false, underline: false}
     name: parameter3
     layout_properties: {grid_position: 'LJCRIC,EBCHXR AWQGXS,DRCZGB'}
     event_bindings: {pressed_enter: parameter3_pressed_enter}

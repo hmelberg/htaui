@@ -122,7 +122,9 @@ class MarkovGui(MarkovGuiTemplate):
     
     self.zoom=1
     self.radius=20
-    self.graph.font = "14px sans-serif"
+    self.graph.font = "44px sans-serif"
+    self.graph.font_size_node_name = "12px sans-serif"
+
    
 
     self.mouse_left_button='up' 
@@ -481,7 +483,7 @@ class MarkovGui(MarkovGuiTemplate):
     x=x-int(length/2)
     #y = y + self.radius
     c.fill_style=color_text
-    c.font = "12px sans-serif"
+    c.font = self.graph.font_size_node_name
     c.fill_text(label, x, y)
   
   
@@ -808,6 +810,7 @@ class MarkovGui(MarkovGuiTemplate):
       self.draw_node(self.down_node, r=self.radius, fill_color=color_selected)
     elif self.down_object=='edge':
       self.draw_edge(self.down_edge, fill_color=color_selected)
+    #self.object_name.visible=False
     
       
       
@@ -1665,6 +1668,17 @@ class MarkovGui(MarkovGuiTemplate):
                        mode = 'lines',
                        opacity=0.5)
     self.plotly_plot.data = [trace1]
+
+  def rename_btn_click(self, **event_args):
+    self.object_name.visible=True
+    self.object_name.focus()
+    
+
+  def del_btn_click(self, **event_args):
+    self.delete_click()
+  
+
+
 
 
 
