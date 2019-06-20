@@ -58,6 +58,10 @@ class front(frontTemplate):
     """This method is called when the button is clicked"""
     anvil.server.call('coortest')
 
+  def sign_in_btn_click(self, **event_args):
+    self.sign_in_check()
+
+
 
 
 

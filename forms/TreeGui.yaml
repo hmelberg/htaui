@@ -1,7 +1,7 @@
 components:
 - type: ColumnPanel
   properties: {role: null, tooltip: '', border: '', foreground: '', visible: true,
-    wrap_on: mobile, col_spacing: small, spacing_above: small, col_widths: '{"EBCHXR":9,"UDUFJE":28,"QEIISE":26,"AUFZXY":27,"IVGZUJ":30,"PFDSWV":30}',
+    wrap_on: mobile, col_spacing: small, spacing_above: small, col_widths: '{"EBCHXR":9,"UDUFJE":28,"MCFJPR":15,"MBCZFX":20,"UHAPLL":20,"VUPJKK":20}',
     spacing_below: small, background: ''}
   name: content_panel
   layout_properties: {slot: default}
@@ -14,6 +14,14 @@ components:
     layout_properties: {grid_position: 'LJCRIC,UDUFJE'}
     event_bindings: {mouse_move: graph_mouse_move, mouse_down: graph_mouse_down, mouse_up: graph_mouse_up,
       show: graph_show}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: Selection, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: true, icon: ''}
+    name: button_4
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR XHJRAG,YGTTCJ'}
+    event_bindings: {click: button_4_click}
   - type: Button
     properties: {role: null, align: left, tooltip: '', border: '', enabled: true,
       foreground: '', visible: true, text: Model, font_size: null, font: '', spacing_above: small,
@@ -40,23 +48,6 @@ components:
     name: model_versions_dd
     layout_properties: {grid_position: 'LJCRIC,EBCHXR TUEIQD,UEJZAN'}
     event_bindings: {change: model_versions_dd_change}
-  - type: Button
-    properties: {role: null, align: left, tooltip: '', border: '', enabled: true,
-      foreground: '', visible: true, text: Name, font_size: null, font: '', spacing_above: small,
-      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
-      underline: false, icon: ''}
-    name: button_4
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR TUIQWB,PPKSKQ'}
-    event_bindings: {click: button_4_click}
-  - type: TextBox
-    properties: {role: null, align: left, hide_text: false, tooltip: Enter new name to rename selected object,
-      placeholder: Type name, border: '', enabled: true, foreground: '', visible: true,
-      text: '', font_size: null, font: '', spacing_above: small, type: text, spacing_below: small,
-      italic: false, background: '', bold: false, underline: false}
-    name: object_name
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR TUIQWB,FPYXFC'}
-    data_bindings: []
-    event_bindings: {pressed_enter: object_name_pressed_enter}
   - type: Button
     properties: {role: null, align: left, tooltip: Select a node, border: '', enabled: true,
       foreground: '', visible: true, text: Node, font_size: null, font: '', spacing_above: small,
@@ -102,15 +93,61 @@ components:
     event_bindings: {change: edge_dropdown_change}
   - type: Button
     properties: {role: null, align: left, tooltip: '', border: '', enabled: true,
-      foreground: '', visible: true, text: Attributes, font_size: null, font: '',
-      spacing_above: small, icon_align: left, spacing_below: small, italic: false,
-      background: '', bold: false, underline: false, icon: ''}
-    name: button_1
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR BTXZSM,DEOFRV'}
+      foreground: '', visible: true, text: Attribute, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
+    name: attribute_btn
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR TGTULE,DHDFSF'}
     event_bindings: {}
+  - type: DropDown
+    properties: {}
+    name: drop_down_1
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR TGTULE,MJZRAE'}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: 'Action
+
+        ', font_size: null, font: '', spacing_above: small, icon_align: left, spacing_below: small,
+      italic: false, background: '', bold: false, underline: true, icon: ''}
+    name: action_btn
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR RAGEKK,ZNAWKV'}
+    event_bindings: {}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: Add, font_size: 11, font: '', spacing_above: none,
+      icon_align: left, spacing_below: none, italic: false, background: '', bold: false,
+      underline: false, icon: 'fa:plus'}
+    name: add_attribute_btn
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR RMGFHL,MBCZFX'}
+    event_bindings: {}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: Delete, font_size: 11, font: '', spacing_above: none,
+      icon_align: left, spacing_below: none, italic: false, background: '', bold: false,
+      underline: false, icon: 'fa:eraser'}
+    name: delete_btn
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR RMGFHL,UHAPLL'}
+    event_bindings: {click: delete_btn_click}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: Rename, font_size: 11, font: '', spacing_above: none,
+      icon_align: left, spacing_below: none, italic: false, background: '', bold: false,
+      underline: false, icon: 'fa:pencil'}
+    name: rename_btn
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR RMGFHL,VUPJKK'}
+    event_bindings: {click: rename_btn_click}
+  - type: TextBox
+    properties: {role: null, align: left, hide_text: false, tooltip: Type new name,
+      placeholder: Rename, border: '', enabled: true, foreground: '', visible: false,
+      text: '', font_size: null, font: '', spacing_above: small, type: text, spacing_below: small,
+      italic: false, background: '', bold: false, underline: false}
+    name: object_name
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR EDQYZI,XRELJB'}
+    data_bindings: []
+    event_bindings: {pressed_enter: object_name_pressed_enter}
   - type: TextBox
     properties: {role: null, align: left, hide_text: false, tooltip: '', placeholder: Name,
-      border: '', enabled: true, foreground: '', visible: true, text: '', font_size: null,
+      border: '', enabled: true, foreground: '', visible: false, text: '', font_size: null,
       font: '', spacing_above: small, type: text, spacing_below: small, italic: false,
       background: '', bold: false, underline: false}
     name: node_attribute_name
@@ -118,19 +155,19 @@ components:
     event_bindings: {}
   - type: TextBox
     properties: {role: null, align: left, hide_text: false, tooltip: '', placeholder: Value,
-      border: '', enabled: true, foreground: '', visible: true, text: '', font_size: null,
-      font: '', spacing_above: small, type: text, spacing_below: small, italic: false,
-      background: '', bold: false, underline: false}
-    name: node_attribute_value
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR NBRARF,MJCDQX'}
-    event_bindings: {pressed_enter: node_attribute_value_pressed_enter}
-  - type: TextBox
-    properties: {role: null, align: left, hide_text: false, tooltip: '', placeholder: Name,
       border: '', enabled: true, foreground: '', visible: false, text: '', font_size: null,
       font: '', spacing_above: small, type: text, spacing_below: small, italic: false,
       background: '', bold: false, underline: false}
-    name: node_attribute_name2
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR DISUBR,LOXVYY'}
+    name: node_attribute_value
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR UDJCKU,JKYZAO'}
+    event_bindings: {pressed_enter: node_attribute_value_pressed_enter}
+  - type: Label
+    properties: {role: null, align: center, tooltip: '', border: '', foreground: '',
+      visible: false, text: or, font_size: null, font: '', spacing_above: small, icon_align: left,
+      spacing_below: small, italic: false, background: '', bold: false, underline: false,
+      icon: ''}
+    name: label_1
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR UDJCKU,BFZNYA'}
     event_bindings: {}
   - type: DropDown
     properties:
@@ -141,7 +178,7 @@ components:
       enabled: true
       foreground: ''
       items: ['']
-      visible: true
+      visible: false
       font_size: null
       font: ''
       spacing_above: small
@@ -151,40 +188,24 @@ components:
       bold: false
       underline: false
     name: distribution_drop_down
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR DISUBR,HDXBKO', row: EMKYSQ,
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR UDJCKU,AZDVBD', row: EMKYSQ,
       width_xs: 12, col_xs: 0}
     event_bindings: {change: distribution_drop_down_change}
-  - type: Label
-    properties: {role: null, align: left, tooltip: '', border: '', foreground: '',
-      visible: true, text: '', font_size: null, font: '', spacing_above: small, icon_align: left,
-      spacing_below: small, italic: false, background: '', bold: false, underline: false,
-      icon: ''}
-    name: parameter1_label
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR GCNGWQ,IVGZUJ'}
-    event_bindings: {}
   - type: TextBox
     properties: {role: null, align: left, hide_text: false, tooltip: Type number for parameter,
       placeholder: '', border: '', enabled: true, foreground: '', visible: false,
       text: '', font_size: null, font: '', spacing_above: small, type: text, spacing_below: small,
       italic: false, background: '', bold: false, underline: false}
     name: parameter1
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR GCNGWQ,PFDSWV'}
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR DISUBR,MZDISU'}
     event_bindings: {pressed_enter: parameter1_pressed_enter}
-  - type: Label
-    properties: {role: null, align: left, tooltip: '', border: '', foreground: '',
-      visible: true, text: '', font_size: null, font: '', spacing_above: small, icon_align: left,
-      spacing_below: small, italic: false, background: '', bold: false, underline: false,
-      icon: ''}
-    name: parameter2_label
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR OJBZQF,AUFZXY'}
-    event_bindings: {}
   - type: TextBox
     properties: {role: null, align: left, hide_text: false, tooltip: Type number for parameter,
       placeholder: '', border: '', enabled: true, foreground: '', visible: false,
       text: '', font_size: null, font: '', spacing_above: small, type: text, spacing_below: small,
       italic: false, background: '', bold: false, underline: false}
     name: parameter2
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR OJBZQF,QEIISE AEMHFV,CGRZCF'}
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR DISUBR,LHJSFN'}
     event_bindings: {pressed_enter: parameter2_pressed_enter}
   - type: TextBox
     properties: {role: null, align: left, hide_text: false, tooltip: '', placeholder: '',
@@ -192,8 +213,16 @@ components:
       font: '', spacing_above: small, type: text, spacing_below: small, italic: false,
       background: '', bold: false, underline: false}
     name: parameter3
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR OJBZQF,QEIISE SGNDTO,OVEOHS'}
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR DISUBR,TNHDIW'}
     event_bindings: {pressed_enter: parameter3_pressed_enter}
+  - type: CheckBox
+    properties: {role: null, align: left, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: false, text: For all nodes, font_size: null, font: '',
+      spacing_above: small, spacing_below: small, italic: false, background: '', bold: false,
+      checked: true, underline: false}
+    name: global_attr_cb
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR FLTNXK,VMYDLK'}
+    event_bindings: {}
   - type: GridPanel
     properties: {}
     name: attr_grid

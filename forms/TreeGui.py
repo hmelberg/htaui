@@ -803,7 +803,8 @@ class TreeGui(TreeGuiTemplate):
       self.node_dropdown.selected_value=nid
       
       self.redraw_graph()
-      self.draw_node(self.down_node, fill_color=color_selected)     
+      self.draw_node(self.down_node, fill_color=color_selected) 
+    self.object_name.visible=False
 
 
   
@@ -1670,6 +1671,27 @@ class TreeGui(TreeGuiTemplate):
   def evsi_btn_click(self, **event_args):
     """This method is called when the button is clicked"""
     pass
+
+  def delete_btn_click(self, **event_args):
+    """Delete object clicked"""
+    if self.down_object=='node':
+      self.delete_node_click()
+    elif self.down_object=='edge':
+      self.delete_edge_click()
+    elif self.down_object=='attribute':
+      self.delete_attribute_click()
+    elif self.down_object=='version':
+      self.delete_version_click()
+    elif self.down_object=='model':
+      self.delete_model_click()
+    
+
+  def rename_btn_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    self.object_name.visible=True
+    self.object_name.focus()
+
+
 
 
 
