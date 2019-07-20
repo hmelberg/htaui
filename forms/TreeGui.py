@@ -120,7 +120,8 @@ class TreeGui(TreeGuiTemplate):
     self.radius=20
    
     self.edge_length = 30
-    self.horizontal_space = 10
+    self.horizontal_space = 80
+    self.vertical_space = 80
     self.graph.font = "18px sans-serif"
     self.graph.font_size_node_name = "12px sans-serif"
     
@@ -331,8 +332,8 @@ class TreeGui(TreeGuiTemplate):
     # create new node and edge
     # double click on same node
     elif (self.down_node==self.down_node_previous) and (self.down_node!='air') and (self.down_down_delta_time<200000):
-      vertical=80
-      horizontal=80
+      vertical=self.vertical_space
+      horizontal=self.horizontal_space
       
       parent=defaultdict()
       children=defaultdict()
@@ -350,12 +351,16 @@ class TreeGui(TreeGuiTemplate):
       
       current_y=self.ypos(self.down_node)
       current_x=self.xpos(self.down_node)
+      self.object_name.visible=True
+      self.object_name.focus()
+      
+      
       
       # new node comes last, after all the decendants
       # no existing children - just extend
       if self.down_node not in children:
         new_node_y=current_y 
-        new_node_x=current_x + horizontal
+        new_node_x=current_x + self.horizontal_space
       # have children, put new node at bottom of decendant list
       else:               
         paths = [self.node[node]['path'] for node in self.node.keys()]
@@ -368,14 +373,14 @@ class TreeGui(TreeGuiTemplate):
         kids = children[self.down_node]
         kids_y = [self.ypos(node) for node in kids]
         max_y_kids=max(kids_y)
-        new_node_y = max_y + vertical
-        new_node_x = current_x + horizontal
+        new_node_y = max_y + self.vertical_space
+        new_node_x = current_x + self.horizontal_space
         delta = (new_node_y - max_y_kids)
         
       # all nodes on or below NEW node shift one full distance down
         for node in self.nodes:
           if self.node[node]['y']>=new_node_y:
-            self.node[node]['y']=self.node[node]['y']+vertical
+            self.node[node]['y']=self.node[node]['y']+self.vertical_space
   
           
         # parent node itself shifts half delta down, unless it has no children
@@ -748,6 +753,9 @@ class TreeGui(TreeGuiTemplate):
       
       # approximately ok, but maybe not ok enough
       self.radius=self.radius*(1+z)
+      self.vertical_space=self.vertical_space*(1+z)
+      self.horizontal_space=self.horizontal_space*(1+z)
+
       self.redraw_graph()
 
   def zoom_out_click(self, **event_args):
@@ -758,6 +766,8 @@ class TreeGui(TreeGuiTemplate):
      
     # approximately ok, but maybe not ok enough
       self.radius=self.radius*(1+z)
+      self.vertical_space=self.vertical_space*(1+z)
+      self.horizontal_space=self.horizontal_space*(1+z)
       self.redraw_graph()
 
       
