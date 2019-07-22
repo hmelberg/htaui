@@ -1,11 +1,118 @@
 components:
 - type: ColumnPanel
   properties: {role: null, tooltip: '', border: '', foreground: '', visible: true,
-    wrap_on: mobile, col_spacing: small, spacing_above: small, col_widths: '{"EBCHXR":10,"UDUFJE":35,"MCFJPR":15,"JKYZAO":25,"BFZNYA":15,"AZDVBD":20,"BYWRND":21,"TIGYVF":19,"CKHPMZ":41,"UQDQVC":40}',
+    wrap_on: mobile, col_spacing: small, spacing_above: small, col_widths: '{"EBCHXR":14,"UDUFJE":35,"MCFJPR":15,"JKYZAO":25,"BFZNYA":15,"AZDVBD":20,"CKHPMZ":41,"DUZTBO":45,"TPNTZJ":15,"MJXSKP":4,"GSLHWK":4,"JTHDID":4,"NMEZED":4,"WFQGGX":4,"RWKZPV":4,"DQMPBE":4,"HRUWCW":4,"WIWMFS":4,"XYOLTO":4,"CMCRGW":4,"HSYQIR":8,"ZUBGIE":4,"SLZXDC":4}',
     spacing_below: small, background: ''}
   name: content_panel
   layout_properties: {slot: default}
   components:
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: '', font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: 'fa:floppy-o'}
+    name: button_5
+    layout_properties: {grid_position: 'WOLHYC,MJXSKP'}
+    event_bindings: {}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: '', font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: 'fa:cog'}
+    name: button_7
+    layout_properties: {grid_position: 'WOLHYC,GSLHWK'}
+    event_bindings: {}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: '', font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: 'fa:arrows'}
+    name: button_8
+    layout_properties: {grid_position: 'WOLHYC,JTHDID'}
+    event_bindings: {}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: '', font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: 'fa:expand'}
+    name: button_16
+    layout_properties: {grid_position: 'WOLHYC,ZUBGIE'}
+    event_bindings: {}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: '', font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: 'fa:compress'}
+    name: button_17
+    layout_properties: {grid_position: 'WOLHYC,NMEZED'}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: '', font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: 'fa:align-justify'}
+    name: button_13
+    layout_properties: {grid_position: 'WOLHYC,WFQGGX'}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: '', font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: 'fa:adjust'}
+    name: button_11
+    layout_properties: {grid_position: 'WOLHYC,SLZXDC'}
+    event_bindings: {}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: '', font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: 'fa:android'}
+    name: button_14
+    layout_properties: {grid_position: 'WOLHYC,RWKZPV'}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: '', font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: 'fa:500px'}
+    name: button_15
+    layout_properties: {grid_position: 'WOLHYC,DQMPBE'}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: '', font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: 'fa:angellist'}
+    name: button_12
+    layout_properties: {grid_position: 'WOLHYC,HRUWCW'}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: '', font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: 'fa:paper-plane-o'}
+    name: button_9
+    layout_properties: {grid_position: 'WOLHYC,WIWMFS'}
+    event_bindings: {}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: '', font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: 'fa:undo'}
+    name: button_10
+    layout_properties: {grid_position: 'WOLHYC,XYOLTO'}
+    event_bindings: {}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: '', font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: 'fa:upload'}
+    name: button_6
+    layout_properties: {grid_position: 'WOLHYC,CMCRGW'}
+    event_bindings: {}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: '', font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: 'fa:share'}
+    name: button_3
+    layout_properties: {grid_position: 'WOLHYC,HSYQIR'}
+    event_bindings: {}
   - type: Canvas
     properties: {role: null, height: '500', tooltip: Click here to create nodes in a tree structure,
       border: '', foreground: '', visible: true, spacing_above: none, spacing_below: none,
@@ -14,6 +121,31 @@ components:
     layout_properties: {grid_position: 'LJCRIC,UDUFJE'}
     event_bindings: {mouse_move: graph_mouse_move, mouse_down: graph_mouse_down, mouse_up: graph_mouse_up,
       show: graph_show}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: Selected, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: true, icon: ''}
+    name: button_1
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR IPUZOU,BAUVWY'}
+    event_bindings: {}
+  - type: TextBox
+    properties: {role: null, align: left, hide_text: false, tooltip: Type new name to rename,
+      placeholder: Rename, border: '', enabled: true, foreground: '', visible: false,
+      text: '', font_size: null, font: '', spacing_above: small, type: text, spacing_below: small,
+      italic: false, background: '', bold: false, underline: false}
+    name: object_name
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR AYHHGB,DUZTBO'}
+    data_bindings: []
+    event_bindings: {pressed_enter: object_name_pressed_enter}
+  - type: Button
+    properties: {role: null, align: right, tooltip: Delete selected object, border: '',
+      enabled: true, foreground: '', visible: true, text: '', font_size: null, font: '',
+      spacing_above: none, icon_align: left, spacing_below: none, italic: false, background: '',
+      bold: false, underline: false, icon: 'fa:trash-o'}
+    name: delete_btn
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR AYHHGB,TPNTZJ'}
+    event_bindings: {click: delete_btn_click}
   - type: Button
     properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
       foreground: '', visible: true, text: Select, font_size: null, font: '', spacing_above: small,
@@ -103,31 +235,6 @@ components:
     properties: {}
     name: drop_down_1
     layout_properties: {grid_position: 'LJCRIC,EBCHXR TGTULE,MJZRAE'}
-  - type: Button
-    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
-      foreground: '', visible: true, text: Selected, font_size: null, font: '', spacing_above: small,
-      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
-      underline: true, icon: ''}
-    name: button_1
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR KYKHPS,UQDQVC'}
-    event_bindings: {}
-  - type: TextBox
-    properties: {role: null, align: left, hide_text: false, tooltip: Type new name to rename,
-      placeholder: Rename, border: '', enabled: true, foreground: '', visible: false,
-      text: '', font_size: null, font: '', spacing_above: small, type: text, spacing_below: small,
-      italic: false, background: '', bold: false, underline: false}
-    name: object_name
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR KYKHPS,BYWRND'}
-    data_bindings: []
-    event_bindings: {pressed_enter: object_name_pressed_enter}
-  - type: Button
-    properties: {role: null, align: right, tooltip: Delete selected object, border: '',
-      enabled: true, foreground: '', visible: true, text: '', font_size: null, font: '',
-      spacing_above: none, icon_align: left, spacing_below: none, italic: false, background: '',
-      bold: false, underline: false, icon: 'fa:trash-o'}
-    name: delete_btn
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR KYKHPS,TIGYVF'}
-    event_bindings: {click: delete_btn_click}
   - type: Button
     properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
       foreground: '', visible: true, text: Attributes, font_size: null, font: '',
