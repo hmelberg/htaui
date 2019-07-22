@@ -1,7 +1,7 @@
 components:
 - type: ColumnPanel
   properties: {role: null, tooltip: '', border: '', foreground: '', visible: true,
-    wrap_on: mobile, col_spacing: small, spacing_above: small, col_widths: '{"EBCHXR":9,"UDUFJE":28,"MCFJPR":15,"MBCZFX":20,"UHAPLL":20,"VUPJKK":20,"JKYZAO":25,"BFZNYA":15,"AZDVBD":20}',
+    wrap_on: mobile, col_spacing: small, spacing_above: small, col_widths: '{"EBCHXR":10,"UDUFJE":35,"MCFJPR":15,"JKYZAO":25,"BFZNYA":15,"AZDVBD":20,"BYWRND":21,"TIGYVF":19,"CKHPMZ":41,"UQDQVC":40}',
     spacing_below: small, background: ''}
   name: content_panel
   layout_properties: {slot: default}
@@ -16,7 +16,7 @@ components:
       show: graph_show}
   - type: Button
     properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
-      foreground: '', visible: true, text: Selection, font_size: null, font: '', spacing_above: small,
+      foreground: '', visible: true, text: Select, font_size: null, font: '', spacing_above: small,
       icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
       underline: true, icon: ''}
     name: button_4
@@ -105,51 +105,42 @@ components:
     layout_properties: {grid_position: 'LJCRIC,EBCHXR TGTULE,MJZRAE'}
   - type: Button
     properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
-      foreground: '', visible: true, text: 'Action
-
-        ', font_size: null, font: '', spacing_above: small, icon_align: left, spacing_below: small,
-      italic: false, background: '', bold: false, underline: true, icon: ''}
-    name: action_btn
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR RAGEKK,ZNAWKV'}
+      foreground: '', visible: true, text: Selected, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: true, icon: ''}
+    name: button_1
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR KYKHPS,UQDQVC'}
     event_bindings: {}
-  - type: Button
-    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
-      foreground: '', visible: true, text: Add, font_size: 11, font: '', spacing_above: none,
-      icon_align: left, spacing_below: none, italic: false, background: '', bold: false,
-      underline: false, icon: 'fa:plus'}
-    name: add_attribute_btn
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR RMGFHL,MBCZFX'}
-    event_bindings: {}
-  - type: Button
-    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
-      foreground: '', visible: true, text: Delete, font_size: 11, font: '', spacing_above: none,
-      icon_align: left, spacing_below: none, italic: false, background: '', bold: false,
-      underline: false, icon: 'fa:eraser'}
-    name: delete_btn
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR RMGFHL,UHAPLL'}
-    event_bindings: {click: delete_btn_click}
-  - type: Button
-    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
-      foreground: '', visible: true, text: Rename, font_size: 11, font: '', spacing_above: none,
-      icon_align: left, spacing_below: none, italic: false, background: '', bold: false,
-      underline: false, icon: 'fa:pencil'}
-    name: rename_btn
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR RMGFHL,VUPJKK'}
-    event_bindings: {click: rename_btn_click}
   - type: TextBox
-    properties: {role: null, align: left, hide_text: false, tooltip: Type new name,
+    properties: {role: null, align: left, hide_text: false, tooltip: Type new name to rename,
       placeholder: Rename, border: '', enabled: true, foreground: '', visible: false,
       text: '', font_size: null, font: '', spacing_above: small, type: text, spacing_below: small,
       italic: false, background: '', bold: false, underline: false}
     name: object_name
-    layout_properties: {grid_position: 'LJCRIC,EBCHXR EDQYZI,XRELJB'}
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR KYKHPS,BYWRND'}
     data_bindings: []
     event_bindings: {pressed_enter: object_name_pressed_enter}
+  - type: Button
+    properties: {role: null, align: right, tooltip: Delete selected object, border: '',
+      enabled: true, foreground: '', visible: true, text: '', font_size: null, font: '',
+      spacing_above: none, icon_align: left, spacing_below: none, italic: false, background: '',
+      bold: false, underline: false, icon: 'fa:trash-o'}
+    name: delete_btn
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR KYKHPS,TIGYVF'}
+    event_bindings: {click: delete_btn_click}
+  - type: Button
+    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: Attributes, font_size: null, font: '',
+      spacing_above: small, icon_align: left, spacing_below: small, italic: false,
+      background: '', bold: false, underline: true, icon: ''}
+    name: attributes_btn
+    layout_properties: {grid_position: 'LJCRIC,EBCHXR QNNYSI,CKHPMZ'}
+    event_bindings: {}
   - type: TextBox
-    properties: {role: null, align: left, hide_text: false, tooltip: '', placeholder: Name,
-      border: '', enabled: true, foreground: '', visible: true, text: '', font_size: null,
-      font: '', spacing_above: small, type: text, spacing_below: small, italic: false,
-      background: '', bold: false, underline: false}
+    properties: {role: null, align: left, hide_text: false, tooltip: Type the name of a new attribute,
+      placeholder: Attribute name, border: '', enabled: true, foreground: '', visible: true,
+      text: '', font_size: null, font: '', spacing_above: small, type: text, spacing_below: small,
+      italic: false, background: '', bold: false, underline: false}
     name: node_attribute_name
     layout_properties: {grid_position: 'LJCRIC,EBCHXR NBRARF,MCFJPR'}
     event_bindings: {}
