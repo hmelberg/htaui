@@ -16,7 +16,7 @@ services:
 package_name: DecisionSupport
 allow_embedding: false
 name: DecisionSupport
-runtime_options: {version: 1, server_version: python3-full}
+runtime_options: {version: 1, server_version: python3-full, client_version: '2'}
 metadata: {}
 startup_form: front
 native_deps: {head_html: '<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/5.10.3/math.min.js"></script>
