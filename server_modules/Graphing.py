@@ -126,6 +126,7 @@ def drawdag(nodes=None, edges=None, node_data=None,
   #dot.attr(splines="ortho")
   for edge, content in edges.items():
     start_node, end_node = edge.split(',')
+    print(content['name'])
     start_node_name, end_node_name = content['name'].split(' to ')
     label_text=None
     if edge_data:
