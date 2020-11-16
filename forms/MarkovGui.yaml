@@ -348,6 +348,15 @@ components:
     layout_properties: {grid_position: 'ZYEFLE,ANCYOO'}
     event_bindings: {click: layout_click}
   - type: Button
+    properties: {role: null, align: center, tooltip: Share a copy of the model with another user,
+      border: '', enabled: true, foreground: '', visible: true, text: 'share
+
+        ', font_size: null, font: '', spacing_above: small, icon_align: left, spacing_below: small,
+      italic: false, background: '', bold: false, underline: false, icon: ''}
+    name: share
+    layout_properties: {grid_position: 'VPKWHK,VZTINR'}
+    event_bindings: {click: share_click}
+  - type: Button
     properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
       foreground: '', visible: true, text: save, font_size: null, font: '', spacing_above: small,
       icon_align: left, spacing_below: small, italic: false, background: '', bold: false,

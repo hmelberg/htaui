@@ -1676,13 +1676,46 @@ class MarkovGui(MarkovGuiTemplate):
 
   def del_btn_click(self, **event_args):
     self.delete_click()
-  
 
+  def share_click(self, **event_args):
+    
+    email_box = TextBox(placeholder="Type email address(es) of user to share the model with")
 
-
-
-
-
+    c= confirm(content=email_box, 
+               title="Who to share the model with?",
+               buttons=[('OK', 'OK'), ('Cancel','Cancel')])
+    
+    if c=='OK':
+      model=self.pack_model()
+      
+      model=self.pack_model()
+      anvil.server.call("save_existing_model",
+                        model=model,
+                        name=self.model_name, 
+                        user=self.user_name,
+                        version=self.model_version,
+                        model_id=self.model_id,
+                        category='markov')
+      
+      share_with=email_box.text.split(',')
+      
+      for user in share_with:
+        anvil.server.call("save_existing_model",
+                  model=model,
+                  name=self.model_name, 
+                  user=user,
+                  version=self.model_version,
+                  model_id=self.model_id,
+                  category='markov')
+            
+       
+      users=email_box.text
+      shared_with_area = TextArea(text='The model is no shared with the following user(s): '+ users)
+      
+      c=confirm(content=shared_with_area, 
+               title='Shared model confirmed', large=True,
+               buttons=[('OK', 'OK')])
+        
 
   
 # Based on https://maprantala.com/2010/05/16/measuring-distance-from-a-point-to-a-line-segment/
