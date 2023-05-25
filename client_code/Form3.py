@@ -1,3 +1,4 @@
+from ._anvil_designer import Form3Template
 from anvil import *
 import anvil.server
 import anvil.facebook.auth

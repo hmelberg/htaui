@@ -1,3 +1,4 @@
+from ._anvil_designer import frontTemplate
 from anvil import *
 import anvil.server
 import anvil.facebook.auth
