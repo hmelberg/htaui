@@ -1,149 +1,150 @@
-services:
-- source: /runtime/services/anvil/users.yml
-  client_config: {allow_signup: true, enable_automatically: true, use_email: true,
-    confirm_email: true, use_google: true, use_facebook: true, allow_remember_me: true,
-    remember_me_days: 30}
-  server_config: {user_table: 21373}
-- source: /runtime/services/tables.yml
-  client_config: {}
-  server_config: {auto_create_missing_columns: true}
-- source: /runtime/services/google.yml
-  client_config: {}
-  server_config: {}
-- source: /runtime/services/facebook.yml
-  client_config: {}
-  server_config: {}
-package_name: DecisionSupport
 allow_embedding: false
-name: DecisionSupport
-runtime_options: {version: 2, server_version: python3-full, client_version: '2', server_spec: null}
+db_schema:
+  model:
+    client: none
+    columns:
+    - admin_ui: {width: 200}
+      name: name
+      type: string
+    - admin_ui: {width: 200}
+      name: user
+      type: string
+    - admin_ui: {width: 200}
+      name: version
+      type: string
+    - admin_ui: {width: 200}
+      name: timestamp
+      type: number
+    - admin_ui: {width: 200}
+      name: content_dict
+      type: simpleObject
+    - admin_ui: {width: 200}
+      name: can_edit
+      type: simpleObject
+    - admin_ui: {width: 200}
+      name: can_view
+      type: simpleObject
+    - admin_ui: {width: 200}
+      name: can_copy
+      type: simpleObject
+    - admin_ui: {width: 200}
+      name: last_changed
+      type: simpleObject
+    - admin_ui: {width: 200}
+      name: currently_editing
+      type: simpleObject
+    - admin_ui: {width: 200}
+      name: comment
+      type: string
+    - admin_ui: {width: 200}
+      name: category
+      type: string
+    server: full
+    title: Model
+  open_models:
+    client: full
+    columns:
+    - admin_ui: {width: 200}
+      name: name
+      type: string
+    - admin_ui: {width: 200}
+      name: user
+      type: string
+    - admin_ui: {width: 200}
+      name: version
+      type: number
+    - admin_ui: {width: 200}
+      name: timestamp
+      type: number
+    - admin_ui: {width: 200}
+      name: version
+      type: string
+    - admin_ui: {width: 200}
+      name: content_dict
+      type: simpleObject
+    - admin_ui: {width: 200}
+      name: can_edit
+      type: simpleObject
+    - admin_ui: {width: 200}
+      name: can_view
+      type: simpleObject
+    - admin_ui: {width: 200}
+      name: can_copy
+      type: simpleObject
+    - admin_ui: {width: 200}
+      name: currently_editing
+      type: simpleObject
+    - admin_ui: {width: 200}
+      name: last_changed
+      type: simpleObject
+    server: full
+    title: open_models
+  users:
+    client: none
+    columns:
+    - admin_ui: {width: 200}
+      name: email
+      type: string
+    - admin_ui: {width: 100}
+      name: enabled
+      type: bool
+    - admin_ui: {width: 200}
+      name: signed_up
+      type: datetime
+    - admin_ui: {width: 200}
+      name: remembered_logins
+      type: simpleObject
+    - admin_ui: {width: 200}
+      name: last_login
+      type: datetime
+    - admin_ui: {width: 200}
+      name: last_model_id
+      type: string
+    - admin_ui: {width: 200}
+      name: plan
+      type: string
+    - admin_ui: {width: 200}
+      name: plan_start_timestamp
+      type: number
+    - admin_ui: {width: 200}
+      name: plan_end_timestamp
+      type: number
+    - admin_ui: {width: 200}
+      name: password_hash
+      type: string
+    - admin_ui: {width: 200}
+      name: confirmed_email
+      type: bool
+    - admin_ui: {width: 200}
+      name: email_confirmation_key
+      type: string
+    server: full
+    title: Users
 metadata: {}
-startup_form: front
-native_deps: {head_html: '<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/5.10.3/math.min.js"></script>
-
+name: DecisionSupport
+native_deps:
+  head_html: |+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/5.10.3/math.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jstat@latest/dist/jstat.min.js"></script>
 
-
-    '}
-db_schema:
-  users:
-    title: Users
-    client: none
-    server: full
-    columns:
-    - name: email
-      admin_ui: {width: 200}
-      type: string
-    - name: enabled
-      admin_ui: {width: 100}
-      type: bool
-    - name: signed_up
-      admin_ui: {width: 200}
-      type: datetime
-    - name: remembered_logins
-      admin_ui: {width: 200}
-      type: simpleObject
-    - name: last_login
-      admin_ui: {width: 200}
-      type: datetime
-    - name: last_model_id
-      admin_ui: {width: 200}
-      type: string
-    - name: plan
-      admin_ui: {width: 200}
-      type: string
-    - name: plan_start_timestamp
-      admin_ui: {width: 200}
-      type: number
-    - name: plan_end_timestamp
-      admin_ui: {width: 200}
-      type: number
-    - name: password_hash
-      admin_ui: {width: 200}
-      type: string
-    - name: confirmed_email
-      admin_ui: {width: 200}
-      type: bool
-    - name: email_confirmation_key
-      admin_ui: {width: 200}
-      type: string
-  model:
-    title: Model
-    client: none
-    server: full
-    columns:
-    - name: name
-      admin_ui: {width: 200}
-      type: string
-    - name: user
-      admin_ui: {width: 200}
-      type: string
-    - name: version
-      admin_ui: {width: 200}
-      type: string
-    - name: timestamp
-      admin_ui: {width: 200}
-      type: number
-    - name: content_dict
-      admin_ui: {width: 200}
-      type: simpleObject
-    - name: can_edit
-      admin_ui: {width: 200}
-      type: simpleObject
-    - name: can_view
-      admin_ui: {width: 200}
-      type: simpleObject
-    - name: can_copy
-      admin_ui: {width: 200}
-      type: simpleObject
-    - name: last_changed
-      admin_ui: {width: 200}
-      type: simpleObject
-    - name: currently_editing
-      admin_ui: {width: 200}
-      type: simpleObject
-    - name: comment
-      admin_ui: {width: 200}
-      type: string
-    - name: category
-      admin_ui: {width: 200}
-      type: string
-  open_models:
-    title: open_models
-    client: full
-    server: full
-    columns:
-    - name: name
-      admin_ui: {width: 200}
-      type: string
-    - name: user
-      admin_ui: {width: 200}
-      type: string
-    - name: version
-      admin_ui: {width: 200}
-      type: number
-    - name: timestamp
-      admin_ui: {width: 200}
-      type: number
-    - name: version
-      admin_ui: {width: 200}
-      type: string
-    - name: content_dict
-      admin_ui: {width: 200}
-      type: simpleObject
-    - name: can_edit
-      admin_ui: {width: 200}
-      type: simpleObject
-    - name: can_view
-      admin_ui: {width: 200}
-      type: simpleObject
-    - name: can_copy
-      admin_ui: {width: 200}
-      type: simpleObject
-    - name: currently_editing
-      admin_ui: {width: 200}
-      type: simpleObject
-    - name: last_changed
-      admin_ui: {width: 200}
-      type: simpleObject
+package_name: DecisionSupport
 renamed: true
+runtime_options:
+  client_version: '2'
+  server_spec: {}
+  server_version: python3-full
+  version: 2
+services:
+- client_config: {allow_remember_me: true, allow_signup: true, confirm_email: true, enable_automatically: true, remember_me_days: 30, use_email: true, use_facebook: true, use_google: true}
+  server_config: {user_table: 21373}
+  source: /runtime/services/anvil/users.yml
+- client_config: {}
+  server_config: {auto_create_missing_columns: true}
+  source: /runtime/services/tables.yml
+- client_config: {}
+  server_config: {}
+  source: /runtime/services/google.yml
+- client_config: {}
+  server_config: {}
+  source: /runtime/services/facebook.yml
+startup_form: front
